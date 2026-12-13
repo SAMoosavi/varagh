@@ -247,3 +247,559 @@ fn ac28_a_seed_plus_the_deal_is_reproducible_end_to_end() {
     let json_b = serde_json::to_string(&deal_b[..]).expect("deck serialises");
     assert_eq!(json_a, json_b, "byte-identical deal");
 }
+
+// --- T7: Hokm state machine (deal, trump, play, hand end, rotation) -------------------------
+
+use hokm_engine::api::{Action, BotObservation, Difficulty, Engine, EngineError, Phase, Request};
+use hokm_engine::hokm::{GameState, TRICKS_TO_WIN_HAND};
+use hokm_engine::MATCH_TARGET;
+use std::collections::BTreeSet;
+
+fn new_state(seed: u64) -> GameState {
+    GameState::new_match(Some(seed), Difficulty::Normal)
+}
+
+fn seq_of(state: &GameState) -> u32 {
+    state.view(Seat::South).seq
+}
+
+/// Applies an action the engine is expected to accept.
+fn act(state: &mut GameState, action: Action) {
+    let seq = seq_of(state);
+    assert_eq!(state.act(seq, action), Ok(()), "rejected: {action:?}");
+}
+
+/// Starts a hand and calls trump, leaving the state in `Playing` with trick 1 open.
+fn start_playing(seed: u64, suit: Suit) -> GameState {
+    let mut state = new_state(seed);
+    act(&mut state, Action::CallTrump { suit });
+    state
+}
+
+/// Plays the current seat's first legal card.
+fn play_one(state: &mut GameState, rng: &mut Rng) {
+    let current = state.view(Seat::South).current;
+    let legal = state.view(current).legal;
+    assert!(!legal.is_empty(), "{current} has no legal card");
+    let card = legal[rng.below(legal.len() as u64) as usize];
+    act(state, Action::PlayCard { card });
+}
+
+fn play_until_hand_end(state: &mut GameState, rng: &mut Rng) {
+    while state.view(Seat::South).phase == Phase::Playing {
+        play_one(state, rng);
+    }
+}
+
+fn deck_cards() -> Vec<Card> {
+    let mut cards = Deck::full().into_cards().to_vec();
+    cards.sort_unstable();
+    cards
+}
+
+/// Every card the engine knows about: all four hands plus every card played this hand.
+fn visible_cards(state: &GameState) -> Vec<Card> {
+    let mut cards: Vec<Card> = Seat::ALL
+        .iter()
+        .flat_map(|seat| state.view(*seat).your_hand)
+        .collect();
+    cards.extend(state.played().iter().map(|played| played.card));
+    cards.sort_unstable();
+    cards
+}
+
+fn json_of<T: serde::Serialize>(value: &T) -> String {
+    serde_json::to_string(value).expect("serialises")
+}
+
+/// Every `{"rank":…,"suit":…}` object anywhere in the document.
+fn collect_cards(value: &serde_json::Value, out: &mut Vec<Card>) {
+    match value {
+        serde_json::Value::Object(map) => {
+            if let Ok(card) = serde_json::from_value::<Card>(value.clone()) {
+                out.push(card);
+            }
+            for child in map.values() {
+                collect_cards(child, out);
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for child in items {
+                collect_cards(child, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[test]
+fn ac13_five_hundred_deals_never_lose_or_duplicate_a_card() {
+    let full = deck_cards();
+    for seed in 0..500u64 {
+        let mut state = new_state(seed);
+
+        let mut dealt = BTreeSet::new();
+        for seat in Seat::ALL {
+            let view = state.view(seat);
+            assert_eq!(view.phase, Phase::TrumpCall);
+            assert_eq!(view.your_hand.len(), 5, "seed {seed}: {seat} before trump");
+            assert_eq!(view.hand_counts, [5, 5, 5, 5]);
+            for card in view.your_hand {
+                assert!(dealt.insert(card), "seed {seed}: {card} dealt twice");
+            }
+        }
+        assert_eq!(dealt.len(), 20, "seed {seed}");
+
+        let trump = Suit::ALL[(seed % 4) as usize];
+        act(&mut state, Action::CallTrump { suit: trump });
+
+        let mut dealt = BTreeSet::new();
+        for seat in Seat::ALL {
+            let view = state.view(seat);
+            assert_eq!(view.your_hand.len(), 13, "seed {seed}: {seat} after trump");
+            assert_eq!(view.hand_counts, [13, 13, 13, 13]);
+            for card in view.your_hand {
+                assert!(dealt.insert(card), "seed {seed}: {card} dealt twice");
+            }
+        }
+        assert_eq!(dealt.len(), 52, "seed {seed}: the whole deck is out");
+
+        let mut rng = Rng::new(seed);
+        while state.view(Seat::South).phase == Phase::Playing {
+            play_one(&mut state, &mut rng);
+            assert_eq!(
+                visible_cards(&state),
+                full,
+                "seed {seed}: hands + played lost or duplicated a card"
+            );
+        }
+        assert_eq!(state.view(Seat::South).phase, Phase::HandComplete);
+        assert_eq!(visible_cards(&state), full, "seed {seed} at hand end");
+    }
+}
+
+#[test]
+fn ac14_the_trump_screen_shows_exactly_the_hakems_five_cards_then_deals_the_rest() {
+    let mut seen_hakem_seats = [false; 4];
+    for seed in 0..50u64 {
+        let mut state = new_state(seed);
+        let hakem = state.view(Seat::South).hakem;
+        seen_hakem_seats[hakem as usize] = true;
+
+        let hakem_view = state.view(hakem);
+        assert_eq!(hakem_view.phase, Phase::TrumpCall);
+        assert_eq!(hakem_view.current, hakem, "the hâkem calls and leads");
+        assert_eq!(hakem_view.your_hand.len(), 5);
+        assert_eq!(hakem_view.trump, None);
+        assert!(hakem_view.legal.is_empty());
+
+        for seat in Seat::ALL {
+            if seat == hakem {
+                continue;
+            }
+            let other = state.view(seat);
+            assert_eq!(other.your_hand.len(), 5);
+            for card in other.your_hand {
+                assert!(
+                    !hakem_view.your_hand.contains(&card),
+                    "seed {seed}: another seat's view repeats the hâkem's {card}"
+                );
+            }
+        }
+
+        act(&mut state, Action::CallTrump { suit: Suit::Clubs });
+
+        for seat in Seat::ALL {
+            assert_eq!(state.view(seat).your_hand.len(), 13, "seed {seed}: {seat}");
+        }
+        let after = state.view(hakem);
+        assert_eq!(after.phase, Phase::Playing);
+        assert_eq!(after.trump, Some(Suit::Clubs));
+        assert_eq!(after.current, hakem, "the hâkem leads trick 1");
+        assert_eq!(after.trick, None);
+        assert_eq!(after.legal.len(), 13);
+    }
+    assert!(
+        seen_hakem_seats.iter().all(|seen| *seen),
+        "the first hâkem is random"
+    );
+}
+
+#[test]
+fn ac15_every_view_offers_exactly_the_legal_cards_to_the_seat_on_turn() {
+    let mut state = start_playing(7, Suit::Diamonds);
+    let mut rng = Rng::new(99);
+    while state.view(Seat::South).phase == Phase::Playing {
+        let current = state.view(Seat::South).current;
+        let view = state.view(current);
+        let led_suit = view.trick.as_ref().map(|trick| trick.led_suit);
+        assert_eq!(view.legal, legal_cards(&view.your_hand, led_suit));
+        assert!(!view.legal.is_empty());
+        for seat in Seat::ALL {
+            if seat != current {
+                assert!(
+                    state.view(seat).legal.is_empty(),
+                    "{seat} is offered cards out of turn"
+                );
+            }
+        }
+        play_one(&mut state, &mut rng);
+    }
+}
+
+#[test]
+fn ac17_play_runs_anticlockwise_and_the_trick_winner_leads_next() {
+    let mut state = start_playing(11, Suit::Spades);
+    let mut rng = Rng::new(5);
+    let mut tricks = 0;
+    while state.view(Seat::South).phase == Phase::Playing {
+        let leader = state.view(Seat::South).current;
+        let order = order_from(leader);
+        for seat in &order {
+            let view = state.view(*seat);
+            assert_eq!(view.current, *seat, "turn order follows {leader}");
+            let card = view.legal[rng.below(view.legal.len() as u64) as usize];
+            act(&mut state, Action::PlayCard { card });
+        }
+        let closed = state.view(Seat::South);
+        let trick = closed.last_trick.expect("the fourth card closes the trick");
+        assert_eq!(
+            trick
+                .plays
+                .iter()
+                .map(|(seat, _)| *seat)
+                .collect::<Vec<_>>(),
+            order
+        );
+        assert_eq!(closed.current, trick.winner, "the winner leads next");
+        assert_eq!(closed.trick, None, "the closed trick is cleared");
+        tricks += 1;
+    }
+    assert!(tricks >= usize::from(TRICKS_TO_WIN_HAND));
+}
+
+#[test]
+fn ac19_a_hand_stops_the_instant_a_team_has_seven_tricks() {
+    for seed in 0..50u64 {
+        let mut state = start_playing(seed, Suit::Hearts);
+        let mut rng = Rng::new(seed ^ 0xA5);
+        play_until_hand_end(&mut state, &mut rng);
+
+        let view = state.view(Seat::South);
+        assert_eq!(view.phase, Phase::HandComplete, "seed {seed}");
+        assert_eq!(
+            view.tricks_won.iter().copied().max(),
+            Some(TRICKS_TO_WIN_HAND),
+            "seed {seed}: the hand ends at seven, never later"
+        );
+        assert_eq!(
+            usize::from(view.tricks_won[0] + view.tricks_won[1]) * 4,
+            state.played().len(),
+            "seed {seed}: no card is played after the hand ends"
+        );
+
+        let card = deck_cards().into_iter().next().expect("a card to try");
+        assert_eq!(
+            state.act(view.seq, Action::PlayCard { card }),
+            Err(EngineError::WrongPhase),
+            "seed {seed}: the fourteenth trick cannot be played"
+        );
+        assert_eq!(
+            state.view(Seat::South),
+            view,
+            "a rejected play changes nothing"
+        );
+    }
+}
+
+#[test]
+fn ac21_the_hakem_keeps_the_role_on_a_win_and_passes_it_on_a_loss() {
+    let mut kept = 0;
+    let mut passed = 0;
+    for seed in 0..200u64 {
+        let mut state = start_playing(seed, Suit::Clubs);
+        let mut rng = Rng::new(seed ^ 0xC1);
+        play_until_hand_end(&mut state, &mut rng);
+
+        let before = state.view(Seat::South);
+        let hakem_won = before.tricks_won[before.hakem.team().index()] == TRICKS_TO_WIN_HAND;
+        act(&mut state, Action::BeginNextHand);
+
+        let after = state.view(Seat::South);
+        assert_eq!(after.phase, Phase::TrumpCall);
+        assert_eq!(after.hand_no, before.hand_no + 1);
+        assert_eq!(after.trump, None);
+        assert_eq!(after.tricks_won, [0, 0]);
+        assert_eq!(after.current, after.hakem);
+        assert_eq!(state.view(after.hakem).your_hand.len(), 5);
+        if hakem_won {
+            assert_eq!(
+                after.hakem, before.hakem,
+                "seed {seed}: a win keeps the hâkem"
+            );
+            assert_eq!(
+                after.dealer, before.dealer,
+                "seed {seed}: the dealer also stays"
+            );
+            kept += 1;
+        } else {
+            assert_eq!(
+                after.hakem,
+                before.hakem.next(),
+                "seed {seed}: a loss passes the role anticlockwise"
+            );
+            assert_eq!(
+                after.dealer, before.hakem,
+                "seed {seed}: the previous hâkem deals"
+            );
+            passed += 1;
+        }
+    }
+    assert!(
+        kept > 0 && passed > 0,
+        "both rotation paths must occur, kept {kept} passed {passed}"
+    );
+}
+
+#[test]
+fn ac23_a_thousand_random_hands_never_stall_or_panic() {
+    for seed in 0..1_000u64 {
+        let mut state = new_state(seed);
+        let mut rng = Rng::new(seed ^ 0x5EED);
+        let suit = Suit::ALL[rng.below(Suit::ALL.len() as u64) as usize];
+        act(&mut state, Action::CallTrump { suit });
+
+        let mut turns = 0;
+        while state.view(Seat::South).phase == Phase::Playing {
+            let current = state.view(Seat::South).current;
+            let legal = state.view(current).legal;
+            assert!(
+                !legal.is_empty(),
+                "seed {seed}: {current} has no legal card"
+            );
+            let card = legal[rng.below(legal.len() as u64) as usize];
+            act(&mut state, Action::PlayCard { card });
+            turns += 1;
+        }
+        assert!(
+            (28..=52).contains(&turns),
+            "seed {seed}: {turns} plays is not a hand"
+        );
+        assert_eq!(state.view(Seat::South).phase, Phase::HandComplete);
+        act(&mut state, Action::BeginNextHand);
+        assert_eq!(
+            state.act(seq_of(&state), Action::BeginNextHand),
+            Err(EngineError::WrongPhase)
+        );
+    }
+}
+
+#[test]
+fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
+    let mut engine = Engine::default();
+    assert_eq!(engine.handle(Request::View), Err(EngineError::NoMatch));
+    assert_eq!(engine.handle(Request::BotTurn), Err(EngineError::NoMatch));
+
+    let started = engine
+        .handle(Request::StartMatch {
+            seed: Some(7),
+            difficulty: Difficulty::Easy,
+        })
+        .expect("start");
+    assert_eq!(started.view.seq, 0);
+
+    let viewed = engine.handle(Request::View).expect("view");
+    let bot = engine.handle(Request::BotTurn).expect("bot turn");
+    assert_eq!(bot.bot, None);
+    assert_eq!(bot.view, viewed.view, "polling never mutates");
+
+    for stale in [1, 99] {
+        assert_eq!(
+            engine.handle(Request::Act {
+                seq: stale,
+                action: Action::CallTrump { suit: Suit::Clubs },
+            }),
+            Err(EngineError::StaleSeq)
+        );
+        assert_eq!(
+            engine.handle(Request::View).expect("view").view,
+            viewed.view,
+            "a stale seq changes nothing"
+        );
+    }
+
+    let called = engine
+        .handle(Request::Act {
+            seq: 0,
+            action: Action::CallTrump { suit: Suit::Clubs },
+        })
+        .expect("accepted");
+    assert_eq!(called.view.seq, 1, "only an accepted action bumps seq");
+    assert_eq!(called.view.phase, Phase::Playing);
+    assert_eq!(
+        engine.handle(Request::Act {
+            seq: 1,
+            action: Action::CallTrump { suit: Suit::Hearts },
+        }),
+        Err(EngineError::WrongPhase)
+    );
+
+    let mut missing_card = false;
+    let mut off_suit = false;
+    for seed in 0..40u64 {
+        let mut state = start_playing(seed, Suit::Diamonds);
+        let mut rng = Rng::new(seed);
+        while state.view(Seat::South).phase == Phase::Playing && !(missing_card && off_suit) {
+            let before = state.view(Seat::South);
+            let hand = state.view(before.current).your_hand;
+
+            if !missing_card {
+                let card = deck_cards()
+                    .into_iter()
+                    .find(|card| !hand.contains(card))
+                    .expect("the deck holds a card this hand does not");
+                assert_eq!(
+                    state.act(before.seq, Action::PlayCard { card }),
+                    Err(EngineError::IllegalCard)
+                );
+                assert_eq!(state.view(Seat::South), before);
+                missing_card = true;
+            }
+
+            if !off_suit {
+                if let Some(led) = before.trick.as_ref().map(|trick| trick.led_suit) {
+                    let can_follow = hand.iter().any(|card| card.suit == led);
+                    let off = hand.iter().copied().find(|card| card.suit != led);
+                    if let (true, Some(card)) = (can_follow, off) {
+                        assert_eq!(
+                            state.act(before.seq, Action::PlayCard { card }),
+                            Err(EngineError::IllegalCard)
+                        );
+                        assert_eq!(state.view(Seat::South), before);
+                        off_suit = true;
+                    }
+                }
+            }
+            play_one(&mut state, &mut rng);
+        }
+        if missing_card && off_suit {
+            break;
+        }
+    }
+    assert!(
+        missing_card && off_suit,
+        "both illegal-card paths exercised"
+    );
+}
+
+#[test]
+fn ac24_a_new_match_takes_its_target_from_the_match_target_constant() {
+    assert_eq!(MATCH_TARGET, 7);
+    let state = new_state(1);
+    assert_eq!(state.view(Seat::South).target, MATCH_TARGET);
+}
+
+#[test]
+fn ac28_the_same_seed_and_actions_are_byte_identical_over_a_full_hand() {
+    for seed in [0u64, 42, 20_261_213] {
+        // Record one hand of legal choices, then replay that script into fresh engines.
+        let mut scripted = GameState::new_match(Some(seed), Difficulty::Hard);
+        let mut rng = Rng::new(seed ^ 0xDEAD_BEEF);
+        let mut script = vec![Action::CallTrump {
+            suit: Suit::ALL[rng.below(Suit::ALL.len() as u64) as usize],
+        }];
+        match script[0] {
+            Action::CallTrump { suit } => act(&mut scripted, Action::CallTrump { suit }),
+            _ => unreachable!("the script starts with the trump call"),
+        }
+        while scripted.view(Seat::South).phase == Phase::Playing {
+            let current = scripted.view(Seat::South).current;
+            let legal = scripted.view(current).legal;
+            let card = legal[rng.below(legal.len() as u64) as usize];
+            script.push(Action::PlayCard { card });
+            act(&mut scripted, Action::PlayCard { card });
+        }
+
+        let replay = |seed: u64| -> Vec<String> {
+            let mut engine = Engine::default();
+            let start = engine
+                .handle(Request::StartMatch {
+                    seed: Some(seed),
+                    difficulty: Difficulty::Hard,
+                })
+                .expect("start");
+            let mut seq = start.view.seq;
+            let mut log = vec![json_of(&start)];
+            for action in &script {
+                let response = engine
+                    .handle(Request::Act {
+                        seq,
+                        action: *action,
+                    })
+                    .expect("the script is legal");
+                seq = response.view.seq;
+                log.push(json_of(&response));
+            }
+            log
+        };
+        let first = replay(seed);
+        let second = replay(seed);
+        assert_eq!(first, second, "seed {seed} is not reproducible");
+        assert_eq!(first.len(), script.len() + 1);
+    }
+}
+
+#[test]
+fn ac31_an_observation_holds_one_seats_cards_and_only_public_history() {
+    let mut state = start_playing(31, Suit::Hearts);
+    let mut rng = Rng::new(31);
+    for _ in 0..10 {
+        play_one(&mut state, &mut rng);
+    }
+
+    let observer = Seat::East;
+    let hand = state.view(observer).your_hand;
+    let text = json_of(&state.observe(observer));
+    let value: serde_json::Value = serde_json::from_str(&text).expect("valid observation json");
+    assert_eq!(value["seat"], "east");
+
+    let mut cards = Vec::new();
+    collect_cards(&value, &mut cards);
+    assert!(!cards.is_empty());
+
+    let played: Vec<Card> = state.played().iter().map(|played| played.card).collect();
+    for card in &cards {
+        assert!(
+            hand.contains(card) || played.contains(card),
+            "{card} is hidden information"
+        );
+    }
+    let own_hand: Vec<Card> = serde_json::from_value(value["hand"].clone()).expect("hand array");
+    assert_eq!(
+        own_hand, hand,
+        "the observation carries the observer's hand"
+    );
+
+    for seat in Seat::ALL {
+        if seat == observer {
+            continue;
+        }
+        let hidden: Vec<Card> = state
+            .view(seat)
+            .your_hand
+            .into_iter()
+            .filter(|card| !played.contains(card))
+            .collect();
+        assert!(
+            !hidden.is_empty(),
+            "the test needs a hidden hand to be meaningful"
+        );
+        for card in hidden {
+            assert!(!cards.contains(&card), "{seat}'s unplayed {card} leaked");
+        }
+    }
+
+    // The observation type is the only way a policy sees state, and it is not a `GameState`.
+    let observation: BotObservation<'_> = state.observe(observer);
+    assert_eq!(json_of(&observation), text);
+}
