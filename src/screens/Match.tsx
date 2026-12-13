@@ -44,6 +44,15 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   const [paused, setPaused] = useState(false)
   const view = match.view
 
+  // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
+  if (view === null && match.starting) {
+    return (
+      <main className="match-empty" data-testid="match-dealing" aria-busy="true">
+        <p className="match-empty__text">{t('match.dealing')}</p>
+      </main>
+    )
+  }
+
   if (view === null) {
     return (
       <main className="match-empty" data-testid="match-empty">

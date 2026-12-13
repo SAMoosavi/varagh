@@ -97,6 +97,8 @@ export function App() {
         />
       ) : (
         <Menu
+          live={match.view !== null}
+          onResume={() => navigate('#/match')}
           onPlay={(difficulty) => {
             match.start(difficulty)
             navigate('#/match')

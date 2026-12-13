@@ -156,7 +156,6 @@ pub enum EngineError {
     WrongPhase,
     StaleSeq,
     IllegalCard,
-    NoBotTurn,
 }
 
 /// Owns the match; `handle` is the only mutation path.

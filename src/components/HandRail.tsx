@@ -20,8 +20,16 @@ const PLACEHOLDER_SLOTS = 7
 
 /** Hand card width: 96 px rail minus padding, at the 5:7 card ratio (design brief, Card anatomy). */
 const HAND_CARD = 56
-/** The board width the fan may use: --size-board-width, edge to edge, when the cards need it. */
-const HAND_ROW = 360
+/** A full hand. The fan is spaced for thirteen cards and keeps that spacing as cards are played, so
+ *  the row never re-shuffles under the player's finger. T11 owns the residual re-centre. */
+const FAN = 13
+
+/** The board width in CSS px, read from its token so the fan cannot disagree with the layout. */
+const boardWidth = (): number => {
+  const token = getComputedStyle(document.documentElement).getPropertyValue('--size-board-width')
+  const width = Number.parseFloat(token)
+  return Math.min(window.innerWidth, Number.isFinite(width) ? width : window.innerWidth)
+}
 
 /** Bottom rail: action slots either side of the hand, hand cards land in the middle. */
 export function HandRail({ hand }: HandRailProps) {
@@ -41,15 +49,13 @@ export function HandRail({ hand }: HandRailProps) {
 
   // Which cards are pressable is the engine's answer, never derived here (plan D2, AC-15).
   const legal = new Set(hand.legal.map(cardKey))
-  // Fixed step while the cards fit, tighter as the hand grows: thirteen cards expose 25 px each.
-  const count = hand.cards.length
-  const step = Math.min(HAND_CARD, Math.floor((HAND_ROW - HAND_CARD) / Math.max(1, count - 1)))
+  // Thirteen cards in one board width expose 25 px each at 360 px (WCAG 2.2 AA 2.5.8).
+  const step = Math.min(HAND_CARD, Math.floor((boardWidth() - HAND_CARD) / (FAN - 1)))
 
   return (
     <div className="hand-rail" data-testid="hand-rail">
       <div
         className="hand"
-        data-count={count}
         style={
           {
             '--hand-card': `${HAND_CARD}px`,

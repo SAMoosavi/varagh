@@ -137,9 +137,12 @@ Spacing: 4 px rhythm, semantic steps 4 / 8 / 12 / 16 / 24 / 32 / 48. Radius: 6 (
   gold underline, never colour alone. **Team is a shape, not a colour:** your team's dot is filled,
   theirs is a hollow ring, both in `ink.*`. Gold means exactly one thing on this board — whose turn /
   what is trump / which trick slot won. Never gold for a team, a name or decoration.
-- Scoreboard lives in the **header** (right side), tabular, a bidi island: `3 – 1`, `۳ – ۱`. The
-  **centre of the table is reserved** for the trump pill and the winning-slot outline; nothing else
-  is placed there.
+- Scoreboard lives in the **header** (right side), tabular, a bidi island: `3 – 1`, `۳ – ۱`.
+- Trump pill: **above the trick cluster**, centred on the trick region, never on top of a played
+  card. The free centre inside the diamond is ~12x12 px at a 64 px card and a `--space-12` gap, so a
+  pill there covers the inner pips of the north and south cards (measured in play, 2026-12-13). The
+  centre inside the diamond stays reserved for the winning-slot outline; nothing else is placed
+  there.
 - Trick area: four slots in a **tight diamond** — a card plus one `--space-12` gap at most between
   facing edges (the north/south and west/east pairs), cluster no taller than ~260 px, optically
   centred in the region. A trick must read as one object; four cards scattered 150 px apart read as

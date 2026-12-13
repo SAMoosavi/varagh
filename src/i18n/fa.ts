@@ -86,10 +86,13 @@ export const fa: Dict = {
   'pause.title': 'مکث',
   'pause.resume': 'ادامه',
   'menu.back': 'منو',
+  'menu.resume': 'ادامهٔ بازی',
+  'menu.newMatch': 'بازی جدید',
 
   'match.pause': 'مکث',
   'match.hand': 'دور',
   'match.noMatch': 'بازی در جریان نیست.',
+  'match.dealing': 'در حال پخش…',
   'match.error': 'آن حرکت پذیرفته نشد؛ دوباره تلاش کنید.',
   'trump.title': 'انتخاب حکم',
 

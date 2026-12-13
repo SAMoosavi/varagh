@@ -321,6 +321,21 @@
   box-shadow: none;
 }
 
+/* Second route on the menu when a match is in memory: a real control, quieter than the primary. */
+.menu__secondary {
+  min-width: 220px;
+  min-height: var(--tap-min);
+  margin-top: calc(var(--space-16) * -1);
+  padding: var(--space-8) var(--space-24);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-felt);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
 .menu__settings {
   display: flex;
   flex-direction: column;
@@ -871,7 +886,8 @@
 .match-error {
   margin: 0;
   padding: var(--space-4) var(--space-12);
-  border: 1px solid var(--danger);
+  /* Never --danger here: that ink is for ivory surfaces only (design brief). */
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-pill);
   color: var(--text-on-felt);
   font-size: var(--text-xs);

@@ -2,8 +2,10 @@
 //! response is written to `contract/fixture.json`, and `src/test/contract.test.ts` asserts that file
 //! against the hand-written TS mirror. A Rust field or enum rename therefore fails `pnpm test`.
 //!
-//! The fixture is generated, not hand-edited: this test rewrites it, so the committed file always
-//! shows what the current binary emits. Fixed seed ⇒ byte-identical output on every run.
+//! The fixture is generated, not hand-edited: `UPDATE_FIXTURE=1 cargo test --test contract_fixture`
+//! rewrites it, so the committed file always shows what the current binary emits. A plain run
+//! compares and fails on any difference, so a wire change cannot be absorbed by the gate that is
+//! supposed to catch it. Fixed seed ⇒ byte-identical output on every run.
 
 use std::fs;
 use std::path::PathBuf;
@@ -95,6 +97,23 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         Phase::HandComplete,
         "the script ends on a hand end"
     );
+    // The button the UI presses at every hand end is on the wire: `BeginNextHand` and the view it
+    // produces (a fresh trump call, one hand further on) belong to the pin as well.
+    let next = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: view.seq,
+            action: Action::BeginNextHand,
+        },
+    )
+    .view;
+    assert_eq!(
+        next.phase,
+        Phase::TrumpCall,
+        "the next hand opens with a trump call"
+    );
+    assert_eq!(next.hand_no, view.hand_no + 1, "the hand number advances");
     // One `view` request, so the plain variant is in the file too.
     step(&mut steps, &mut engine, Request::View);
 
@@ -103,10 +122,19 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         serde_json::to_string_pretty(&steps).expect("the fixture serialises")
     );
     let path = fixture_path();
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).expect("contract/ is writable");
+    if std::env::var("UPDATE_FIXTURE").as_deref() == Ok("1") {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).expect("contract/ is writable");
+        }
+        fs::write(&path, &json).expect("the fixture is written");
+    } else {
+        let committed = fs::read_to_string(&path).unwrap_or_default();
+        assert_eq!(
+            committed, json,
+            "contract/fixture.json does not match what this binary emits: run with UPDATE_FIXTURE=1 \
+             and review the diff"
+        );
     }
-    fs::write(&path, &json).expect("the fixture is written");
 
     // Read it back as the real types: the file is the contract, not a string blob.
     let reread: Vec<Step> = serde_json::from_str(&json).expect("the fixture round-trips");
@@ -126,5 +154,15 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             .iter()
             .any(|step| step.response.view.last_hand.is_some()),
         "the fixture carries the hand summary"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: Action::BeginNextHand,
+                ..
+            }
+        )),
+        "the fixture carries the between-hands action"
     );
 }

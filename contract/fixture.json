@@ -9933,12 +9933,16 @@
   },
   {
     "request": {
-      "type": "view"
+      "type": "act",
+      "seq": 45,
+      "action": {
+        "type": "begin_next_hand"
+      }
     },
     "response": {
       "view": {
-        "seq": 45,
-        "phase": "hand_complete",
+        "seq": 46,
+        "phase": "trump_call",
         "you": "south",
         "difficulty": "normal",
         "target": 7,
@@ -9946,65 +9950,119 @@
           0,
           1
         ],
-        "hand_no": 1,
+        "hand_no": 2,
         "hakem": "east",
         "dealer": "east",
-        "trump": "clubs",
+        "trump": null,
         "current": "east",
         "trick": null,
-        "last_trick": {
-          "plays": [
-            [
-              "west",
-              {
-                "rank": "10",
-                "suit": "clubs"
-              }
-            ],
-            [
-              "south",
-              {
-                "rank": "7",
-                "suit": "clubs"
-              }
-            ],
-            [
-              "east",
-              {
-                "rank": "Q",
-                "suit": "clubs"
-              }
-            ],
-            [
-              "north",
-              {
-                "rank": "6",
-                "suit": "clubs"
-              }
-            ]
-          ],
-          "winner": "east"
-        },
+        "last_trick": null,
         "your_hand": [
           {
-            "rank": "J",
-            "suit": "clubs"
+            "rank": "2",
+            "suit": "diamonds"
           },
           {
-            "rank": "3",
+            "rank": "J",
+            "suit": "hearts"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "spades"
+          },
+          {
+            "rank": "Q",
             "suit": "hearts"
           }
         ],
         "legal": [],
         "hand_counts": [
-          2,
-          2,
-          2,
-          2
+          5,
+          5,
+          5,
+          5
         ],
         "tricks_won": [
-          4,
-          7
+          0,
+          0
+        ],
+        "last_hand": {
+          "hand_no": 1,
+          "tricks": [
+            4,
+            7
+          ],
+          "points": [
+            0,
+            1
+          ],
+          "kot": null,
+          "next_hakem": "east",
+          "next_dealer": "east"
+        },
+        "winner": null
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "view"
+    },
+    "response": {
+      "view": {
+        "seq": 46,
+        "phase": "trump_call",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 7,
+        "scores": [
+          0,
+          1
+        ],
+        "hand_no": 2,
+        "hakem": "east",
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "hearts"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "spades"
+          },
+          {
+            "rank": "Q",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "tricks_won": [
+          0,
+          0
         ],
         "last_hand": {
           "hand_no": 1,

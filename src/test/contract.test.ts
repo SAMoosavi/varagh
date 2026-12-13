@@ -59,6 +59,29 @@ const stringsIn = (value: unknown): string[] =>
         ? Object.values(value).flatMap(stringsIn)
         : []
 
+// Sorted key lists are the pin that `satisfies` cannot be: `satisfies` on a value the TS mirror
+// already types accepts an object with *extra* fields, so a field added on the Rust side would pass
+// silently. These read the raw JSON, where the file's own keys are the only truth.
+type Obj = Record<string, unknown>
+
+const wire = fixture as unknown as ReadonlyArray<{
+  request: Obj
+  response: { view: Obj; bot: Obj | null }
+}>
+
+const keysOf = (value: unknown): string[] =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? Object.keys(value).sort()
+    : []
+
+const sorted = (...names: string[]): string[] => [...names].sort()
+
+const isObject = (value: unknown): value is Obj =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+
+const views = wire.map((step) => step.response.view)
+const present = (key: string): unknown => views.find((view) => view[key] !== null)?.[key]
+
 describe('engine contract fixture', () => {
   it('has a typed step for every request and response in the scripted match', () => {
     expect(steps.length).toBeGreaterThan(10)
@@ -71,6 +94,55 @@ describe('engine contract fixture', () => {
   it('only uses wire values the TS mirror models', () => {
     const unknown = [...new Set(stringsIn(fixture))].filter((value) => !DOMAINS.has(value))
     expect(unknown).toEqual([])
+  })
+
+  it('pins the exact field list of every wire object', () => {
+    expect(keysOf(views[0])).toEqual(
+      sorted(
+        'seq',
+        'phase',
+        'you',
+        'difficulty',
+        'target',
+        'scores',
+        'hand_no',
+        'hakem',
+        'dealer',
+        'trump',
+        'current',
+        'trick',
+        'last_trick',
+        'your_hand',
+        'legal',
+        'hand_counts',
+        'tricks_won',
+        'last_hand',
+        'winner',
+      ),
+    )
+    expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
+    expect(keysOf(present('last_trick'))).toEqual(sorted('plays', 'winner'))
+    expect(keysOf(present('last_hand'))).toEqual(
+      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer'),
+    )
+    expect(keysOf(wire.find((step) => step.response.bot !== null)?.response.bot)).toEqual(
+      sorted('seat', 'action', 'think_ms', 'level'),
+    )
+  })
+
+  it('pins every action shape and the card shape the UI sends', () => {
+    const actions = [
+      ...wire.flatMap((step) => (step.request.type === 'act' ? [step.request.action] : [])),
+      ...wire.flatMap((step) => (step.response.bot === null ? [] : [step.response.bot.action])),
+    ].filter(isObject)
+    const ofType = (type: string): unknown => actions.find((action) => action.type === type)
+    expect(keysOf(ofType('call_trump'))).toEqual(sorted('type', 'suit'))
+    expect(keysOf(ofType('play_card'))).toEqual(sorted('type', 'card'))
+    expect(keysOf(ofType('begin_next_hand'))).toEqual(sorted('type'))
+    expect(new Set(actions.map((action) => action.type))).toEqual(new Set(ACTIONS))
+
+    const hand = views[0]?.your_hand
+    expect(keysOf(Array.isArray(hand) ? hand[0] : undefined)).toEqual(sorted('rank', 'suit'))
   })
 
   it('covers every phase and both trick shapes', () => {

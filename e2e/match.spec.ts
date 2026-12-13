@@ -7,7 +7,8 @@ const EASY_MATCH = '/?think=0#/menu'
 
 /** One global engine per dev server, so this file runs as one test to keep its match uncontested. */
 test.describe.configure({ mode: 'serial' })
-test.setTimeout(180_000)
+// Above the sum of this file's inner budgets (30 s + 120 s + 90 s + 90 s), so only a real hang fails.
+test.setTimeout(360_000)
 
 type Board = 'trump' | 'hand_complete' | 'match_complete' | 'idle'
 
@@ -204,4 +205,64 @@ test('an easy match plays from the menu to its end screen (AC-15, AC-19, AC-22, 
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByTestId('menu')).toBeVisible()
   expect(errors, 'no console or page errors during a whole match').toEqual([])
+})
+
+interface WireAnswer {
+  view: { seq: number }
+  bot: { action: Record<string, unknown> } | null
+}
+
+/** The dev bridge directly: a second client that can move the engine while the board is off screen. */
+async function bridge(page: Page, body: Record<string, unknown>): Promise<WireAnswer> {
+  const response = await page.request.post('/__engine', { data: body })
+  return (await response.json()) as WireAnswer
+}
+
+/**
+ * A. The freeze, reproduced. The old bot loop returned silently when its `bot_turn` answer carried a
+ * newer `seq` than its view, so a match whose engine had moved on (`aborted act`, or a move made
+ * while the board was off screen) left every seat waiting for ever. The rule now: the engine's view
+ * always wins. Default think time, real Pause → Menu → Resume, plus one engine move made behind the
+ * UI's back so the desync is deterministic rather than a race the test hopes to hit.
+ */
+test('leaving the board while a bot thinks never wedges the match', async ({ page }) => {
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+
+  // Get past our own turn (trump call or a card) so the engine sits on a bot.
+  await expect
+    .poll(
+      async () => {
+        await playOneMove(page)
+        return (await bridge(page, { type: 'bot_turn' })).bot !== null
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(true)
+
+  const seqBefore = Number(await page.getByTestId('table').getAttribute('data-seq'))
+  await page.getByTestId('pause').click()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(page.getByTestId('menu')).toBeVisible()
+
+  // E: the live match is offered back, and starting a new one is the labelled second choice.
+  await expect(page.getByRole('button', { name: 'Resume match' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'New match' })).toBeVisible()
+
+  const asked = await bridge(page, { type: 'bot_turn' })
+  if (asked.bot !== null) {
+    await bridge(page, { type: 'act', seq: asked.view.seq, action: asked.bot.action })
+  }
+
+  const resumed = Date.now()
+  await page.getByRole('button', { name: 'Resume match' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+  await expect
+    .poll(
+      async () => Number(await page.getByTestId('table').getAttribute('data-seq')),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(seqBefore)
+  console.log(`freeze regression: the board recovered in ${Date.now() - resumed} ms`)
 })

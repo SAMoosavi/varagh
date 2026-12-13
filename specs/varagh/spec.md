@@ -201,7 +201,10 @@ Each AC is binary. "Pass" states exactly how a human or a test decides yes.
 ### H. Accessibility minimum
 
 - **AC-45 `[v1]`** Every interactive target (buttons, seat labels, pause, suit choices, hand cards'
-  hit area) is ≥ 44×44 CSS px. **Pass:** measure with dev tools on the smallest device profile.
+  hit area) is ≥ 44×44 CSS px, with one measured exception: a fanned hand of thirteen cards cannot
+  expose 44 px each on a 360 px board, so an overlapped hand card exposes ≥ 24 px (WCAG 2.2 AA 2.5.8)
+  and the last card is fully exposed (56×78). **Pass:** measure with dev tools on the smallest device
+  profile; the hand's exposed strip is asserted from the rendered rects in `e2e/match.spec.ts`.
 - **AC-46 `[v1]`** Text contrast ≥ 4.5:1 and non-text UI contrast ≥ 3:1 in both languages. **Pass:**
   automated contrast/axe check on every screen, zero violations.
 - **AC-47 `[v1]`** Cards are keyboard- and AT-usable despite being gesture-first: focusable in order,
@@ -392,3 +395,6 @@ Each is one session and independently readable.
   while the board is off screen. Killing the app still loses the match (no resume). There is no
   "abandon match?" dialog, because leaving the board abandons nothing, and an OS kill cannot be
   confirmed with a dialog.
+- 2026-12-13 **AC-45 exception.** Thirteen cards at 44 px each need 584 px; the board is 360. The
+  brief and the AC now state the honest floor (24 px exposed strip, 56×78 card box, last card fully
+  exposed) and the e2e measures it from rendered rects rather than from the constants.

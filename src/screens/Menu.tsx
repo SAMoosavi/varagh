@@ -22,11 +22,14 @@ const storedDifficulty = (): Difficulty => {
 }
 
 export interface MenuProps {
+  /** A match is already in memory: leaving the board keeps it, so the primary action resumes it. */
+  live: boolean
+  onResume: () => void
   onPlay: (difficulty: Difficulty) => void
   onHelp: () => void
 }
 
-export function Menu({ onPlay, onHelp }: MenuProps) {
+export function Menu({ live, onResume, onPlay, onHelp }: MenuProps) {
   const locale = useLocale()
   const [difficulty, setDifficulty] = useState<Difficulty>(storedDifficulty)
 
@@ -50,9 +53,20 @@ export function Menu({ onPlay, onHelp }: MenuProps) {
         </span>
       </p>
 
-      <button type="button" className="menu__primary" onClick={() => onPlay(difficulty)}>
-        {t('menu.play')}
+      <button
+        type="button"
+        className="menu__primary"
+        onClick={live ? onResume : () => onPlay(difficulty)}
+      >
+        {t(live ? 'menu.resume' : 'menu.play')}
       </button>
+
+      {live ? (
+        // Explicit label, no confirm dialog: a new match is the deliberate second choice.
+        <button type="button" className="menu__secondary" onClick={() => onPlay(difficulty)}>
+          {t('menu.newMatch')}
+        </button>
+      ) : null}
 
       <div className="menu__settings">
         <div className="segmented" role="group" aria-label={t('menu.difficulty')}>

@@ -52,6 +52,7 @@ export interface MatchView {
   your_hand: Card[]
   /** Empty unless this view belongs to the seat on turn; the UI never re-derives it (AC-15). */
   legal: Card[]
+  /** Cards still held, one per seat in wire order: south, east, north, west (`seat as usize`). */
   hand_counts: [number, number, number, number]
   tricks_won: [number, number]
   last_hand: HandSummary | null
@@ -78,12 +79,13 @@ export type Action =
 
 /** The actor is never on the wire: the engine derives it from state (plan D2, AC-23). */
 export type Request =
+  /** `seed` is a u64 on the wire: JS loses precision above 2^53, so only null (clock seed) is used. */
   | { type: 'start_match'; seed: number | null; difficulty: Difficulty }
   | { type: 'act'; seq: number; action: Action }
   | { type: 'bot_turn' }
   | { type: 'view' }
 
-export type EngineError = 'no_match' | 'wrong_phase' | 'stale_seq' | 'illegal_card' | 'no_bot_turn'
+export type EngineError = 'no_match' | 'wrong_phase' | 'stale_seq' | 'illegal_card'
 export const REQUESTS = [
   'start_match',
   'act',
@@ -112,5 +114,4 @@ export const ENGINE_ERRORS = [
   'wrong_phase',
   'stale_seq',
   'illegal_card',
-  'no_bot_turn',
 ] as const satisfies readonly EngineError[]

@@ -89,12 +89,15 @@ export const en = {
   'pause.title': 'Paused',
   'pause.resume': 'Resume',
   'menu.back': 'Menu',
+  'menu.resume': 'Resume match',
+  'menu.newMatch': 'New match',
 
   // Live match (T10). Data the board must show for the whole match: difficulty and hand number in
   // the header, trump as a pill in the table centre (AC-25, AC-37).
   'match.pause': 'Pause',
   'match.hand': 'Hand',
   'match.noMatch': 'No match in play.',
+  'match.dealing': 'Dealing…',
   'match.error': 'That move was refused. Try again.',
   'trump.title': 'Choose trump',
 
