@@ -80,6 +80,47 @@ describe('live announcements (AC-48)', () => {
     )
   })
 
+  it('speaks the same event in Persian, with Persian names and digits', () => {
+    const before = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
+    const after = view({
+      trick: null,
+      last_trick: {
+        plays: [
+          ['north', { rank: 'A', suit: 'clubs' }],
+          ['west', { rank: '5', suit: 'clubs' }],
+          ['south', { rank: '2', suit: 'clubs' }],
+          ['east', { rank: '9', suit: 'clubs' }],
+        ],
+        winner: 'east',
+      },
+      tricks_won: [1, 2],
+    })
+    const said = announcementOf(before, after, 'fa') ?? ''
+    expect(said).toContain('دست را برای')
+    expect(said).toContain('تیم مقابل')
+    expect(said, 'Persian digits in a spoken count').toContain('۲')
+  })
+
+  it('prefers the bigger event when several happened in one view', () => {
+    // Trump called and the turn became yours in the same view: the call is the news.
+    const before = view({ trump: null, current: 'east' })
+    const after = view({ trump: 'hearts', current: 'south' })
+    expect(announcementOf(before, after, 'en')).toBe('Trump is Hearts.')
+
+    // The hand ended on the trick just played: the summary is the news, not that trick.
+    const hand = {
+      hand_no: 1,
+      tricks: [7, 5] as [number, number],
+      points: [1, 0] as [number, number],
+      kot: null,
+      next_hakem: 'south' as const,
+      next_dealer: 'south' as const,
+    }
+    const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
+    const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })
+    expect(announcementOf(played, ended, 'en')).toContain('Hand over')
+  })
+
   it('stays silent when nothing worth saying changed', () => {
     expect(announcementOf(view(), view(), 'en')).toBeNull()
     expect(announcementOf(view({ hand_no: 2 }), view({ hand_no: 2 }), 'en')).toBeNull()

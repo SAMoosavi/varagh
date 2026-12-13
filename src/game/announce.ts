@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
-import { t, type Key, type Locale } from '../i18n'
+import { useState } from 'react'
+import { DICTS, type Key, type Locale } from '../i18n'
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
 import type { MatchView } from '../ipc/types'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from './seats'
 
-/** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does). */
-const fill = (key: Key, params: Record<string, string>): string => {
-  let text = t(key)
-  for (const [name, value] of Object.entries(params)) text = text.replace(`{${name}}`, value)
+/** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
+ *  The locale is explicit because a sentence must be spoken in the language the player chose, not in
+ *  whatever `t()` happens to hold at the moment of a switch. */
+const fill = (key: Key, params: Record<string, string>, locale: Locale): string => {
+  let text = DICTS[locale][key]
+  for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, value)
   return text
 }
 
@@ -19,13 +21,14 @@ export function announcementOf(
   locale: Locale,
 ): string | null {
   const myTeam = TEAM_OF[next.you]
+  const say = (key: Key): string => DICTS[locale][key]
 
   if (next.phase === 'match_complete' && previous.phase !== 'match_complete') {
     const won = next.winner === myTeam
     return fill(won ? 'announce.matchWon' : 'announce.matchLost', {
       ours: formatNumber(ofTeam(next.scores, myTeam), locale),
       theirs: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
-    })
+    }, locale)
   }
 
   if (next.phase === 'hand_complete' && previous.phase !== 'hand_complete') {
@@ -36,51 +39,60 @@ export function announcementOf(
       theirs: formatNumber(ofTeam(hand.tricks, otherTeam(myTeam)), locale),
       ourScore: formatNumber(ofTeam(next.scores, myTeam), locale),
       theirScore: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
-    })
+    }, locale)
   }
 
   if (previous.trump === null && next.trump !== null) {
-    return fill('announce.trump', { suit: t(`suit.${next.trump}`) })
+    return fill('announce.trump', { suit: say(`suit.${next.trump}`) }, locale)
   }
 
   if (previous.trick !== null && next.trick === null && next.last_trick !== null) {
     const { winner } = next.last_trick
-    const team = TEAM_OF[winner] === myTeam ? t('announce.teamYou') : t('announce.teamThem')
+    const team = TEAM_OF[winner] === myTeam ? say('announce.teamYou') : say('announce.teamThem')
     return fill('announce.trick', {
-      seat: t(NAME_OF[winner]),
+      seat: say(NAME_OF[winner]),
       team,
       tricks: formatNumber(ofTeam(next.tricks_won, TEAM_OF[winner]), locale),
-    })
+    }, locale)
   }
 
   const turn = next.phase === 'trump_call' || next.phase === 'playing'
   if (turn && next.current === next.you && previous.current !== next.you) {
-    return t('announce.yourTurn')
+    return say('announce.yourTurn')
   }
 
   return null
 }
 
+/** The transition behind the last sentence, kept so a language switch re-says it in the new one. */
+interface Transition {
+  before: MatchView
+  after: MatchView
+}
+
 /**
  * The last sentence worth speaking. Empty until a transition happens, so a board that mounts on a
  * live view is not read out; the caller renders it in one polite status region.
+ *
+ * The transition is derived during render from the previous view, which is React's own pattern for
+ * "information from previous renders" (an effect would blank the region for a frame on every
+ * view, and a language switch must re-say the sentence in the new language).
  */
 export function useAnnouncement(view: MatchView | null): string {
   const locale = useLocale()
-  const [text, setText] = useState('')
-  const previous = useRef<MatchView | null>(null)
-  const spoken = useRef('')
+  const [last, setLast] = useState<Transition | null>(null)
+  const [seen, setSeen] = useState<MatchView | null>(null)
 
-  useEffect(() => {
-    const before = previous.current
-    previous.current = view
-    if (view === null || before === null) return
-    const sentence = announcementOf(before, view, locale)
-    // Repeating the same sentence is noise (AC-48): say it once, until something else happens.
-    if (sentence === null || sentence === spoken.current) return
-    spoken.current = sentence
-    setText(sentence)
-  }, [locale, view])
+  const text = last === null ? '' : (announcementOf(last.before, last.after, locale) ?? '')
+
+  if (view !== seen) {
+    setSeen(view)
+    // A new match after a finished one is a fresh board, not a transition to narrate.
+    if (view !== null && seen !== null) {
+      if (view.phase === 'trump_call' && view.hand_no === 1 && view.seq === 0) setLast(null)
+      else if (announcementOf(seen, view, locale) !== null) setLast({ before: seen, after: view })
+    }
+  }
 
   return text
 }

@@ -280,6 +280,7 @@ type WindowWithProbe = Window & {
   __ticks: Array<[number, number]>
   __shiftTotal: number
   __said: string[]
+  __violations: number
 }
 
 /** Records the trick card count transitions and CLS (observer only: layout-shift is not in the timeline). */
@@ -294,10 +295,16 @@ async function startProbes(page: Page): Promise<void> {
         if (!shift.hadRecentInput) probe.__shiftTotal += shift.value
       }
     }).observe({ type: 'layout-shift' })
+    probe.__violations = 0
     const count = (): number => document.querySelectorAll('.trick-area__slot .card-frame').length
     let last = count()
     const tick = (): void => {
       const next = count()
+      // AC-33: the hand summary must never enter the rail while the finished trick is still held,
+      // because the panel would shrink the trick row and move the cards the player is reading.
+      if (next === 4 && document.querySelector('[data-testid="hand-summary"]') !== null) {
+        probe.__violations += 1
+      }
       if (next !== last) {
         probe.__ticks.push([Math.round(performance.now()), next])
         last = next
@@ -328,13 +335,14 @@ async function playToFour(page: Page): Promise<string | null> {
  * first card rather than zero: with `?think=0` the bot answers in the same tick the hold ends, so
  * the measurement is "four cards" to "anything else", not "four cards" to "empty".
  */
-async function heldMs(page: Page): Promise<number | null> {
+async function heldMs(page: Page): Promise<{ held: number; after: number } | null> {
   return page.evaluate(() => {
     const ticks = (window as unknown as WindowWithProbe).__ticks
     const four = ticks.findIndex((tick) => tick[1] === 4)
     if (four < 0) return null
     const after = ticks[four + 1]
-    return after === undefined ? null : after[0] - (ticks[four]?.[0] ?? 0)
+    if (after === undefined) return null
+    return { held: after[0] - (ticks[four]?.[0] ?? 0), after: after[1] }
   })
 }
 
@@ -387,16 +395,45 @@ test('the finished trick holds for 600 ms with the winner outlined, then clears'
 
   const winner = await playToFour(page)
   expect(winner, 'the winning slot carries the outline while held').not.toBeNull()
+
+  // The pill belongs above the cluster: intersecting a played card was the defect T11 moved it for.
+  const pillClash = await page.evaluate(() => {
+    const pill = document.querySelector('[data-testid="trump-pill"]')?.getBoundingClientRect()
+    if (pill === undefined) return 'no pill'
+    const cards = [...document.querySelectorAll('.trick-area__slot .card-frame')]
+    return cards.some((card) => {
+      const rect = card.getBoundingClientRect()
+      return !(
+        pill.right < rect.left ||
+        pill.left > rect.right ||
+        pill.bottom < rect.top ||
+        pill.top > rect.bottom
+      )
+    })
+  })
+  expect(pillClash, 'the trump pill touches a played card').toBe(false)
+
   await grayscaleShot(page, 'e2e/__screenshots__/trick-winner-grayscale.png')
   await expect(page.getByTestId('trump-pill')).toBeVisible()
 
   await expect.poll(async () => heldMs(page), { timeout: 10_000 }).not.toBeNull()
-  const held = await heldMs(page)
-  console.log(`trick hold: ${held} ms`)
-  expect(held, 'the fourth card stays on the table for the 600 ms hold').toBeGreaterThanOrEqual(550)
+  const hold = await heldMs(page)
+  console.log(`trick hold: ${hold?.held} ms, next frame: ${hold?.after} cards`)
+  expect(hold?.held, 'the fourth card stays on the table for the 600 ms hold').toBeGreaterThanOrEqual(550)
+  expect(hold?.after, 'and the table has cleared as the hold ends').not.toBe(4)
 
+  // AC-33, asserted rather than logged: no un-input layout shift while a trick is played.
   const cls = await page.evaluate(() => (window as unknown as WindowWithProbe).__shiftTotal)
   console.log(`CLS across one trick (think=0): ${cls}`)
+  expect(cls, 'no layout shift across a trick (AC-33)').toBeLessThanOrEqual(0.01)
+
+  // The hand's last trick is the one the summary could push: play the hand out and prove the
+  // summary never shared the screen with the held cards.
+  const done = await playUntil(page, 'hand_complete', 120_000)
+  expect(done, 'the hand reaches its summary').toBe(true)
+  await expect(page.getByTestId('hand-summary')).toBeVisible()
+  const violations = await page.evaluate(() => (window as unknown as WindowWithProbe).__violations)
+  expect(violations, 'the summary appeared while the last trick was still held').toBe(0)
 })
 
 test('reduced motion clears the trick at once and the hand still completes', async ({ page }) => {
@@ -409,9 +446,11 @@ test('reduced motion clears the trick at once and the hand still completes', asy
   const done = await playUntil(page, 'hand_complete', 120_000)
   expect(done, 'a hand still completes with reduced motion (AC-36)').toBe(true)
 
-  const held = await heldMs(page)
-  console.log(`trick hold under reduced motion: ${held ?? 0} ms`)
-  if (held !== null) expect(held, 'reduced motion makes the hold instant (AC-36)').toBeLessThanOrEqual(100)
+  const hold = await heldMs(page)
+  console.log(`trick hold under reduced motion: ${hold?.held ?? 0} ms`)
+  if (hold !== null) {
+    expect(hold.held, 'reduced motion makes the hold instant (AC-36)').toBeLessThanOrEqual(100)
+  }
 })
 
 test('the trump sheet fits both languages and reads without colour', async ({ page }) => {
@@ -448,12 +487,26 @@ test('the trump sheet fits both languages and reads without colour', async ({ pa
       expect(option.clipped, `${locale}: suit word is not clipped`).toBe(false)
       expect(option.glyph, `${locale}: suit glyph`).toBe(true)
     }
-    const overflow = await page.evaluate(() => ({
-      horizontal: document.documentElement.scrollWidth - window.innerWidth,
-      vertical: document.documentElement.scrollHeight - window.innerHeight,
-    }))
-    expect(overflow.horizontal, `${locale}: no horizontal overflow`).toBeLessThanOrEqual(1)
-    expect(overflow.vertical, `${locale}: no vertical overflow`).toBeLessThanOrEqual(1)
+    // `html`/`#root` clip at the viewport, so scrollHeight cannot see an overflow: measure the sheet.
+    const fit = await page.evaluate(() => {
+      const sheet = document.querySelector('[data-testid="trump-choose"]')?.getBoundingClientRect()
+      const table = document.querySelector('.table')?.getBoundingClientRect()
+      if (sheet === undefined || table === undefined) return null
+      return {
+        insideViewport:
+          sheet.left >= 0 &&
+          sheet.top >= 0 &&
+          sheet.right <= window.innerWidth + 0.5 &&
+          sheet.bottom <= window.innerHeight + 0.5,
+        insideTable: sheet.left >= table.left - 0.5 && sheet.right <= table.right + 0.5,
+        bottom: Math.round(sheet.bottom),
+        viewport: window.innerHeight,
+      }
+    })
+    expect(fit, `${locale}: the trump sheet is on screen`).not.toBeNull()
+    expect(fit?.insideViewport, `${locale}: the sheet fits the viewport`).toBe(true)
+    expect(fit?.insideTable, `${locale}: the sheet fits the board`).toBe(true)
+    console.log(`${locale} trump sheet bottom: ${fit?.bottom} of ${fit?.viewport} px`)
     console.log(
       `${locale} trump sheet heights: ${sheet.map((option) => option.height).join(', ')} px`,
     )
@@ -536,6 +589,6 @@ test('a bot move respects the engine think time (AC-30)', async ({ page }) => {
   await expect.poll(seq, { timeout: 10_000, intervals: [25] }).toBeGreaterThan(before + 1)
   const gap = Date.now() - ownView
   console.log(`bot think time before its move: ${gap} ms`)
-  expect(gap, 'the bot waits at least its floor think time').toBeGreaterThanOrEqual(300)
+  expect(gap, 'the bot waits at least its floor think time').toBeGreaterThanOrEqual(340)
   expect(gap, 'and no longer than the ceiling plus a round trip').toBeLessThanOrEqual(2200)
 })

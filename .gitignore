@@ -2,6 +2,7 @@ node_modules/
 dist/
 target/
 e2e/__screenshots__/
+test-results/
 src-tauri/gen/schemas/
 src-tauri/gen/android/build/
 src-tauri/gen/android/app/build/

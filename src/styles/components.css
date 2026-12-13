@@ -155,7 +155,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   min-height: 0;
 }
 
@@ -232,11 +232,13 @@
   --from-x: var(--space-24);
 }
 
-/* AC-16: the winning slot keeps a gold outline until the hold ends, above every card in the pile. */
+/* AC-16: the winning slot keeps a gold outline until the hold ends, above every card in the pile.
+   Three pixels at three pixels' offset: at one or two the ring read as another card border in the
+   grayscale gate, which is the one place a winner cue has to survive (AC-49). */
 .trick-area__slot[data-winner='true'] {
   z-index: 3;
-  outline: 2px solid var(--accent-gold);
-  outline-offset: 2px;
+  outline: 3px solid var(--accent-gold);
+  outline-offset: 3px;
 }
 
 /* Transform + opacity only, so a card landing cannot shift the cluster (AC-33). base.css zeroes

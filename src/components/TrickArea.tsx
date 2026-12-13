@@ -17,7 +17,7 @@ const SLOTS = ['north', 'east', 'south', 'west'] as const
 export function TrickArea({ plays = [], pill, winner = null }: TrickAreaProps) {
   return (
     <div className="trick-area" data-testid="trick-area">
-      {pill === undefined ? null : pill}
+      {pill}
       <div className="trick-area__cluster" data-empty={plays.length === 0}>
         {SLOTS.map((slot) => {
           const played = plays.find((play) => play.seat === slot)
@@ -25,7 +25,7 @@ export function TrickArea({ plays = [], pill, winner = null }: TrickAreaProps) {
             <div
               className="trick-area__slot"
               data-slot={slot}
-              data-winner={played !== undefined && winner === slot}
+              data-winner={played !== undefined && winner === slot ? 'true' : undefined}
               key={slot}
             >
               {played ? (

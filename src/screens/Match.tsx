@@ -118,8 +118,11 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       </section>
     ) : null
 
+  // The summary waits for the hold: on a hand's last trick the finished frame is still on the
+  // table, and putting the panel in the rail mid-hold would shrink the trick row and move the
+  // cards the player is reading (AC-33). It appears when the trick clears.
   const handDone =
-    summary === null ? null : (
+    summary === null || match.hold !== null ? null : (
       <section className="hand-panel" data-testid="hand-summary" aria-labelledby="hand-panel-title">
         <h2 className="hand-panel__title" id="hand-panel-title">
           {t('summary.title')}
@@ -175,7 +178,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
             {t('match.pause')}
           </button>
         }
-        pill={trump ?? undefined}
+        pill={trump}
         trick={trick}
         winner={winner}
         prompt={

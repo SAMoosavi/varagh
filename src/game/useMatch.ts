@@ -16,8 +16,9 @@ export interface Match {
   act: (action: Action) => void
 }
 
-/** How long a finished trick keeps its cards and the winner outline on the table (AC-15). */
-const HOLD_MS = 600
+/** How long a finished trick keeps its cards and the winner outline on the table (AC-15), arrival
+ *  included: the fourth card fades in for 140 ms, so 600 ms of *legible* hold needs the extra beat. */
+const HOLD_MS = 740
 
 const isTurnPhase = (phase: Phase): boolean => phase === 'trump_call' || phase === 'playing'
 
@@ -69,7 +70,7 @@ export function useMatch(active: boolean): Match {
     const key =
       finished === null
         ? null
-        : `${finished.winner}:${finished.plays.map(([seat, card]) => `${seat}${card.rank}${card.suit}`).join('')}`
+        : `${generation.current}:${finished.winner}:${finished.plays.map(([seat, card]) => `${seat}${card.rank}${card.suit}`).join('')}`
     if (key === heldTrick.current) return
     heldTrick.current = key
     window.clearTimeout(holdTimer.current)
@@ -134,11 +135,12 @@ export function useMatch(active: boolean): Match {
   const act = useCallback(
     (action: Action): void => {
       if (view === null) return
-      // The hold paces the bots; the player's own move is always immediate (AC-15).
-      clearHold()
+      // The hold paces the bots; the player's own move is always immediate (AC-15). The hold is not
+      // cleared here: a refused tap would otherwise cut the winner display short, and the next
+      // view clears it anyway.
       void submit({ type: 'act', seq: view.seq, action })
     },
-    [clearHold, submit, view],
+    [submit, view],
   )
 
   useEffect(() => () => window.clearTimeout(holdTimer.current), [])
