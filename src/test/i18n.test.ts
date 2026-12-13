@@ -1,10 +1,19 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { en } from '../i18n/en'
 import { fa } from '../i18n/fa'
 import { formatNumber, formatScore } from '../i18n/format'
 
 const source = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8')
+
+// The i18n module reads storage and touches document at import time, before React renders.
+const loadI18n = async (getItem: () => string | null, setItem: () => void = () => {}) => {
+  vi.resetModules()
+  vi.stubGlobal('localStorage', { getItem, setItem })
+  vi.stubGlobal('document', { documentElement: { lang: '', dir: '' } })
+  vi.stubGlobal('navigator', { language: 'fa-IR' })
+  return import('../i18n')
+}
 
 // AC-11, research/card-games-rules.md: exact spellings.
 const VOCABULARY = ['حاکم', 'حکم', 'کت', 'حکم‌کتی', 'دل', 'خشت', 'پیک', 'گشنیز']
@@ -27,6 +36,28 @@ describe('dictionary', () => {
   it('carries the researched Persian vocabulary (AC-11)', () => {
     const corpus = Object.values(fa).join('\n')
     for (const term of VOCABULARY) expect(corpus, term).toContain(term)
+  })
+})
+
+describe('storage is not fatal', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('detects a locale when reading storage throws', async () => {
+    const { getLocale } = await loadI18n(() => {
+      throw new Error('storage denied')
+    })
+    expect(getLocale()).toBe('fa')
+  })
+
+  it('does not throw when writing storage throws', async () => {
+    const { setLocale, getLocale } = await loadI18n(
+      () => null,
+      () => {
+        throw new Error('storage denied')
+      },
+    )
+    expect(() => setLocale('en')).not.toThrow()
+    expect(getLocale()).toBe('en')
   })
 })
 

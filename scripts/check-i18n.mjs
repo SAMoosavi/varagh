@@ -33,9 +33,9 @@ const sources = walk('src').filter((file) => /\.tsx?$/.test(file) && !file.start
 
 for (const file of sources) {
   lines(file).forEach((line, index) => {
-    for (const match of line.matchAll(/\bt\(\s*'([^']+)'/g)) {
-      if (!known.has(match[1])) {
-        problems.push(`${file}:${index + 1}: t('${match[1]}') is not in the dictionary`)
+    for (const match of line.matchAll(/\bt\(\s*(['"])([^'"]+)\1/g)) {
+      if (!known.has(match[2])) {
+        problems.push(`${file}:${index + 1}: t('${match[2]}') is not in the dictionary`)
       }
     }
   })

@@ -7,8 +7,27 @@ export type Locale = 'en' | 'fa'
 const STORAGE_KEY = 'varagh.locale'
 export const DICTS: Record<Locale, Dict> = { en, fa }
 
+// Storage throws in a WebView or browser profile where it is denied/unavailable, and this module
+// runs before React renders — so a failed read must fall through to the navigator language and a
+// failed write must only cost persistence, never the app.
+const readStored = (): string | null => {
+  try {
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null
+  }
+}
+
+const writeStored = (next: Locale): void => {
+  try {
+    localStorage.setItem(STORAGE_KEY, next)
+  } catch {
+    // Choice is not persisted; the in-memory locale still applies.
+  }
+}
+
 const detectLocale = (): Locale => {
-  const stored = localStorage.getItem(STORAGE_KEY)
+  const stored = readStored()
   if (stored === 'en' || stored === 'fa') return stored
   return navigator.language.toLowerCase().startsWith('fa') ? 'fa' : 'en'
 }
@@ -32,7 +51,7 @@ export const t = (key: Key): string => DICTS[locale][key]
 export const setLocale = (next: Locale): void => {
   if (next === locale) return
   locale = next
-  localStorage.setItem(STORAGE_KEY, next)
+  writeStored(next)
   applyDocument()
   for (const listener of listeners) listener()
 }
