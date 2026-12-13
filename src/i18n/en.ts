@@ -101,6 +101,17 @@ export const en = {
   'match.error': 'That move was refused. Try again.',
   'trump.title': 'Choose trump',
 
+  // AC-48: one spoken sentence per view transition; `{…}` names are filled by
+  // src/game/announce.ts, so the whole sentence still lives in the dictionary.
+  'announce.trump': 'Trump is {suit}.',
+  'announce.yourTurn': 'Your turn.',
+  'announce.trick': '{seat} won the trick for {team}. Tricks: {tricks}.',
+  'announce.teamYou': 'your team',
+  'announce.teamThem': 'the opponents',
+  'announce.hand': 'Hand over: {ours} tricks to {theirs}. Match {ourScore} to {theirScore}.',
+  'announce.matchWon': 'Match over: you won, {ours} to {theirs}.',
+  'announce.matchLost': 'Match over: the opponents won, {theirs} to {ours}.',
+
   'summary.title': 'Hand complete',
   'summary.tricks': 'Tricks',
   'summary.points': 'Points',

@@ -4,6 +4,7 @@ import { HandSummaryPanel } from '../components/HandSummaryPanel'
 import { PauseSheet } from '../components/PauseSheet'
 import type { SeatInfo, SeatPosition } from '../components/Seat'
 import { Table } from '../components/Table'
+import { useAnnouncement } from '../game/announce'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../game/seats'
 import type { Match } from '../game/useMatch'
 import { t } from '../i18n'
@@ -43,6 +44,9 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   const locale = useLocale()
   const [paused, setPaused] = useState(false)
   const view = match.view
+  // AC-48: one sentence per transition, rendered in the single polite status region below. The hook
+  // runs before the early returns so the final result is announced on the MatchEnd surface too.
+  const announcement = useAnnouncement(view)
 
   // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
   if (view === null && match.starting) {
@@ -70,6 +74,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
     return (
       <MatchEnd
         view={view}
+        announcement={announcement}
         onReplay={() => match.start(view.difficulty)}
         onMenu={onMenu}
       />
@@ -82,12 +87,14 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   // are not playable and must not sit under the summary as a lone dimmed face.
   const cards = view.phase === 'hand_complete' ? [] : view.your_hand
 
-  const trump = view.trump === null ? null : (
-    <p className="trump-pill" data-testid="trump-pill">
-      <SuitGlyph suit={view.trump} size={16} />
-      <span>{t(`suit.${view.trump}`)}</span>
-    </p>
-  )
+  // No pill before the call (there is no trump yet) and none under the hand summary.
+  const trump =
+    view.trump === null || view.phase === 'hand_complete' ? null : (
+      <p className="trump-pill" data-testid="trump-pill">
+        <SuitGlyph suit={view.trump} size={16} />
+        <span>{t(`suit.${view.trump}`)}</span>
+      </p>
+    )
 
   const trumpChooser =
     view.phase === 'trump_call' && view.current === view.you ? (
@@ -95,15 +102,15 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         <h2 className="trump-choose__title" id="trump-title">
           {t('trump.title')}
         </h2>
-        <div className="segmented" role="group" aria-labelledby="trump-title">
+        <div className="trump-choose__grid" role="group" aria-labelledby="trump-title">
           {SUITS.map((suit) => (
             <button
               key={suit}
               type="button"
-              className="segmented__option"
+              className="trump-choose__option"
               onClick={() => match.act({ type: 'call_trump', suit })}
             >
-              <SuitGlyph suit={suit} size={16} />
+              <SuitGlyph suit={suit} size={18} />
               <span>{t(`suit.${suit}`)}</span>
             </button>
           ))}
@@ -139,8 +146,18 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       </p>
     )
 
+  // The held trick wins over the live one: for 600 ms after the fourth card the engine has already
+  // cleared `trick`, so the board shows the finished frame (and the winner outline) instead.
+  const shown = match.hold ?? view.trick
+  const trick = shown === null ? [] : shown.plays.map(([seat, card]) => ({ seat, card }))
+  const winner = match.hold === null ? null : match.hold.winner
+
   return (
     <>
+      {/* AC-48: one polite status region for the whole board; errors use the alert above instead. */}
+      <p className="visually-hidden" role="status" aria-live="polite">
+        {announcement}
+      </p>
       <Table
         title={`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
         seats={seatsOf(view)}
@@ -158,8 +175,9 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
             {t('match.pause')}
           </button>
         }
-        centre={trump}
-        trick={view.trick?.plays.map(([seat, card]) => ({ seat, card }))}
+        pill={trump ?? undefined}
+        trick={trick}
+        winner={winner}
         prompt={
           <>
             {error}

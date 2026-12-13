@@ -96,6 +96,15 @@ export const fa: Dict = {
   'match.error': 'آن حرکت پذیرفته نشد؛ دوباره تلاش کنید.',
   'trump.title': 'انتخاب حکم',
 
+  'announce.trump': 'حکم {suit} است.',
+  'announce.yourTurn': 'نوبت شماست.',
+  'announce.trick': '{seat} دست را برای {team} برد. دست‌ها: {tricks}.',
+  'announce.teamYou': 'تیم شما',
+  'announce.teamThem': 'تیم مقابل',
+  'announce.hand': 'دور تمام شد: {ours} دست به {theirs}. امتیاز بازی {ourScore} به {theirScore}.',
+  'announce.matchWon': 'بازی تمام شد: شما بردید، {ours} به {theirs}.',
+  'announce.matchLost': 'بازی تمام شد: تیم مقابل برد، {theirs} به {ours}.',
+
   'summary.title': 'پایان دور',
   'summary.tricks': 'دست‌ها',
   'summary.points': 'امتیاز',

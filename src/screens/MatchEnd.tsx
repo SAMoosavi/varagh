@@ -7,12 +7,14 @@ import type { MatchView } from '../ipc/types'
 
 export interface MatchEndProps {
   view: MatchView
+  /** AC-48: the final-result sentence, spoken from this surface's status region. */
+  announcement?: string | undefined
   onReplay: () => void
   onMenu: () => void
 }
 
 /** AC-22: winner, final score, the hand it was won on, and the two ways out. */
-export function MatchEnd({ view, onReplay, onMenu }: MatchEndProps) {
+export function MatchEnd({ view, announcement = '', onReplay, onMenu }: MatchEndProps) {
   useLocale()
   const myTeam = TEAM_OF[view.you]
   const won = view.winner === myTeam
@@ -20,6 +22,9 @@ export function MatchEnd({ view, onReplay, onMenu }: MatchEndProps) {
 
   return (
     <main className="match-end" data-testid="match-end">
+      <p className="visually-hidden" role="status" aria-live="polite">
+        {announcement}
+      </p>
       <h1 className="match-end__title">{t('matchend.title')}</h1>
       <p className="match-end__winner" data-won={won}>
         {won ? t('matchend.won') : t('matchend.lost')}

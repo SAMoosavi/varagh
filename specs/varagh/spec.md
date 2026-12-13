@@ -398,3 +398,8 @@ Each is one session and independently readable.
 - 2026-12-13 **AC-45 exception.** Thirteen cards at 44 px each need 584 px; the board is 360. The
   brief and the AC now state the honest floor (24 px exposed strip, 56×78 card box, last card fully
   exposed) and the e2e measures it from rendered rects rather than from the constants.
+- 2026-12-13 **The 600 ms trick hold lives in the UI.** The engine has no pause: it clears the trick
+  the moment the fourth card lands and exposes it as `last_trick`. The board holds that frame for
+  600 ms (0 ms under OS reduce-motion) with the winning slot outlined, and the bot loop waits for it,
+  so a bot can never refill the table before the player has seen who won. This is why AC-36's
+  reduced-motion run asserts a ≤100 ms hold and the normal run asserts ≥550 ms.

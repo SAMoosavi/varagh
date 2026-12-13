@@ -11,9 +11,11 @@ export interface TableProps {
   score: { yourTeam: number; theirTeam: number }
   /** Header start slot: the pause control. */
   back?: ReactNode
-  /** Centre of the trick: the trump pill and nothing else (design brief). */
-  centre?: ReactNode
+  /** Above the trick cluster: the trump pill and nothing else (design brief). */
+  pill?: ReactNode
   trick?: TrickAreaProps['plays'] | undefined
+  /** The seat that took the trick on the table, while it is held (AC-16). */
+  winner?: TrickAreaProps['winner']
   /** Rail slot above the hand: the trump chooser or the hand summary. */
   prompt?: ReactNode
   hand?: HandRailProps['hand'] | undefined
@@ -21,7 +23,7 @@ export interface TableProps {
   seq?: number | undefined
 }
 
-export function Table({ title, seats, score, back, centre, trick, prompt, hand, seq }: TableProps) {
+export function Table({ title, seats, score, back, pill, trick, winner, prompt, hand, seq }: TableProps) {
   const yourTeam = seats.south.team
 
   return (
@@ -33,7 +35,7 @@ export function Table({ title, seats, score, back, centre, trick, prompt, hand, 
       />
       <Seat position="north" {...seats.north} own={seats.north.team === yourTeam} />
       <Seat position="west" {...seats.west} own={seats.west.team === yourTeam} />
-      <TrickArea plays={trick} centre={centre} />
+      <TrickArea plays={trick} pill={pill} winner={winner} />
       <Seat position="east" {...seats.east} own={seats.east.team === yourTeam} />
       <div className="table__rail">
         <Seat position="south" {...seats.south} own />

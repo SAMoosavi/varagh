@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { engineRequest } from '../ipc/client'
-import type { Action, Difficulty, MatchView, Phase, Request } from '../ipc/types'
+import type { Action, CompletedTrick, Difficulty, MatchView, Phase, Request } from '../ipc/types'
 import { thinkDelay } from './think'
 
 /** The one owner of a live match on the UI side: the engine holds the rules, this holds the view. */
@@ -10,14 +10,23 @@ export interface Match {
   error: string | null
   /** True while `start_match` is in flight, so the board can say "Dealing…" instead of "no match". */
   starting: boolean
+  /** The finished trick while it is still held on the table, else null (AC-15). */
+  hold: CompletedTrick | null
   start: (difficulty: Difficulty) => void
   act: (action: Action) => void
 }
+
+/** How long a finished trick keeps its cards and the winner outline on the table (AC-15). */
+const HOLD_MS = 600
 
 const isTurnPhase = (phase: Phase): boolean => phase === 'trump_call' || phase === 'playing'
 
 const messageOf = (reason: unknown): string =>
   reason instanceof Error ? reason.message : String(reason)
+
+/** AC-36: under reduced motion the trick clears at once instead of waiting out a static hold. */
+const prefersReducedMotion = (): boolean =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** A UI-only marker, never a wire code: the engine answered this same `seq` with no bot move. */
 const DESYNC = 'engine_desync'
@@ -36,20 +45,52 @@ export function useMatch(active: boolean): Match {
   const [view, setView] = useState<MatchView | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
+  const [hold, setHold] = useState<CompletedTrick | null>(null)
   const generation = useRef(0)
+  const holdTimer = useRef(0)
+  /** Which completed trick has already had its hold. `last_trick` stays in every view until the
+   *  next hand deals, so identity has to be the trick's content: re-holding on every reply would
+   *  gate the bot loop for ever, one hold at a time. */
+  const heldTrick = useRef<string | null>(null)
+
+  const clearHold = useCallback((): void => {
+    window.clearTimeout(holdTimer.current)
+    setHold(null)
+  }, [])
+
+  /** Every view the engine hands back lands here, so the hold is decided once per engine state. */
+  const adopt = useCallback((next: MatchView): void => {
+    // Same `seq` is the same state: keeping the object stops the bot effect re-running forever.
+    setView((previous) => (previous !== null && previous.seq === next.seq ? previous : next))
+    // The engine clears `trick` the instant the fourth card lands and reports the trick in
+    // `last_trick`, so the board would otherwise lose it before anyone saw the winner. Keep that
+    // frame for the hold; the next request waits for it (the bot loop reads `hold`).
+    const finished = next.trick === null ? next.last_trick : null
+    const key =
+      finished === null
+        ? null
+        : `${finished.winner}:${finished.plays.map(([seat, card]) => `${seat}${card.rank}${card.suit}`).join('')}`
+    if (key === heldTrick.current) return
+    heldTrick.current = key
+    window.clearTimeout(holdTimer.current)
+    const holding = key !== null && !prefersReducedMotion()
+    setHold(holding ? finished : null)
+    if (holding) holdTimer.current = window.setTimeout(() => setHold(null), HOLD_MS)
+  }, [])
 
   const resync = useCallback(async (): Promise<void> => {
     try {
       const next = (await engineRequest({ type: 'view' })).view
-      // Same `seq` is the same state: keeping the object stops the bot effect re-running forever.
-      setView((previous) => (previous !== null && previous.seq === next.seq ? previous : next))
+      adopt(next)
     } catch (reason) {
       const message = messageOf(reason)
       // Only "no match" clears the board: a transport failure must not throw a live match away.
-      if (message === 'no_match') setView(null)
-      else setError(message)
+      if (message === 'no_match') {
+        setView(null)
+        clearHold()
+      } else setError(message)
     }
-  }, [])
+  }, [adopt, clearHold])
 
   const submit = useCallback(
     async (request: Request): Promise<void> => {
@@ -57,7 +98,7 @@ export function useMatch(active: boolean): Match {
       try {
         const next = await engineRequest(request)
         if (generation.current !== mine) return
-        setView(next.view)
+        adopt(next.view)
         setError(null)
       } catch (reason) {
         if (generation.current !== mine) return
@@ -68,7 +109,7 @@ export function useMatch(active: boolean): Match {
         await resync()
       }
     },
-    [resync],
+    [adopt, resync],
   )
 
   const start = useCallback((difficulty: Difficulty): void => {
@@ -80,7 +121,7 @@ export function useMatch(active: boolean): Match {
       try {
         const next = await engineRequest({ type: 'start_match', seed: null, difficulty })
         if (generation.current !== mine) return
-        setView(next.view)
+        adopt(next.view)
       } catch (reason) {
         if (generation.current !== mine) return
         setError(messageOf(reason))
@@ -88,21 +129,27 @@ export function useMatch(active: boolean): Match {
         if (generation.current === mine) setStarting(false)
       }
     })()
-  }, [])
+  }, [adopt])
 
   const act = useCallback(
     (action: Action): void => {
       if (view === null) return
+      // The hold paces the bots; the player's own move is always immediate (AC-15).
+      clearHold()
       void submit({ type: 'act', seq: view.seq, action })
     },
-    [submit, view],
+    [clearHold, submit, view],
   )
+
+  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
 
   // One bot decision at a time: ask, wait the engine's `think_ms`, apply. The engine never mutates
   // on `bot_turn` (plan D5), so asking twice is safe; applying twice is what `seq` prevents.
   useEffect(() => {
     if (!active || view === null || !isTurnPhase(view.phase)) return
     if (view.current === view.you) return
+    // No bot move until the finished trick has had its hold on the table.
+    if (hold !== null) return
 
     const mine = generation.current
     const abort = new AbortController()
@@ -115,7 +162,7 @@ export function useMatch(active: boolean): Match {
         // adopt the answer and let the effect re-run from a matching `seq`. Returning silently
         // here used to freeze the board for good, because the stale view still said "bot's turn".
         if (asked.view.seq !== view.seq) {
-          setView(asked.view)
+          adopt(asked.view)
           setError(null)
           return
         }
@@ -132,7 +179,7 @@ export function useMatch(active: boolean): Match {
         // No abort check here: the engine has applied the move, so the UI must learn it even if the
         // player left in the meantime (and a new match, guarded by `generation`, is never clobbered).
         if (generation.current !== mine) return
-        setView(next.view)
+        adopt(next.view)
         setError(null)
       } catch (reason) {
         if (generation.current !== mine) return
@@ -144,7 +191,7 @@ export function useMatch(active: boolean): Match {
     })()
 
     return () => abort.abort()
-  }, [active, resync, view])
+  }, [active, adopt, hold, resync, view])
 
-  return { view, error, starting, start, act }
+  return { view, error, starting, hold, start, act }
 }

@@ -163,9 +163,10 @@ test('an easy match plays from the menu to its end screen (AC-15, AC-19, AC-22, 
   console.log(`first hand to hand_complete: ${Date.now() - handStart} ms`)
   expect(handDone, 'one full hand reaches hand_complete').toBe(true)
 
-  // AC-19/AC-20: the summary reports the finished hand, and trump is pinned in the table centre.
+  // AC-19/AC-20: the summary reports the finished hand; the trump pill belongs to a live hand,
+  // so it is gone under the summary (T11).
   await expect(page.getByTestId('hand-summary-rows')).toBeVisible()
-  await expect(page.getByTestId('trump-pill')).toBeVisible()
+  await expect(page.getByTestId('trump-pill')).toHaveCount(0)
 
   // The next hand deals: the summary goes, a fresh hand arrives under the same match.
   await page.getByTestId('begin-next-hand').evaluate((element) => (element as HTMLElement).click())
@@ -179,6 +180,8 @@ test('an easy match plays from the menu to its end screen (AC-15, AC-19, AC-22, 
   const strips = await waitForThirteen(page)
   expect(strips, 'thirteen cards, one strip each').toHaveLength(13)
   expect(Math.min(...strips.slice(0, -1)), 'exposed strip of an overlapped card').toBeGreaterThanOrEqual(24)
+  // The trump pill is above the cluster during a live hand, never on a played card (T11).
+  await expect(page.getByTestId('trump-pill')).toBeVisible()
   console.log(`13-card fan: narrowest strip ${Math.min(...strips.slice(0, -1))} px, last ${strips.at(-1)} px`)
   await page.screenshot({ path: 'e2e/__screenshots__/match-hand-360x640.png' })
   const overflow = await page.evaluate(() => ({
@@ -204,6 +207,9 @@ test('an easy match plays from the menu to its end screen (AC-15, AC-19, AC-22, 
 
   await page.getByRole('button', { name: 'Menu' }).click()
   await expect(page.getByTestId('menu')).toBeVisible()
+  // A finished match is not resumed: the primary action is Play again, not "Resume match".
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Resume match' })).toHaveCount(0)
   expect(errors, 'no console or page errors during a whole match').toEqual([])
 })
 
@@ -265,4 +271,271 @@ test('leaving the board while a bot thinks never wedges the match', async ({ pag
     )
     .toBeGreaterThan(seqBefore)
   console.log(`freeze regression: the board recovered in ${Date.now() - resumed} ms`)
+})
+
+// -------------------------------------------------------------------------------------------------
+// T11: the trick hold, the trump sheet, the live region and the bot think time.
+
+type WindowWithProbe = Window & {
+  __ticks: Array<[number, number]>
+  __shiftTotal: number
+  __said: string[]
+}
+
+/** Records the trick card count transitions and CLS (observer only: layout-shift is not in the timeline). */
+async function startProbes(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const probe = window as unknown as WindowWithProbe
+    probe.__ticks = []
+    probe.__shiftTotal = 0
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean }
+        if (!shift.hadRecentInput) probe.__shiftTotal += shift.value
+      }
+    }).observe({ type: 'layout-shift' })
+    const count = (): number => document.querySelectorAll('.trick-area__slot .card-frame').length
+    let last = count()
+    const tick = (): void => {
+      const next = count()
+      if (next !== last) {
+        probe.__ticks.push([Math.round(performance.now()), next])
+        last = next
+      }
+      requestAnimationFrame(tick)
+    }
+    tick()
+  })
+}
+
+/** Plays headlessly until four cards sit on the table; returns the outlined winner slot, if any. */
+async function playToFour(page: Page): Promise<string | null> {
+  const deadline = Date.now() + 60_000
+  while (Date.now() < deadline) {
+    const seen = await page.evaluate(() => ({
+      count: document.querySelectorAll('.trick-area__slot .card-frame').length,
+      winner: document.querySelector('[data-winner="true"]')?.getAttribute('data-slot') ?? null,
+    }))
+    if (seen.count === 4) return seen.winner
+    await playOneMove(page)
+    await page.waitForTimeout(15)
+  }
+  throw new Error('four cards never met on the table')
+}
+
+/**
+ * Time the rendered four-card frame stayed up, in ms. The next frame is usually the next trick's
+ * first card rather than zero: with `?think=0` the bot answers in the same tick the hold ends, so
+ * the measurement is "four cards" to "anything else", not "four cards" to "empty".
+ */
+async function heldMs(page: Page): Promise<number | null> {
+  return page.evaluate(() => {
+    const ticks = (window as unknown as WindowWithProbe).__ticks
+    const four = ticks.findIndex((tick) => tick[1] === 4)
+    if (four < 0) return null
+    const after = ticks[four + 1]
+    return after === undefined ? null : after[0] - (ticks[four]?.[0] ?? 0)
+  })
+}
+
+/** A screenshot with the colours removed, so trump must read as glyph + word (AC-37, AC-49). */
+async function grayscaleShot(page: Page, path: string): Promise<void> {
+  const style = await page.addStyleTag({ content: '.app-shell { filter: grayscale(1); }' })
+  await page.screenshot({ path })
+  await style.evaluate((node) => node.parentNode?.removeChild(node))
+}
+
+/** Records every distinct status-region sentence, so a transient one is not missed (AC-48). */
+async function recordAnnouncements(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const probe = window as unknown as WindowWithProbe
+    probe.__said = []
+    const region = document.querySelector('[role="status"]')
+    if (region === null) return
+    new MutationObserver(() => {
+      const said = region.textContent ?? ''
+      if (said !== '' && probe.__said.at(-1) !== said) probe.__said.push(said)
+    }).observe(region, { childList: true, characterData: true, subtree: true })
+  })
+}
+
+/** Starts a match and plays until the hākem's trump sheet is on screen; hākem is random. */
+async function reachTrumpSheet(page: Page): Promise<boolean> {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await page.evaluate(() => {
+      window.location.hash = '#/menu'
+    })
+    await page.waitForTimeout(120)
+    const fresh = page.getByRole('button', { name: /^(New match|بازی جدید)$/ })
+    if ((await fresh.count()) > 0) await fresh.click()
+    else await page.getByRole('button', { name: /^(Play|بازی)$/ }).click()
+    try {
+      await expect(page.getByTestId('trump-choose')).toBeVisible({ timeout: 2500 })
+      return true
+    } catch {
+      // Not this deal's hākem: start another one.
+    }
+  }
+  return false
+}
+
+test('the finished trick holds for 600 ms with the winner outlined, then clears', async ({ page }) => {
+  await page.goto(EASY_MATCH)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+  await startProbes(page)
+
+  const winner = await playToFour(page)
+  expect(winner, 'the winning slot carries the outline while held').not.toBeNull()
+  await grayscaleShot(page, 'e2e/__screenshots__/trick-winner-grayscale.png')
+  await expect(page.getByTestId('trump-pill')).toBeVisible()
+
+  await expect.poll(async () => heldMs(page), { timeout: 10_000 }).not.toBeNull()
+  const held = await heldMs(page)
+  console.log(`trick hold: ${held} ms`)
+  expect(held, 'the fourth card stays on the table for the 600 ms hold').toBeGreaterThanOrEqual(550)
+
+  const cls = await page.evaluate(() => (window as unknown as WindowWithProbe).__shiftTotal)
+  console.log(`CLS across one trick (think=0): ${cls}`)
+})
+
+test('reduced motion clears the trick at once and the hand still completes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(EASY_MATCH)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+  await startProbes(page)
+
+  const done = await playUntil(page, 'hand_complete', 120_000)
+  expect(done, 'a hand still completes with reduced motion (AC-36)').toBe(true)
+
+  const held = await heldMs(page)
+  console.log(`trick hold under reduced motion: ${held ?? 0} ms`)
+  if (held !== null) expect(held, 'reduced motion makes the hold instant (AC-36)').toBeLessThanOrEqual(100)
+})
+
+test('the trump sheet fits both languages and reads without colour', async ({ page }) => {
+  await page.goto(EASY_MATCH)
+  await expect(page.getByTestId('menu')).toBeVisible()
+
+  for (const locale of ['en', 'fa'] as const) {
+    if (locale === 'fa') {
+      await page.evaluate(() => {
+        window.location.hash = '#/menu'
+      })
+      await expect(page.getByTestId('menu')).toBeVisible()
+      await page.getByRole('button', { name: 'فارسی' }).click()
+    }
+    expect(await reachTrumpSheet(page), `a hākem deal in ${locale}`).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.dir)).toBe(locale === 'fa' ? 'rtl' : 'ltr')
+
+    const sheet = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-testid="trump-choose"] button')].map(
+        (button) => {
+          const rect = button.getBoundingClientRect()
+          const label = button.querySelector('span')
+          return {
+            height: Math.round(rect.height),
+            clipped: label === null ? true : label.scrollWidth > label.clientWidth + 1,
+            glyph: button.querySelector('svg') !== null,
+          }
+        },
+      ),
+    )
+    expect(sheet, `${locale}: four suit choices`).toHaveLength(4)
+    for (const option of sheet) {
+      expect(option.height, `${locale}: suit button height`).toBeGreaterThanOrEqual(44)
+      expect(option.clipped, `${locale}: suit word is not clipped`).toBe(false)
+      expect(option.glyph, `${locale}: suit glyph`).toBe(true)
+    }
+    const overflow = await page.evaluate(() => ({
+      horizontal: document.documentElement.scrollWidth - window.innerWidth,
+      vertical: document.documentElement.scrollHeight - window.innerHeight,
+    }))
+    expect(overflow.horizontal, `${locale}: no horizontal overflow`).toBeLessThanOrEqual(1)
+    expect(overflow.vertical, `${locale}: no vertical overflow`).toBeLessThanOrEqual(1)
+    console.log(
+      `${locale} trump sheet heights: ${sheet.map((option) => option.height).join(', ')} px`,
+    )
+    await page.screenshot({ path: `e2e/__screenshots__/trump-sheet-${locale}.png` })
+  }
+
+  // The trump pill is glyph + word, so grayscale leaves it unambiguous (AC-37, AC-49).
+  const chosen = (await page.locator('[data-testid="trump-choose"] button span').first().textContent()) ?? ''
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('[data-testid="trump-choose"] button')?.click()
+  })
+  await expect(page.getByTestId('trump-pill')).toBeVisible()
+  await expect(page.getByTestId('trump-pill').locator('svg')).toHaveCount(1)
+  await expect(page.getByTestId('trump-pill')).toContainText(chosen)
+  await grayscaleShot(page, 'e2e/__screenshots__/trump-pill-grayscale.png')
+})
+
+test('the live region announces trump, the turn and a trick winner (AC-48)', async ({ page }) => {
+  await page.goto(EASY_MATCH)
+  // Wait for a deal where the human calls trump, so the announcement happens after the recorder
+  // is installed: a bot's call lands in the first milliseconds of an unattended deal.
+  expect(await reachTrumpSheet(page), 'a hākem deal').toBe(true)
+  await recordAnnouncements(page)
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('[data-testid="trump-choose"] button')?.click()
+  })
+
+  const done = await playUntil(page, 'hand_complete', 120_000)
+  expect(done, 'a hand reaches its summary').toBe(true)
+
+  const said = await page.evaluate(() => (window as unknown as WindowWithProbe).__said)
+  console.log(`announcements: ${JSON.stringify(said)}`)
+  expect(
+    said.some((sentence) => sentence.startsWith('Trump is ')),
+    'the trump call is announced',
+  ).toBe(true)
+  expect(
+    said.some((sentence) => sentence.includes('won the trick')),
+    'the trick winner is announced',
+  ).toBe(true)
+  expect(
+    said.some((sentence) => sentence === 'Your turn.'),
+    'the player is told when it is their turn',
+  ).toBe(true)
+})
+
+test('a bot move respects the engine think time (AC-30)', async ({ page }) => {
+  // Default think time: this is exactly the path ?think=0 skips, so it must still be honoured.
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+
+  const deadline = Date.now() + 60_000
+  while (Date.now() < deadline) {
+    // Wait until the player's move cannot be the fourth card: after a non-final card the next seat
+    // is always a bot, so the next view is that bot's and the gap is one think_ms plus a round trip.
+    // (After a fourth card the 600 ms hold would sit in the gap.) Leading (0 cards) counts too.
+    const ready = await page.evaluate(
+      () =>
+        document.querySelectorAll('[data-testid="card-button"][data-legal="true"]').length > 0 &&
+        document.querySelectorAll('.trick-area__slot .card-frame').length <= 2,
+    )
+    if (ready) break
+    await playOneMove(page)
+    await page.waitForTimeout(30)
+  }
+
+  const before = Number(await page.getByTestId('table').getAttribute('data-seq'))
+  await page.evaluate(() => {
+    ;[...document.querySelectorAll<HTMLButtonElement>('[data-testid="card-button"][data-legal="true"]')]
+      .at(-1)
+      ?.click()
+  })
+  const seq = async (): Promise<number> =>
+    Number(await page.getByTestId('table').getAttribute('data-seq'))
+  // The player's own card lands first (that view is not paced); the next advance is the bot's,
+  // and the time between the two is one engine `think_ms` plus one round trip (AC-30).
+  await expect.poll(seq, { timeout: 10_000, intervals: [25] }).toBeGreaterThan(before)
+  const ownView = Date.now()
+  await expect.poll(seq, { timeout: 10_000, intervals: [25] }).toBeGreaterThan(before + 1)
+  const gap = Date.now() - ownView
+  console.log(`bot think time before its move: ${gap} ms`)
+  expect(gap, 'the bot waits at least its floor think time').toBeGreaterThanOrEqual(300)
+  expect(gap, 'and no longer than the ceiling plus a round trip').toBeLessThanOrEqual(2200)
 })

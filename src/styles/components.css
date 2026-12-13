@@ -76,6 +76,9 @@
 
 .seat[data-position='west'],
 .seat[data-position='east'] {
+  /* The cell is the full trick height: the seat hugs its label, so the active ring is a ring and
+     not a 400 px rectangle around the whole column. */
+  align-self: center;
   flex-direction: column;
   justify-content: center;
   gap: var(--space-4);
@@ -139,15 +142,20 @@
 }
 
 /* trick cluster: a tight diamond, one --space-12 gap between facing card edges.
-   The cards are opaque, so the pile occludes like cards laid on a real table. */
+   The cards are opaque, so the pile occludes like cards laid on a real table. The trump pill is a
+   sibling above the cluster (design brief): the free centre of the diamond is ~12x12 px, so a pill
+   placed there covers the inner pips of the north and south cards. */
 .trick-area {
   --trick-card-width: 64px;
   --trick-card-height: calc(var(--trick-card-width) * 7 / 5);
   --trick-gap: var(--space-12);
 
   grid-area: trick;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
   min-height: 0;
 }
 
@@ -169,13 +177,18 @@
   pointer-events: none;
 }
 
-/* Slots are card containers only: no chrome until a card lands in one (T4/T11). */
+/* Slots are card containers only: no chrome until a card lands in one or the trick is held. */
 .trick-area__slot {
   position: absolute;
   width: var(--trick-card-width);
   height: var(--trick-card-height);
   border: 0;
+  border-radius: var(--radius-card);
   background: transparent;
+
+  /* Cards arrive from the seat that played them (design brief, Table): one short travel each. */
+  --from-x: 0;
+  --from-y: 0;
 }
 
 /* north / south above the side cards, so the vertical pair carries the diamond */
@@ -185,37 +198,62 @@
 }
 
 .trick-area__slot[data-slot='north'] {
+  --from-y: calc(var(--space-24) * -1);
   top: 0;
   inset-inline: 0;
   margin-inline: auto;
 }
 
 .trick-area__slot[data-slot='east'] {
+  --from-x: var(--space-24);
   top: calc(50% - var(--trick-card-height) / 2);
   inset-inline-end: 0;
 }
 
 .trick-area__slot[data-slot='south'] {
+  --from-y: var(--space-24);
   bottom: 0;
   inset-inline: 0;
   margin-inline: auto;
 }
 
 .trick-area__slot[data-slot='west'] {
+  --from-x: calc(var(--space-24) * -1);
   top: calc(50% - var(--trick-card-height) / 2);
   inset-inline-start: 0;
 }
 
-.trick-area__centre {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
+/* The board mirrors in RTL, so a side seat is on the other side: the card follows the seat. */
+[dir='rtl'] .trick-area__slot[data-slot='east'] {
+  --from-x: calc(var(--space-24) * -1);
 }
 
-/* Trump is never colour alone (AC-37): suit glyph + word, gold as the one accent. */
+[dir='rtl'] .trick-area__slot[data-slot='west'] {
+  --from-x: var(--space-24);
+}
+
+/* AC-16: the winning slot keeps a gold outline until the hold ends, above every card in the pile. */
+.trick-area__slot[data-winner='true'] {
+  z-index: 3;
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+/* Transform + opacity only, so a card landing cannot shift the cluster (AC-33). base.css zeroes
+   the duration under prefers-reduced-motion, which makes the arrival instant (AC-36). */
+@keyframes trick-card-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y));
+  }
+}
+
+.trick-area__slot .card-frame {
+  animation: trick-card-in 140ms ease-out;
+}
+
+/* Trump is never colour alone (AC-37): suit glyph + word, gold as the one accent. In flow above
+   the cluster, so it cannot overlap a played card. */
 .trump-pill {
   display: flex;
   align-items: center;
@@ -225,8 +263,6 @@
   border: 1px solid var(--accent-gold);
   border-radius: var(--radius-pill);
   background: var(--surface-felt-edge);
-  /* A felt halo, so the pill reads as laid on the pile instead of colliding with a card corner. */
-  box-shadow: 0 0 0 4px var(--surface-felt);
   color: var(--text-on-felt);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -841,6 +877,16 @@
   text-align: center;
 }
 
+/* The trump call is a sheet, not a segmented control: its own opaque surface on the felt (AC-14). */
+.trump-choose {
+  margin-inline: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sheet);
+  background: var(--surface-felt-edge);
+  box-shadow: var(--shadow-sheet);
+}
+
 .trump-choose__title,
 .hand-panel__title {
   margin: 0;
@@ -849,16 +895,29 @@
   font-weight: 700;
 }
 
-/* Suit glyph + word, so a trump call is never colour alone (AC-37). */
-.trump-choose .segmented {
-  padding: var(--space-4) var(--space-8);
+/* Two by two, so each suit is a full-size target with room for its word (AC-37, AC-45). */
+.trump-choose__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
 }
 
-.trump-choose .segmented__option {
+/* Suit glyph + word, so a trump call is never colour alone and both locales read in full. */
+.trump-choose__option {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-8);
+  min-height: var(--tap-min);
+  padding-inline: var(--space-8);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-card);
+  background: var(--surface-felt);
+  color: var(--text-on-felt);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 .hand-panel__next {
