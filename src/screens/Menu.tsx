@@ -1,19 +1,20 @@
-const DIFFICULTIES = [
-  { id: 'easy', label: 'Easy' },
-  { id: 'normal', label: 'Normal' },
-  { id: 'hard', label: 'Hard' },
-] as const
+import { setLocale, t } from '../i18n'
+import { useLocale } from '../i18n/useLocale'
 
+const DIFFICULTIES = ['easy', 'normal', 'hard'] as const
+
+// Endonyms, shown in their own language in both locales (design brief, Menu).
 const LANGUAGES = [
-  { id: 'en', label: 'English', lang: 'en' },
-  { id: 'fa', label: 'فارسی', lang: 'fa' },
+  { id: 'en', label: 'English' },
+  { id: 'fa', label: 'فارسی' },
 ] as const
 
 const DEFAULT_DIFFICULTY = 'normal'
-const DEFAULT_LANGUAGE = 'en'
 
-/** Menu shell. Difficulty, language and Help are inert until T3, T5 and T11 wire them. */
+/** Menu shell. Difficulty and Help are inert until T10 and T9 wire them. */
 export function Menu() {
+  const locale = useLocale()
+
   return (
     <main className="menu" data-testid="menu">
       <p className="menu__wordmark">
@@ -26,33 +27,33 @@ export function Menu() {
       </p>
 
       <button type="button" className="menu__primary">
-        Play
+        {t('menu.play')}
       </button>
 
       <div className="menu__settings">
-        <div className="segmented" role="group" aria-label="Bot difficulty">
+        <div className="segmented" role="group" aria-label={t('menu.difficulty')}>
           {DIFFICULTIES.map((level) => (
             <button
-              key={level.id}
+              key={level}
               type="button"
               className="segmented__option"
               aria-disabled="true"
-              aria-pressed={level.id === DEFAULT_DIFFICULTY}
+              aria-pressed={level === DEFAULT_DIFFICULTY}
             >
-              {level.label}
+              {t(`difficulty.${level}`)}
             </button>
           ))}
         </div>
 
-        <div className="lang" role="group" aria-label="Language">
+        <div className="lang" role="group" aria-label={t('menu.language')}>
           {LANGUAGES.map((language) => (
             <button
               key={language.id}
               type="button"
               className="lang__option"
-              aria-disabled="true"
-              aria-pressed={language.id === DEFAULT_LANGUAGE}
-              lang={language.lang}
+              aria-pressed={language.id === locale}
+              lang={language.id}
+              onClick={() => setLocale(language.id)}
             >
               {language.label}
             </button>
@@ -61,7 +62,7 @@ export function Menu() {
       </div>
 
       <button type="button" className="menu__help">
-        Help
+        {t('menu.help')}
       </button>
     </main>
   )

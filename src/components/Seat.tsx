@@ -1,3 +1,6 @@
+import { formatNumber } from '../i18n/format'
+import { useLocale } from '../i18n/useLocale'
+
 export type Team = 'a' | 'b'
 export type SeatPosition = 'north' | 'east' | 'south' | 'west'
 
@@ -18,6 +21,7 @@ export interface SeatProps extends SeatInfo {
 }
 
 export function Seat({ position, name, tricks, active, hakem, marker, own }: SeatProps) {
+  const locale = useLocale()
   return (
     <div
       className="seat"
@@ -28,7 +32,7 @@ export function Seat({ position, name, tricks, active, hakem, marker, own }: Sea
     >
       <span className="seat__dot" data-own={own} aria-hidden="true" />
       <span className="seat__name">{name}</span>
-      <span className="seat__tricks">{tricks}</span>
+      <span className="seat__tricks">{formatNumber(tricks, locale)}</span>
       {marker === '' ? null : <span className="visually-hidden">{marker}</span>}
     </div>
   )

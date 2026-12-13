@@ -138,10 +138,6 @@
   white-space: nowrap;
 }
 
-.scoreboard__sep {
-  color: var(--text-muted);
-}
-
 /* trick cluster: a tight diamond, one --space-12 gap between facing card edges.
    The cards are opaque, so the pile occludes like cards laid on a real table. */
 .trick-area {
@@ -342,8 +338,7 @@
   font-weight: 700;
 }
 
-.segmented__option[aria-disabled='true'],
-.lang__option[aria-disabled='true'] {
+.segmented__option[aria-disabled='true'] {
   cursor: default;
 }
 
@@ -364,6 +359,7 @@
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 400;
+  cursor: pointer;
 }
 
 .lang__option[aria-pressed='true'] {
@@ -383,4 +379,200 @@
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
+}
+
+/* cards (design brief, Card anatomy): one 240x336 drawing per face, sized by the frame.
+   Cards never mirror, so this block deliberately uses no logical properties. */
+.card-frame {
+  position: relative;
+  width: var(--card-size, 96px);
+  aspect-ratio: 5 / 7;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: var(--card-face);
+  box-shadow: var(--shadow-card);
+}
+
+.card-face,
+.card-back {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-ui);
+}
+
+/* A card never mirrors, in any locale (AC-8). */
+.card-face {
+  direction: ltr;
+}
+
+.card-face[data-suit='hearts'],
+.card-face[data-suit='diamonds'] {
+  color: var(--card-red);
+}
+
+.card-face[data-suit='spades'],
+.card-face[data-suit='clubs'] {
+  color: var(--card-ink);
+}
+
+.card-face__rank {
+  fill: var(--card-ink);
+  font-weight: 700;
+}
+
+/* the card's own rule: plain rounded rect inset 12, the only frame on a face */
+.card-face__inner {
+  fill: none;
+  stroke: var(--card-line);
+  stroke-width: 1;
+}
+
+/* court art: 3-unit ink outline + one half-tone fill, nothing else */
+.court__ink {
+  fill: var(--card-half);
+  stroke: var(--card-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.court__line {
+  fill: none;
+  stroke: var(--card-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.card-back__field {
+  fill: var(--card-back);
+}
+
+.card-back__lattice {
+  fill: var(--accent-gold);
+  opacity: 0.2;
+}
+
+.card-back__medallion {
+  fill: none;
+  stroke: var(--accent-gold);
+  stroke-width: 3;
+  opacity: 0.35;
+}
+
+.card-back__rule {
+  fill: none;
+  stroke: var(--accent-gold);
+  stroke-width: 4;
+  opacity: 0.35;
+}
+
+/* interactive hand card: hit area is never below --tap-min, legal cards lift on hover/focus */
+.card-button {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.card-button[data-legal='false'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .card-button[data-legal='true']:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.card-button[data-legal='true']:focus-visible {
+  transform: translateY(-4px);
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-button[data-legal='true']:hover,
+  .card-button[data-legal='true']:focus-visible {
+    transform: translateY(-2px);
+  }
+}
+
+/* gallery (#/cards): the deck's proof surface, so it is the one route that may scroll */
+.gallery {
+  width: min(100%, 480px);
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-16) var(--space-12) var(--space-32);
+  color: var(--text-on-felt);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.gallery__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.gallery__toggle {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  margin-block: var(--space-8);
+  padding-inline: var(--space-16);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-felt);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gallery__toggle[aria-pressed='true'] {
+  border-color: var(--accent-gold);
+}
+
+.gallery__heading {
+  margin: var(--space-24) 0 var(--space-8);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery__grid {
+  --gallery-card: 96px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, var(--gallery-card));
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.gallery__grid[data-gallery='220'] {
+  --gallery-card: 220px;
+}
+
+/* grayscale proof: one CSS filter on the container, never a second set of assets */
+.gallery__grids[data-gray='true'] {
+  filter: grayscale(1);
+}
+
+.gallery__card {
+  display: grid;
+  place-items: center;
+}
+
+.gallery__hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: var(--space-8);
+  padding-block: var(--space-8) var(--space-16);
 }

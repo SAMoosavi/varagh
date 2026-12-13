@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "lint": "eslint . && node scripts/check-ui-purity.mjs",
+    "lint": "eslint . && node scripts/check-ui-purity.mjs && node scripts/check-i18n.mjs",
     "test": "vitest run",
     "e2e": "playwright test",
     "preview": "vite preview",

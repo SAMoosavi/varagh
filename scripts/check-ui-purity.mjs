@@ -1,9 +1,15 @@
 // Gate (plans D1/D2): rules live in Rust; the UI only renders the view and forwards actions.
 // Gate (design brief): colours in the UI come from tokens.css, never from a literal.
+//
+// Ratchet, not a hole: comparing `suit`/`rank` is legitimate for a renderer that must choose a
+// glyph, a colour class or a court figure, so those two patterns are allowed under `src/cards/**`
+// only. Legal-move logic (`isLegal`) and rank strength (`rankValue`) stay forbidden everywhere —
+// no card code may grow a rule. The colour-literal rule is unchanged.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const forbidden = [/\.suit\s*===/, /\.rank\s*===/, /\bisLegal\b/, /\brankValue\b/]
+const unbecoming = [/\.suit\s*===/, /\.rank\s*===/]
+const forbidden = [...unbecoming, /\bisLegal\b/, /\brankValue\b/]
 const colourLiteral = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/
 
 const files = (dir) =>
@@ -21,7 +27,17 @@ const scan = (fileList, matches) =>
   )
 
 const allFiles = files('src')
-const hits = scan(allFiles, forbidden)
+const isCardCode = (file) => file.startsWith(join('src', 'cards'))
+const hits = [
+  ...scan(
+    allFiles.filter((file) => isCardCode(file)),
+    forbidden.filter((pattern) => !unbecoming.includes(pattern)),
+  ),
+  ...scan(
+    allFiles.filter((file) => !isCardCode(file)),
+    forbidden,
+  ),
+]
 const colourHits = scan(
   allFiles.filter((file) => file.startsWith('src/components') || file.startsWith('src/screens')),
   [colourLiteral],

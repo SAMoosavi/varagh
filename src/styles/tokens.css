@@ -21,6 +21,8 @@
   --card-red: #b3261e;
   --card-line: #d9cdb6;
   --card-back: #0f3d2f;
+  /* single warm half-tone for court art: a decorative wash, never information on its own */
+  --card-half: #e0d2ae;
 
   /* semantic */
   --danger: #c4442e;
