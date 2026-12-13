@@ -1,0 +1,386 @@
+/* Board shell (design brief, Table): fixed regions, no page scroll at 360x640.
+   The board keeps its design size and letterboxes; regions never stretch. */
+.table {
+  width: min(100%, var(--size-board-width));
+  height: min(100%, var(--size-board-height));
+  display: grid;
+  grid-template-columns: var(--size-seat) minmax(0, 1fr) var(--size-seat);
+  grid-template-rows: var(--size-header) var(--size-seat) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'header header header'
+    '.      north  .'
+    'west   trick  east'
+    'rail   rail   rail';
+}
+
+.table__rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* header: title stays centred because the two side slots are equal fractions */
+.header {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding-inline: var(--space-4);
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.header__slot {
+  display: flex;
+  align-items: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+}
+
+.header__slot--end {
+  justify-content: flex-end;
+}
+
+.header__title {
+  text-align: center;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+/* seats */
+.seat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-on-felt);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sheet);
+}
+
+.seat[data-position='north'] {
+  grid-area: north;
+  justify-self: center;
+  align-self: center;
+}
+
+.seat[data-position='west'] {
+  grid-area: west;
+}
+
+.seat[data-position='east'] {
+  grid-area: east;
+}
+
+.seat[data-position='west'],
+.seat[data-position='east'] {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-4);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.seat[data-position='south'] {
+  align-self: center;
+  justify-content: center;
+  padding-block: var(--space-4);
+  font-size: var(--text-xs);
+}
+
+.seat[data-active='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent-gold);
+}
+
+.seat[data-hakem='true'] .seat__name {
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--accent-gold-soft);
+}
+
+.seat__dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--text-muted);
+  border-radius: var(--radius-pill);
+}
+
+/* own team = filled, opponents = hollow ring; both ink, so gold keeps one job. */
+.seat__dot[data-own='true'] {
+  border-color: var(--text-on-felt);
+  background: var(--text-on-felt);
+}
+
+.seat__name {
+  font-weight: 700;
+}
+
+.seat__tricks {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* scoreboard: header-only bidi island, reads your team then theirs in both directions.
+   A score is not a control: no border, no fill, no cursor — it must not read as tappable. */
+.scoreboard {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4) var(--space-12);
+  color: var(--text-on-felt);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.scoreboard__sep {
+  color: var(--text-muted);
+}
+
+/* trick cluster: a tight diamond, one --space-12 gap between facing card edges.
+   The cards are opaque, so the pile occludes like cards laid on a real table. */
+.trick-area {
+  --trick-card-width: 64px;
+  --trick-card-height: calc(var(--trick-card-width) * 7 / 5);
+  --trick-gap: var(--space-12);
+
+  grid-area: trick;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.trick-area__cluster {
+  position: relative;
+  width: calc(var(--trick-card-width) * 2 + var(--trick-gap));
+  height: calc(var(--trick-card-height) * 2 + var(--trick-gap));
+}
+
+/* The empty table is one faint outline, not four crossing dashed slots. The pseudo-element
+   carries it so a border on the cluster can't shrink the slots' boxes (the 12 px gaps). */
+.trick-area__cluster::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--surface-line);
+  border-radius: var(--radius-card);
+  pointer-events: none;
+}
+
+/* Slots are card containers only: no chrome until a card lands in one (T4/T11). */
+.trick-area__slot {
+  position: absolute;
+  width: var(--trick-card-width);
+  height: var(--trick-card-height);
+  border: 0;
+  background: transparent;
+}
+
+/* north / south above the side cards, so the vertical pair carries the diamond */
+.trick-area__slot[data-slot='north'],
+.trick-area__slot[data-slot='south'] {
+  z-index: 2;
+}
+
+.trick-area__slot[data-slot='north'] {
+  top: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.trick-area__slot[data-slot='east'] {
+  top: calc(50% - var(--trick-card-height) / 2);
+  inset-inline-end: 0;
+}
+
+.trick-area__slot[data-slot='south'] {
+  bottom: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+
+.trick-area__slot[data-slot='west'] {
+  top: calc(50% - var(--trick-card-height) / 2);
+  inset-inline-start: 0;
+}
+
+.trick-area__centre {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+
+/* hand rail */
+.hand-rail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--size-rail);
+  padding: var(--space-8) var(--space-12);
+}
+
+.hand-rail__action {
+  flex: none;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+}
+
+.hand-rail__cards {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hand-rail__card {
+  flex: 1 1 0;
+  max-width: 44px;
+  aspect-ratio: 5 / 7;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-card);
+  background: var(--surface-felt-edge);
+}
+
+/* menu */
+.menu {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-32);
+  padding: var(--space-32) var(--space-24) var(--space-48);
+  text-align: center;
+}
+
+.menu__wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.menu__wordmark-fa {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.menu__wordmark-en {
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+  letter-spacing: 0.12em;
+}
+
+.menu__primary {
+  min-width: 220px;
+  min-height: var(--space-48);
+  padding: var(--space-12) var(--space-32);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-pill);
+  background: var(--card-face);
+  color: var(--text-on-ivory);
+  box-shadow: var(--shadow-card);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.menu__primary:active {
+  box-shadow: none;
+}
+
+.menu__settings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: 280px;
+}
+
+.segmented {
+  display: flex;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+}
+
+.segmented__option {
+  flex: 1;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.segmented__option[aria-pressed='true'] {
+  border-color: var(--accent-gold-soft);
+  background: var(--surface-felt-edge);
+  color: var(--text-on-felt);
+  font-weight: 700;
+}
+
+.segmented__option[aria-disabled='true'],
+.lang__option[aria-disabled='true'] {
+  cursor: default;
+}
+
+.lang {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-16);
+}
+
+/* Two states of equal weight: only colour + underline differ, never size or weight. */
+.lang__option {
+  min-width: 96px;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-8);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.lang__option[aria-pressed='true'] {
+  color: var(--text-on-felt);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-gold);
+  text-underline-offset: 6px;
+}
+
+/* quiet entry point to Help (T9 builds the page) */
+.menu__help {
+  min-height: var(--tap-min);
+  padding: var(--space-4) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}

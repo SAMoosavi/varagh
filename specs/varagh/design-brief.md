@@ -20,7 +20,11 @@ Reference anchor: classic casino table, mid-century European card stock; Persian
 
 - One theme, no dark mode, no theme picker. Every value from `tokens.css`; no hex/px literals in
   components (grep gate in `pnpm lint`).
-- Zero emoji, zero em/en dashes in UI copy, no font-glyph suits, no raster card art.
+- Zero emoji, no font-glyph suits, no raster card art. No em/en dashes in **prose**; the one
+  exception is the score separator, which is an en dash with thin spaces (`3 – 1`, `۳ – ۱`) because
+  that is how AC-12 specifies it.
+- `danger` (#C4442E) is 2.74:1 on felt: it may only appear on ivory surfaces, never as felt text or
+  an icon. `felt.line` (1.36:1) is a decorative separator only; it never carries meaning alone.
 - Suit = shape + text everywhere (AC-49). Trump = gold pill with suit glyph + word (AC-37).
 - Text contrast >= 4.5:1; UI/icon >= 3:1, measured with the kit gate, both locales.
 - Tap targets >= 44x44 even where the visual is smaller (hand cards overlap).
@@ -79,15 +83,24 @@ Spacing: 4 px rhythm, semantic steps 4 / 8 / 12 / 16 / 24 / 32 / 48. Radius: 6 (
 - Portrait 360x640 base. Regions: header (44), north seat (72), trick area (flex), east/west seats
   (72 wide), south hand rail (flex, 96), safe-area padding.
 - Seats: small team dot + name + trick count; the active seat gets the gold ring, the hākem a thin
-  gold underline, never colour alone.
-- Trick area: four fixed slots around the center, cards arrive from the seat direction; winner slot
+  gold underline, never colour alone. **Team is a shape, not a colour:** your team's dot is filled,
+  theirs is a hollow ring, both in `ink.*`. Gold means exactly one thing on this board — whose turn /
+  what is trump / which trick slot won. Never gold for a team, a name or decoration.
+- Scoreboard lives in the **header** (right side), tabular, a bidi island: `3 – 1`, `۳ – ۱`. The
+  **centre of the table is reserved** for the trump pill and the winning-slot outline; nothing else
+  is placed there.
+- Trick area: four slots in a **tight diamond** — a card plus one `--space-12` gap at most between
+  facing edges (the north/south and west/east pairs), cluster no taller than ~260 px, optically
+  centred in the region. A trick must read as one object; four cards scattered 150 px apart read as
+  four unrelated things. Diagonal neighbours overlap like a real thrown-in pile, so the **empty
+  state is one faint rounded outline around the whole cluster** — four crossing dashed rectangles
+  read as a rendering bug, not as a table. Cards arrive from the seat direction; the winner slot
   keeps a gold outline until the 600 ms hold ends.
-- Scoreboard: your team vs their team, tabular, bidi island; kot/hākem-koti labelled on the hand
-  summary, not as colour.
 - Menu: single hero wordmark (fa + en lockup), one primary action, difficulty as three segmented
-  options, language switch as a quiet two-state control; one thing leads.
+  options, language switch as a quiet **two-state control of equal weight** whose options are named
+  in their own language (`English` / `فارسی`), active = ivory text + gold underline. One thing leads.
 - Help: editorial stack, max 65ch, sticky section index on narrow screens as a scrollable strip;
-  vocabulary table with suit glyphs.
+  vocabulary table with suit glyphs. The menu must expose a quiet entry point to Help.
 - No poker chips, no neon, no glossy bevels, no all-caps eyebrows, no "SECTION 01".
 
 ## Gates
