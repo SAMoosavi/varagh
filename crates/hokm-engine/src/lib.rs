@@ -4,6 +4,7 @@
 pub mod api;
 pub mod core;
 pub mod hokm;
+pub mod rng;
 
 /// First team to this many points wins the match (AC-24).
 pub const MATCH_TARGET: u8 = 7;
