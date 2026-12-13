@@ -1,0 +1,167 @@
+name: Release APK
+
+# Every push to main (i.e. every merged pull request) builds, signs and publishes an APK to the
+# Releases page. The APK is signed with the same keystore as local UAT builds, so installing a new
+# release upgrades in place instead of demanding an uninstall.
+#
+# Required repository secrets (see docs/release.md):
+#   ANDROID_KEYSTORE_BASE64    base64 of the .jks, one line
+#   ANDROID_KEYSTORE_PASSWORD  store password
+#   ANDROID_KEY_ALIAS          key alias (varagh-uat)
+#   ANDROID_KEY_PASSWORD       key password (same as the store password for this key)
+#
+# The gradle template has no signing config, so the release APK is built unsigned, then zipaligned
+# and signed with apksigner from the same build-tools the local build uses. That is exactly the
+# chain that produced the first UAT APK; e2e is not in this gate on purpose (it needs a dev server
+# and a live engine, and its timing assertions are calibrated for a quiet machine).
+
+on:
+  push:
+    branches: [main]
+  # A pull request runs the same gates but publishes nothing, so a broken merge never discovers
+  # itself on the release page.
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NDK_VERSION: 27.2.12479018
+  BUILD_TOOLS: 37.0.0
+
+jobs:
+  verify:
+    name: Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm test
+      # Rust comes preinstalled on the runner; only the components this gate needs are added.
+      - run: rustup component add clippy rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo fmt --all --check
+
+  apk:
+    name: Build, sign, publish
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+      - name: Android SDK, build-tools and NDK
+        run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
+      - name: Point Tauri at the NDK
+        run: echo "NDK_HOME=${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - run: rustup target add aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: android-aarch64
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/varagh.jks"
+          test -s "$RUNNER_TEMP/varagh.jks"
+
+      - name: Build (unsigned release)
+        run: pnpm tauri android build --apk --target aarch64
+
+      - name: Sign and verify
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/$BUILD_TOOLS"
+          UNSIGNED=$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk' | head -1)
+          test -n "$UNSIGNED"
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "APK=varagh-$VERSION-arm64.apk" >> "$GITHUB_ENV"
+
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/varagh-aligned.apk"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/varagh.jks" \
+            --ks-pass "pass:$KS_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass "pass:$KEY_PASS" \
+            --out "varagh-$VERSION-arm64.apk" \
+            "$RUNNER_TEMP/varagh-aligned.apk"
+          "$BT/apksigner" verify --print-certs "varagh-$VERSION-arm64.apk" | grep -q "V3.0 Signer"
+
+          # Evidence in the job log: what will actually be installed, and its permissions.
+          "$BT/aapt2" dump badging "varagh-$VERSION-arm64.apk" | tee badging.txt
+          # Print what will actually be installed; the app must never declare INTERNET.
+          grep -E "^package:|^uses-permission" badging.txt || true
+          if grep -q "android.permission.INTERNET" badging.txt; then
+            echo "release APK declares INTERNET — the app is meant to be offline" >&2
+            exit 1
+          fi
+          sha256sum "varagh-$VERSION-arm64.apk" | tee checksum.txt
+
+      - name: Publish to the Releases page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION-build.$GITHUB_RUN_NUMBER"
+          SHA=$(cut -d' ' -f1 checksum.txt)
+          cat > notes.md <<EOF
+          Signed APK for Android arm64 (minSdk 24, Android 7+). Portrait, offline, no runtime permissions.
+
+          **Install:** open this page on the phone, download \`$APK\`, then allow "Install unknown apps"
+          for the browser when asked. Updates install over the previous release (same signing key).
+
+          - version: \`$VERSION\` (build ${{ github.run_number }})
+          - commit: \`$GITHUB_SHA\`
+          - SHA-256: \`$SHA\`
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --target "$GITHUB_SHA" \
+              --title "Varagh $VERSION (build ${{ github.run_number }})" \
+              --notes-file notes.md
+          fi
+          echo "Published $TAG" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK: \`$APK\` — $SHA" >> "$GITHUB_STEP_SUMMARY"
