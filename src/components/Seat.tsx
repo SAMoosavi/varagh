@@ -1,8 +1,10 @@
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
+import type { Seat, Team } from '../ipc/types'
 
-export type Team = 'a' | 'b'
-export type SeatPosition = 'north' | 'east' | 'south' | 'west'
+/** A seat on this board is the wire's seat: one vocabulary for the engine and the table. */
+export type SeatPosition = Seat
+export type { Team }
 
 export interface SeatInfo {
   name: string

@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { PauseSheet } from './components/PauseSheet'
 import { Table } from './components/Table'
 import type { SeatInfo, SeatPosition } from './components/Seat'
+import { useMatch } from './game/useMatch'
 import { t } from './i18n'
 import { useLocale } from './i18n/useLocale'
 import { CardsGallery } from './screens/CardsGallery'
 import { Help } from './screens/Help'
+import { Match } from './screens/Match'
 import { Menu } from './screens/Menu'
 
 const sampleSeats = (): Record<SeatPosition, SeatInfo> => ({
@@ -29,10 +31,12 @@ const sampleSeats = (): Record<SeatPosition, SeatInfo> => ({
   west: { name: t('seat.opponentLeft'), team: 'b', tricks: 2, active: false, hakem: false, marker: '' },
 })
 
-type Route = 'menu' | 'table' | 'cards' | 'help' | 'pause'
+type Route = 'menu' | 'match' | 'table' | 'cards' | 'help' | 'pause'
+type Origin = 'menu' | 'pause' | 'match'
 
 const routeOf = (hash: string): Route => {
   const path = hash.split('?')[0]
+  if (path === '#/match') return 'match'
   if (path === '#/table') return 'table'
   if (path === '#/cards') return 'cards'
   if (path === '#/help') return 'help'
@@ -41,8 +45,16 @@ const routeOf = (hash: string): Route => {
 }
 
 /** AC-42/44: the help route carries where it was opened from, so Back can return there. */
-const helpOriginOf = (hash: string): Route =>
-  new URLSearchParams(hash.split('?')[1] ?? '').get('from') === 'pause' ? 'pause' : 'menu'
+const helpOriginOf = (hash: string): Origin => {
+  const from = new URLSearchParams(hash.split('?')[1] ?? '').get('from')
+  return from === 'pause' ? 'pause' : from === 'match' ? 'match' : 'menu'
+}
+
+const ORIGIN_ROUTE: Record<Origin, string> = {
+  menu: '#/menu',
+  pause: '#/pause',
+  match: '#/match',
+}
 
 const navigate = (hash: string): void => {
   window.location.hash = hash
@@ -60,22 +72,37 @@ export function App() {
   }, [])
 
   const route = routeOf(hash)
+  // One match for the whole app: leaving the board (menu, pause, Help) keeps it, and the bots wait
+  // while the player is not looking at the table.
+  const match = useMatch(route === 'match')
 
   return (
     <div className="app-shell">
-      {route === 'table' ? (
+      {route === 'match' ? (
+        <Match
+          match={match}
+          onMenu={() => navigate('#/menu')}
+          onHelp={() => navigate('#/help?from=match')}
+        />
+      ) : route === 'table' ? (
         <Table title={t('table.title')} seats={sampleSeats()} score={{ yourTeam: 2, theirTeam: 1 }} />
       ) : route === 'cards' ? (
         <CardsGallery />
       ) : route === 'help' ? (
-        <Help onBack={() => navigate(helpOriginOf(hash) === 'pause' ? '#/pause' : '#/menu')} />
+        <Help onBack={() => navigate(ORIGIN_ROUTE[helpOriginOf(hash)])} />
       ) : route === 'pause' ? (
         <PauseSheet
           onResume={() => navigate('#/table')}
           onHelp={() => navigate('#/help?from=pause')}
         />
       ) : (
-        <Menu onHelp={() => navigate('#/help?from=menu')} />
+        <Menu
+          onPlay={(difficulty) => {
+            match.start(difficulty)
+            navigate('#/match')
+          }}
+          onHelp={() => navigate('#/help?from=menu')}
+        />
       )}
     </div>
   )

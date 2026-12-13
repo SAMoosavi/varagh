@@ -27,7 +27,10 @@ Reference anchor: classic casino table, mid-century European card stock; Persian
   an icon. `felt.line` (1.36:1) is a decorative separator only; it never carries meaning alone.
 - Suit = shape + text everywhere (AC-49). Trump = gold pill with suit glyph + word (AC-37).
 - Text contrast >= 4.5:1; UI/icon >= 3:1, measured with the kit gate, both locales.
-- Tap targets >= 44x44 even where the visual is smaller (hand cards overlap).
+- Tap targets >= 44x44 even where the visual is smaller, with one measured exception: the fanned
+  hand. The card box is 56x78, thirteen cards cannot expose 44 px each in 360 px, so overlapped
+  cards expose >= 24 px (WCAG 2.2 AA 2.5.8) and the last card is fully exposed. Measured in
+  `e2e/match.spec.ts` from the rendered rects at 13 cards.
 
 ## Tokens (intent-first)
 

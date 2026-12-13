@@ -387,3 +387,8 @@ Each is one session and independently readable.
   hands consistent with the public state (24 samples, counting policy as the rollout and the trump
   call). Measured 1000 deals × 2 mirrored sides: 0.5845, CI [0.5628, 0.6059]. Threshold unchanged.
   The strength gate runs in release (`cargo test --release --test bots_ac`); a debug sim is minutes.
+- 2026-12-13 **Leaving a live match.** The pause sheet's "back" returns to the menu and the match
+  stays in memory, so resuming from the board is the same session, not a save file; the bots wait
+  while the board is off screen. Killing the app still loses the match (no resume). There is no
+  "abandon match?" dialog, because leaving the board abandons nothing, and an OS kill cannot be
+  confirmed with a dialog.

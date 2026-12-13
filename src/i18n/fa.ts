@@ -85,4 +85,24 @@ export const fa: Dict = {
 
   'pause.title': 'مکث',
   'pause.resume': 'ادامه',
+  'menu.back': 'منو',
+
+  'match.pause': 'مکث',
+  'match.hand': 'دور',
+  'match.noMatch': 'بازی در جریان نیست.',
+  'match.error': 'آن حرکت پذیرفته نشد؛ دوباره تلاش کنید.',
+  'trump.title': 'انتخاب حکم',
+
+  'summary.title': 'پایان دور',
+  'summary.tricks': 'دست‌ها',
+  'summary.points': 'امتیاز',
+  'summary.nextHakem': 'حاکم بعدی',
+  'summary.next': 'دور بعد',
+
+  'matchend.title': 'پایان بازی',
+  'matchend.won': 'برندهٔ مسابقه شدید',
+  'matchend.lost': 'تیم مقابل برنده شد',
+  'matchend.finalScore': 'امتیاز نهایی',
+  'matchend.hand': 'دور آخر',
+  'matchend.replay': 'بازی دوباره',
 }

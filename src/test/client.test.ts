@@ -1,20 +1,11 @@
 import { invoke } from '@tauri-apps/api/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { engineRequest } from '../ipc/client'
-import type { Response } from '../ipc/types'
+import { SAMPLE_RESPONSE } from './sample'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 
-const view: Response = {
-  view: {
-    seq: 0,
-    phase: 'trump_call',
-    you: 'south',
-    difficulty: 'normal',
-    target: 7,
-    scores: [0, 0],
-  },
-}
+const view = SAMPLE_RESPONSE
 
 const reply = (status: number, body: unknown) => ({
   ok: status < 400,

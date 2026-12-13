@@ -28,6 +28,8 @@
 
   /* semantic */
   --danger: #c4442e;
+  /* sheet scrim: the felt edge at 78%, so a dialog reads as above the table not part of it */
+  --scrim: rgba(8, 42, 32, 0.78);
 
   /* space: 4 px rhythm */
   --space-4: 4px;

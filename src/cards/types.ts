@@ -11,5 +11,11 @@ export interface Card {
   suit: Suit
 }
 
+/**
+ * Identity of one card, for set membership. The wire sends a card from `legal` as an equal object,
+ * never the same reference as the one in `your_hand`, so comparing references would fail.
+ */
+export const cardKey = (card: Card): string => `${card.rank}${card.suit}`
+
 /** Identity of the one shared back face in the gallery and, later, the deck widgets. */
 export const CARD_BACK = 'back'

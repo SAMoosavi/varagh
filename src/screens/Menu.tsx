@@ -1,7 +1,7 @@
+import { useState } from 'react'
 import { setLocale, t } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
-
-const DIFFICULTIES = ['easy', 'normal', 'hard'] as const
+import { DIFFICULTIES, type Difficulty } from '../ipc/types'
 
 // Endonyms, shown in their own language in both locales (design brief, Menu).
 const LANGUAGES = [
@@ -9,15 +9,35 @@ const LANGUAGES = [
   { id: 'fa', label: 'فارسی' },
 ] as const
 
-const DEFAULT_DIFFICULTY = 'normal'
+// AC-4: the chosen level survives process death, like the language (plan D6 — two storage keys).
+const STORE_KEY = 'varagh.difficulty'
+
+const storedDifficulty = (): Difficulty => {
+  try {
+    const stored = localStorage.getItem(STORE_KEY)
+    return DIFFICULTIES.find((level) => level === stored) ?? 'normal'
+  } catch {
+    return 'normal'
+  }
+}
 
 export interface MenuProps {
+  onPlay: (difficulty: Difficulty) => void
   onHelp: () => void
 }
 
-/** Menu shell. Difficulty is inert until T10 wires it. */
-export function Menu({ onHelp }: MenuProps) {
+export function Menu({ onPlay, onHelp }: MenuProps) {
   const locale = useLocale()
+  const [difficulty, setDifficulty] = useState<Difficulty>(storedDifficulty)
+
+  const choose = (level: Difficulty): void => {
+    setDifficulty(level)
+    try {
+      localStorage.setItem(STORE_KEY, level)
+    } catch {
+      // The choice still applies to this match; only persistence is lost.
+    }
+  }
 
   return (
     <main className="menu" data-testid="menu">
@@ -30,7 +50,7 @@ export function Menu({ onHelp }: MenuProps) {
         </span>
       </p>
 
-      <button type="button" className="menu__primary">
+      <button type="button" className="menu__primary" onClick={() => onPlay(difficulty)}>
         {t('menu.play')}
       </button>
 
@@ -41,8 +61,8 @@ export function Menu({ onHelp }: MenuProps) {
               key={level}
               type="button"
               className="segmented__option"
-              aria-disabled="true"
-              aria-pressed={level === DEFAULT_DIFFICULTY}
+              aria-pressed={level === difficulty}
+              onClick={() => choose(level)}
             >
               {t(`difficulty.${level}`)}
             </button>

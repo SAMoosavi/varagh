@@ -1,0 +1,181 @@
+import { useState } from 'react'
+import { SuitGlyph, SUITS, type Card } from '../cards'
+import { HandSummaryPanel } from '../components/HandSummaryPanel'
+import { PauseSheet } from '../components/PauseSheet'
+import type { SeatInfo, SeatPosition } from '../components/Seat'
+import { Table } from '../components/Table'
+import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../game/seats'
+import type { Match } from '../game/useMatch'
+import { t } from '../i18n'
+import { formatNumber } from '../i18n/format'
+import { useLocale } from '../i18n/useLocale'
+import type { MatchView } from '../ipc/types'
+import { MatchEnd } from './MatchEnd'
+
+export interface MatchProps {
+  match: Match
+  onMenu: () => void
+  onHelp: () => void
+}
+
+/** The board for one seat: seats, trick, score, trump and hand all come from the view (plan D2). */
+function seatsOf(view: MatchView): Record<SeatPosition, SeatInfo> {
+  const onTurn = view.phase === 'trump_call' || view.phase === 'playing'
+  const seat = (position: SeatPosition): SeatInfo => ({
+    name: t(NAME_OF[position]),
+    team: TEAM_OF[position],
+    tricks: ofTeam(view.tricks_won, TEAM_OF[position]),
+    // The turn ring is the only directional cue and it mirrors with the board (design brief).
+    active: onTurn && view.current === position,
+    hakem: view.hakem === position,
+    marker: onTurn && position === view.you && view.current === view.you ? t('seat.yourTurn') : '',
+  })
+
+  return {
+    south: seat('south'),
+    west: seat('west'),
+    north: seat('north'),
+    east: seat('east'),
+  }
+}
+
+export function Match({ match, onMenu, onHelp }: MatchProps) {
+  const locale = useLocale()
+  const [paused, setPaused] = useState(false)
+  const view = match.view
+
+  if (view === null) {
+    return (
+      <main className="match-empty" data-testid="match-empty">
+        <p className="match-empty__text">
+          {match.error === null ? t('match.noMatch') : t('match.error')}
+        </p>
+        <button type="button" className="menu__primary" onClick={onMenu}>
+          {t('menu.back')}
+        </button>
+      </main>
+    )
+  }
+
+  if (view.phase === 'match_complete') {
+    return (
+      <MatchEnd
+        view={view}
+        onReplay={() => match.start(view.difficulty)}
+        onMenu={onMenu}
+      />
+    )
+  }
+
+  const myTeam = TEAM_OF[view.you]
+  const summary = view.phase === 'hand_complete' ? view.last_hand : null
+  // The hand ends as soon as one team takes seven tricks, so the loser may still hold cards: they
+  // are not playable and must not sit under the summary as a lone dimmed face.
+  const cards = view.phase === 'hand_complete' ? [] : view.your_hand
+
+  const trump = view.trump === null ? null : (
+    <p className="trump-pill" data-testid="trump-pill">
+      <SuitGlyph suit={view.trump} size={16} />
+      <span>{t(`suit.${view.trump}`)}</span>
+    </p>
+  )
+
+  const trumpChooser =
+    view.phase === 'trump_call' && view.current === view.you ? (
+      <section className="trump-choose" data-testid="trump-choose" aria-labelledby="trump-title">
+        <h2 className="trump-choose__title" id="trump-title">
+          {t('trump.title')}
+        </h2>
+        <div className="segmented" role="group" aria-labelledby="trump-title">
+          {SUITS.map((suit) => (
+            <button
+              key={suit}
+              type="button"
+              className="segmented__option"
+              onClick={() => match.act({ type: 'call_trump', suit })}
+            >
+              <SuitGlyph suit={suit} size={16} />
+              <span>{t(`suit.${suit}`)}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    ) : null
+
+  const handDone =
+    summary === null ? null : (
+      <section className="hand-panel" data-testid="hand-summary" aria-labelledby="hand-panel-title">
+        <h2 className="hand-panel__title" id="hand-panel-title">
+          {t('summary.title')}
+        </h2>
+        <HandSummaryPanel hand={summary} myTeam={myTeam} />
+        <p className="hand-panel__next">
+          {t('summary.nextHakem')}: {t(NAME_OF[summary.next_hakem])}
+        </p>
+        <button
+          type="button"
+          className="hand-panel__action"
+          data-testid="begin-next-hand"
+          onClick={() => match.act({ type: 'begin_next_hand' })}
+        >
+          {t('summary.next')}
+        </button>
+      </section>
+    )
+
+  const error =
+    match.error === null ? null : (
+      <p className="match-error" role="alert" data-error={match.error}>
+        {t('match.error')}
+      </p>
+    )
+
+  return (
+    <>
+      <Table
+        title={`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+        seats={seatsOf(view)}
+        score={{
+          yourTeam: ofTeam(view.scores, myTeam),
+          theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
+        }}
+        back={
+          <button
+            type="button"
+            className="header__pause"
+            data-testid="pause"
+            onClick={() => setPaused(true)}
+          >
+            {t('match.pause')}
+          </button>
+        }
+        centre={trump}
+        trick={view.trick?.plays.map(([seat, card]) => ({ seat, card }))}
+        prompt={
+          <>
+            {error}
+            {trumpChooser ?? handDone}
+          </>
+        }
+        seq={view.seq}
+        hand={{
+          cards,
+          legal: view.legal,
+          onPlay: (card: Card) => match.act({ type: 'play_card', card }),
+          // Only a live trick dims an unplayable card; the trump call must stay fully legible.
+          dimUnplayable: view.phase === 'playing',
+        }}
+      />
+
+      {paused ? (
+        <div className="match-overlay">
+          <PauseSheet
+            onResume={() => setPaused(false)}
+            onHelp={onHelp}
+            onMenu={onMenu}
+          />
+        </div>
+      ) : null}
+    </>
+  )
+}

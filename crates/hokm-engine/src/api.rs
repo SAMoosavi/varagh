@@ -63,7 +63,7 @@ pub struct HandSummary {
 }
 
 /// The only game state the frontend ever receives.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MatchView {
     pub seq: u32,
     pub phase: Phase,
@@ -91,7 +91,7 @@ pub struct MatchView {
 
 /// Public snapshot of the trick in progress (plan D2). `core::trick::Trick` owns the rules; this
 /// is its wire mirror, assembled by the Hokm layer.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TrickView {
     pub led_by: Seat,
     pub led_suit: Suit,
@@ -99,7 +99,7 @@ pub struct TrickView {
 }
 
 /// A bot's move, ready for the UI to present after `think_ms` (AC-25, AC-30).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BotTurn {
     pub seat: Seat,
     pub action: Action,
@@ -107,7 +107,7 @@ pub struct BotTurn {
     pub level: Difficulty,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Response {
     pub view: MatchView,
     pub bot: Option<BotTurn>,

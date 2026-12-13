@@ -10,8 +10,10 @@ export default defineConfig({
     viewport: { width: 360, height: 640 },
     deviceScaleFactor: 2,
   },
+  // The dev server, not the production preview: `e2e/match.spec.ts` needs a live engine, and the
+  // `/__engine` bridge is `apply: 'serve'` only (plan D2). `pnpm build` stays a separate gate.
   webServer: {
-    command: 'pnpm build && pnpm preview --port 1421 --strictPort',
+    command: 'pnpm dev --port 1421 --strictPort',
     url: 'http://127.0.0.1:1421',
     reuseExistingServer: true,
     timeout: 180_000,

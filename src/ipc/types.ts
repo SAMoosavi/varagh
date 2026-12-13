@@ -1,23 +1,116 @@
-// Mirror of `crates/hokm-engine/src/api.rs` (plan D2). Enum values are the exact
-// strings serde emits; `src/test/wire.test.ts` pins the shape on the TS side.
+// Mirror of `crates/hokm-engine/src/api.rs` (plan D2). Enum values are the exact strings serde
+// emits; `src/test/contract.test.ts` pins this file to `contract/fixture.json`, which the Rust
+// side regenerates, so a field or enum rename on either side fails `pnpm test`.
+import type { Card, Suit } from '../cards/types'
 
 export type Seat = 'south' | 'east' | 'north' | 'west'
+export type Team = 'a' | 'b'
 export type Difficulty = 'easy' | 'normal' | 'hard'
 export type Phase = 'trump_call' | 'playing' | 'hand_complete' | 'match_complete'
+export type Kot = 'kot' | 'hakem_koti'
 
-export type MatchView = {
+/** One seat's card inside a trick, in play order: the wire's `(Seat, Card)` tuple. */
+export type PlayedCard = [Seat, Card]
+
+/** The trick in progress. `null` on the wire while no card has been played: no leader, no led suit. */
+export interface TrickView {
+  led_by: Seat
+  led_suit: Suit
+  plays: PlayedCard[]
+}
+
+/** A finished trick: same plays, plus who took it. A different shape from `TrickView`, on purpose. */
+export interface CompletedTrick {
+  plays: PlayedCard[]
+  winner: Seat
+}
+
+/** One hand's public result (AC-19, AC-20); arrays are `[teamA, teamB]`. */
+export interface HandSummary {
+  hand_no: number
+  tricks: [number, number]
+  points: [number, number]
+  kot: Kot | null
+  next_hakem: Seat
+  next_dealer: Seat
+}
+
+export interface MatchView {
   seq: number
   phase: Phase
   you: Seat
   difficulty: Difficulty
   target: number
   scores: [number, number]
+  hand_no: number
+  hakem: Seat
+  dealer: Seat
+  trump: Suit | null
+  current: Seat
+  trick: TrickView | null
+  last_trick: CompletedTrick | null
+  your_hand: Card[]
+  /** Empty unless this view belongs to the seat on turn; the UI never re-derives it (AC-15). */
+  legal: Card[]
+  hand_counts: [number, number, number, number]
+  tricks_won: [number, number]
+  last_hand: HandSummary | null
+  winner: Team | null
 }
 
-export type Response = { view: MatchView }
+export interface BotTurn {
+  seat: Seat
+  action: Action
+  think_ms: number
+  level: Difficulty
+}
 
+export interface Response {
+  view: MatchView
+  /** Only a `bot_turn` request reports one: the move to present after `think_ms`. */
+  bot: BotTurn | null
+}
+
+export type Action =
+  | { type: 'call_trump'; suit: Suit }
+  | { type: 'play_card'; card: Card }
+  | { type: 'begin_next_hand' }
+
+/** The actor is never on the wire: the engine derives it from state (plan D2, AC-23). */
 export type Request =
   | { type: 'start_match'; seed: number | null; difficulty: Difficulty }
+  | { type: 'act'; seq: number; action: Action }
+  | { type: 'bot_turn' }
   | { type: 'view' }
 
-export type EngineError = 'no_match'
+export type EngineError = 'no_match' | 'wrong_phase' | 'stale_seq' | 'illegal_card' | 'no_bot_turn'
+export const REQUESTS = [
+  'start_match',
+  'act',
+  'bot_turn',
+  'view',
+] as const satisfies readonly Request['type'][]
+
+// Runtime domain lists, so the contract test can reject a wire value this file does not model.
+export const PHASES = [
+  'trump_call',
+  'playing',
+  'hand_complete',
+  'match_complete',
+] as const satisfies readonly Phase[]
+export const SEATS = ['south', 'east', 'north', 'west'] as const satisfies readonly Seat[]
+export const TEAMS = ['a', 'b'] as const satisfies readonly Team[]
+export const KOTS = ['kot', 'hakem_koti'] as const satisfies readonly Kot[]
+export const DIFFICULTIES = ['easy', 'normal', 'hard'] as const satisfies readonly Difficulty[]
+export const ACTIONS = [
+  'call_trump',
+  'play_card',
+  'begin_next_hand',
+] as const satisfies readonly Action['type'][]
+export const ENGINE_ERRORS = [
+  'no_match',
+  'wrong_phase',
+  'stale_seq',
+  'illegal_card',
+  'no_bot_turn',
+] as const satisfies readonly EngineError[]

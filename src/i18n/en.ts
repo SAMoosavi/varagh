@@ -88,6 +88,28 @@ export const en = {
 
   'pause.title': 'Paused',
   'pause.resume': 'Resume',
+  'menu.back': 'Menu',
+
+  // Live match (T10). Data the board must show for the whole match: difficulty and hand number in
+  // the header, trump as a pill in the table centre (AC-25, AC-37).
+  'match.pause': 'Pause',
+  'match.hand': 'Hand',
+  'match.noMatch': 'No match in play.',
+  'match.error': 'That move was refused. Try again.',
+  'trump.title': 'Choose trump',
+
+  'summary.title': 'Hand complete',
+  'summary.tricks': 'Tricks',
+  'summary.points': 'Points',
+  'summary.nextHakem': 'Next hakem',
+  'summary.next': 'Next hand',
+
+  'matchend.title': 'Match over',
+  'matchend.won': 'You won the match',
+  'matchend.lost': 'The opponents won',
+  'matchend.finalScore': 'Final score',
+  'matchend.hand': 'Winning hand',
+  'matchend.replay': 'Play again',
 }
 
 export type Dict = typeof en

@@ -158,8 +158,9 @@
 }
 
 /* The empty table is one faint outline, not four crossing dashed slots. The pseudo-element
-   carries it so a border on the cluster can't shrink the slots' boxes (the 12 px gaps). */
-.trick-area__cluster::before {
+   carries it so a border on the cluster can't shrink the slots' boxes (the 12 px gaps), and it is
+   gated on the empty state so it never sits behind played cards (T10). */
+.trick-area__cluster[data-empty='true']::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -211,6 +212,25 @@
   z-index: 3;
   display: grid;
   place-items: center;
+  pointer-events: none;
+}
+
+/* Trump is never colour alone (AC-37): suit glyph + word, gold as the one accent. */
+.trump-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--accent-gold);
+  border-radius: var(--radius-pill);
+  background: var(--surface-felt-edge);
+  /* A felt halo, so the pill reads as laid on the pile instead of colliding with a card corner. */
+  box-shadow: 0 0 0 4px var(--surface-felt);
+  color: var(--text-on-felt);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* hand rail */
@@ -482,8 +502,13 @@
   transition: transform 120ms ease;
 }
 
-.card-button[data-legal='false'] {
+/* Illegal in a live trick: dimmed and inert. A card that is merely not playable yet (the hākem's
+   five on the trump screen) keeps full opacity and only loses the cursor and the handler. */
+.card-button[data-dim='true'] {
   opacity: 0.4;
+}
+
+.card-button[data-legal='false'] {
   cursor: default;
 }
 
@@ -759,4 +784,217 @@
   background: var(--card-face);
   color: var(--text-on-ivory);
   font-weight: 700;
+}
+
+/* live match (T10): surfaces the board gains once a real match is on the table */
+.header__pause {
+  min-height: var(--tap-min);
+  padding-inline: var(--space-12);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-felt);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* The hand fans: each card after the first steps by --hand-step so thirteen cards fit the rail.
+   Card order never mirrors (design brief, Table): the row stays LTR even when the board is RTL. */
+.hand {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  direction: ltr;
+  /* The fan may use the board edge to edge when thirteen cards need the room: the rail's gutters are
+     given back here, so the row is 360 px wide and never overflows the page. */
+  margin-inline: calc(var(--space-12) * -1);
+}
+
+.hand .card-button + .card-button {
+  margin-inline-start: calc(var(--hand-step) - var(--hand-card));
+}
+
+.trump-choose,
+.hand-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  text-align: center;
+}
+
+.trump-choose__title,
+.hand-panel__title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+/* Suit glyph + word, so a trump call is never colour alone (AC-37). */
+.trump-choose .segmented {
+  padding: var(--space-4) var(--space-8);
+}
+
+.trump-choose .segmented__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.hand-panel__next {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.hand-panel__action {
+  align-self: center;
+  min-width: 180px;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-24);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-pill);
+  background: var(--card-face);
+  color: var(--text-on-ivory);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* One refusal message: a hairline marks it, the words carry the meaning (AC-45, no red text). */
+.match-error {
+  margin: 0;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-pill);
+  color: var(--text-on-felt);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.match-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--scrim);
+}
+
+.hand-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, 280px);
+  margin-inline: auto;
+}
+
+.hand-summary__pairs {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.hand-summary__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.hand-summary__label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.hand-summary__value {
+  margin: 0;
+  color: var(--text-on-felt);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.hand-summary__kot {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.match-empty,
+.match-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-24);
+  text-align: center;
+}
+
+.match-empty__text {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.match-end__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.match-end__winner {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.match-end__winner[data-won='false'] {
+  color: var(--text-muted);
+}
+
+.match-end__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.match-end__score,
+.match-end__hand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(100%, 280px);
+}
+
+.match-end__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  width: min(100%, 280px);
+}
+
+.match-end__menu {
+  min-height: var(--tap-min);
+  padding-inline: var(--space-16);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
 }

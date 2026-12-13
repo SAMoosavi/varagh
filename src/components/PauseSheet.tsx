@@ -4,13 +4,15 @@ import { useLocale } from '../i18n/useLocale'
 export interface PauseSheetProps {
   onResume: () => void
   onHelp: () => void
+  /** Only a live match offers a way back to the menu; the route-only sheet has nowhere to go. */
+  onMenu?: () => void
 }
 
 /**
- * Presentational entry points only: T11 wires it to a live match. Until then it is reachable from
- * the route gallery (`#/pause`), never invented as part of a match screen.
+ * Pause sheet for a live match (T10) and the route gallery (`#/pause`). Leaving to the menu keeps
+ * the match in `useMatch`, so a paused game can be resumed from the board.
  */
-export function PauseSheet({ onResume, onHelp }: PauseSheetProps) {
+export function PauseSheet({ onResume, onHelp, onMenu }: PauseSheetProps) {
   useLocale()
 
   return (
@@ -34,6 +36,11 @@ export function PauseSheet({ onResume, onHelp }: PauseSheetProps) {
       <button type="button" className="pause-sheet__action" onClick={onHelp}>
         {t('menu.help')}
       </button>
+      {onMenu === undefined ? null : (
+        <button type="button" className="pause-sheet__action" onClick={onMenu}>
+          {t('menu.back')}
+        </button>
+      )}
     </section>
   )
 }
