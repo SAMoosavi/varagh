@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window. App commands (engine_request) are app code, not permission-gated plugin commands.",
+  "description": "Main window: app commands (engine_request) and the local keep-awake plugin.",
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "keep-awake:default"]
 }

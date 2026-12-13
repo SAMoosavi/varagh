@@ -6,8 +6,11 @@ import react from '@vitejs/plugin-react'
  * Dev-only browser bridge (plan D2): `POST /__engine` pipes one JSON request per line to
  * `crates/hokm-engine/src/bin/devbridge.rs`, so the preview runs the real Rust engine.
  * `apply: 'serve'` keeps it out of the production build.
+ *
+ * Each call owns one engine, so a second path (`/__engine2`) gives `e2e/wake.spec.ts` a match of
+ * its own instead of resetting `e2e/match.spec.ts`'s match mid-hand.
  */
-function devBridge(): Plugin {
+function devBridge(path = '/__engine'): Plugin {
   const queue: { body: string; reply: (json: string) => void }[] = []
   let child: ChildProcessWithoutNullStreams | undefined
   let out = ''
@@ -54,7 +57,7 @@ function devBridge(): Plugin {
         child?.kill()
         child = undefined
       })
-      server.middlewares.use('/__engine', (req, res) => {
+      server.middlewares.use(path, (req, res) => {
         if (req.method !== 'POST') {
           res.statusCode = 405
           res.end()
@@ -83,7 +86,7 @@ function devBridge(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), devBridge()],
+  plugins: [react(), devBridge(), devBridge('/__engine2')],
   clearScreen: false,
   server: { port: 1420, strictPort: true, host: '127.0.0.1' },
   build: { target: 'es2022' },

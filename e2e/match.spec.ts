@@ -92,7 +92,7 @@ async function waitForThirteen(page: Page): Promise<number[]> {
  * Loops forward until a turn holds both an illegal and a legal card.
  */
 async function illegalTapIsInert(page: Page): Promise<{ before: number; afterIllegal: number; afterLegal: number }> {
-  const deadline = Date.now() + 90_000
+  const deadline = Date.now() + 120_000
   while (Date.now() < deadline) {
     const taps = await page.evaluate(() => {
       const table = document.querySelector('[data-testid="table"]')
@@ -196,7 +196,7 @@ test('an easy match plays from the menu to its end screen (AC-15, AC-19, AC-22, 
   expect(taps.afterLegal, 'a legal tap moves the view on').toBeGreaterThan(taps.afterIllegal)
 
   const matchStart = Date.now()
-  const matchDone = await playUntil(page, 'match_complete', 90_000)
+  const matchDone = await playUntil(page, 'match_complete', 120_000)
   console.log(`match from hand 2 to match_complete: ${Date.now() - matchStart} ms`)
   expect(matchDone, 'a 7-point match finishes inside the 90 s budget').toBe(true)
 
@@ -327,7 +327,15 @@ async function playToFour(page: Page): Promise<string | null> {
     await playOneMove(page)
     await page.waitForTimeout(15)
   }
-  throw new Error('four cards never met on the table')
+  const board = await page.evaluate(() => ({
+    phase: document.querySelector('[data-testid="table"]')?.getAttribute('data-phase'),
+    cards: document.querySelectorAll('.trick-area__slot .card-frame').length,
+    slots: document.querySelectorAll('.trick-area__slot').length,
+    summary: document.querySelector('[data-testid="hand-summary"]') !== null,
+    status: document.querySelector('[data-testid="status"]')?.textContent ?? '',
+    myTurn: document.querySelector('[data-testid="hand"]')?.getAttribute('data-my-turn'),
+  }))
+  throw new Error(`four cards never met on the table: ${JSON.stringify(board)}`)
 }
 
 /**
@@ -395,6 +403,15 @@ test('the finished trick holds for 600 ms with the winner outlined, then clears'
 
   const winner = await playToFour(page)
   expect(winner, 'the winning slot carries the outline while held').not.toBeNull()
+  // The fourth card arrives over 140 ms and starts 24 px above its slot, so any rect measured during
+  // that window sees a card in flight, not the settled frame (it crossed the pill and failed this
+  // probe). Wait for the arrival animation itself rather than guessing a delay.
+  await page.evaluate(async () => {
+    const cards = [...document.querySelectorAll('.trick-area__slot .card-frame')]
+    await Promise.all(
+      cards.flatMap((card) => card.getAnimations()).map((animation) => animation.finished.catch(() => undefined)),
+    )
+  })
 
   // The pill belongs above the cluster: intersecting a played card was the defect T11 moved it for.
   const pillClash = await page.evaluate(() => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { PauseSheet } from './components/PauseSheet'
 import { Table } from './components/Table'
 import type { SeatInfo, SeatPosition } from './components/Seat'
+import { hasLiveHand, useKeepAwake } from './game/keepAwake'
 import { useMatch } from './game/useMatch'
 import { t } from './i18n'
 import { useLocale } from './i18n/useLocale'
@@ -75,6 +76,10 @@ export function App() {
   // One match for the whole app: leaving the board (menu, pause, Help) keeps it, and the bots wait
   // while the player is not looking at the table.
   const match = useMatch(route === 'match')
+
+  // AC-38/AC-39: keep the screen on exactly while the board shows a live hand. `paused` is a sheet
+  // over the board, not a route, so a paused hand keeps the screen on.
+  useKeepAwake(route === 'match' && hasLiveHand(match.view))
 
   return (
     <div className="app-shell">

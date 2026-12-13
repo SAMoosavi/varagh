@@ -14,3 +14,4 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 hokm-engine = { path = "../crates/hokm-engine" }
+tauri-plugin-keep-awake = { path = "../plugins/keep-awake" }
