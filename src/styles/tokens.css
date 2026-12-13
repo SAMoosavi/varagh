@@ -4,6 +4,8 @@
   --surface-felt: #0b3428;
   --surface-felt-edge: #082a20;
   --surface-line: #1d4a3a;
+  /* boundary of an interactive control: 3.15:1 on felt, the 3:1 WCAG 1.4.11 floor; surface-line stays the hairline */
+  --control-line: #3f866c;
 
   /* text */
   --text-on-felt: #f3eee2;

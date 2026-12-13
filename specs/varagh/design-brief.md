@@ -51,6 +51,13 @@ Measured (kit `contrast.py`): ink.on-felt 11.81:1, ink.muted 8.04:1, card.ink 17
 6.11:1. All text pairs pass AA normal; gold on felt passes text at 5.70:1 but is still used as
 accent/non-text only.
 
+**Resolved by the user 2026-12-13.** `--surface-line #1D4A3A` is 1.36:1 on the felt, below the 3:1
+WCAG 2.2 AA 1.4.11 wants for a boundary that identifies a control. Decision: **(a) a new
+`--control-line` token at ≈3:1 (`#3F866C`) on every interactive border** (menu buttons, Help's Back,
+the section index, the pause sheet, any future control); `--surface-line` stays the hairline for
+dividers and panel edges, where contrast is not a conformance requirement. A control whose border is
+the only thing marking it out must never use `--surface-line` again.
+
 Type: **Vazirmatn** (bundled woff2, OFL) for both languages: it is a strong Persian UI face and has
 Latin glyphs, so one family keeps the two locales identical in rhythm. Scale: 12 / 14 / 16 / 20 / 26 /
 34 with display at 34 only on menu/end screens (>= 2.1x body; the table has no room for more).

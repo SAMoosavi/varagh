@@ -375,3 +375,9 @@ Each is one session and independently readable.
   JDK 21 pinned via mise before Android init; K/Q/J must be distinguishable at 96 px by shape.
   Numerals: **Persian digits in UI for fa, Latin digits on cards** (AC-12 updated); score stays a
   bidi-isolated LTR island. Sim sample: 1000 seeds × 2 mirrored sides per pairing.
+- 2026-12-13 **Card art accepted by user** after three fidelity rounds: the deck is
+  geometric-premium — real-deck proportions (pips 19% of width, band 56.5% of height, corner suit 24
+  units, one inner rule), K/Q/J distinct by silhouette at 96 px — with no drawn faces. An illustrated
+  half-figure court pass is a possible later art task, not a v1 requirement.
+- 2026-12-13 **Control borders.** `--surface-line` measured at 1.36:1 on the felt; the user chose a
+  `--control-line` token at ≈3:1 for interactive borders (WCAG 1.4.11), hairline kept for dividers.

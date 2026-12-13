@@ -315,7 +315,7 @@
   gap: var(--space-4);
   width: 100%;
   padding: var(--space-4);
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-pill);
 }
 
@@ -528,7 +528,7 @@
   min-height: var(--tap-min);
   margin-block: var(--space-8);
   padding-inline: var(--space-16);
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-on-felt);
@@ -610,7 +610,7 @@
   min-width: var(--tap-min);
   min-height: var(--tap-min);
   padding-inline: var(--space-16);
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-on-felt);
@@ -636,7 +636,7 @@
   flex: none;
   min-height: var(--tap-min);
   padding-inline: var(--space-12);
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-muted);
@@ -745,7 +745,7 @@
 .pause-sheet__action {
   min-height: var(--tap-min);
   padding-inline: var(--space-16);
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--control-line);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--text-on-felt);
