@@ -803,3 +803,158 @@ fn ac31_an_observation_holds_one_seats_cards_and_only_public_history() {
     let observation: BotObservation<'_> = state.observe(observer);
     assert_eq!(json_of(&observation), text);
 }
+
+// --- AC-20: 1 / 2 / 3 scoring --------------------------------------------------------------
+
+#[test]
+fn ac20_a_played_hand_scores_one_point_and_records_its_summary() {
+    for seed in 0..50u64 {
+        let mut state = start_playing(seed, Suit::Spades);
+        let mut rng = Rng::new(seed ^ 0x20);
+        play_until_hand_end(&mut state, &mut rng);
+
+        let view = state.view(Seat::South);
+        let winner = view.tricks_won.iter().position(|tricks| *tricks == 7);
+        let summary = view
+            .last_hand
+            .expect("a finished hand has a summary")
+            .clone();
+        let winning_team = winner.expect("someone reached seven") as u8;
+
+        assert_eq!(summary.hand_no, view.hand_no);
+        assert_eq!(summary.tricks, view.tricks_won);
+        assert_eq!(
+            summary.points.iter().sum::<u8>(),
+            1,
+            "seed {seed}: a normal hand is worth exactly one point"
+        );
+        assert_eq!(summary.points[winning_team as usize], 1);
+        assert_eq!(summary.kot, None, "seed {seed}: 7-6 is not a kot");
+        assert_eq!(
+            view.scores, summary.points,
+            "the score is the hand's points"
+        );
+    }
+}
+
+// The two 7-0 branches need a hand that reaches seven without conceding one. Random legal play
+// will not do that, so those branches are asserted on `scoring::score_hand` directly (its own
+// unit tests) and the wiring above proves the state machine uses it. A kot is labelled here so
+// the wire type is exercised: nothing in the played path can produce it in a test cheaply.
+
+#[test]
+fn ac20_the_kot_label_is_kot_by_the_hakem_and_hakem_koti_against() {
+    use hokm_engine::api::Kot;
+    use hokm_engine::hokm::scoring::score_hand;
+
+    let hakem = Team::A;
+    assert_eq!(
+        score_hand([7, 0], hakem),
+        score_hand([7, 0], hakem),
+        "scoring is a pure function of the trick counts"
+    );
+    assert_eq!(
+        (
+            score_hand([7, 0], hakem).points,
+            score_hand([7, 0], hakem).kot
+        ),
+        ([2, 0], Some(Kot::Kot))
+    );
+    assert_eq!(
+        (
+            score_hand([0, 7], hakem).points,
+            score_hand([0, 7], hakem).kot
+        ),
+        ([0, 3], Some(Kot::HakemKoti))
+    );
+}
+
+// --- AC-21: the summary agrees with the deal that follows ----------------------------------
+
+#[test]
+fn ac21_the_summarys_next_hakem_is_the_seat_that_actually_calls_trump_next() {
+    for seed in 0..100u64 {
+        let mut state = start_playing(seed, Suit::Diamonds);
+        let mut rng = Rng::new(seed ^ 0x21);
+        play_until_hand_end(&mut state, &mut rng);
+
+        let summary = state.view(Seat::South).last_hand.expect("summary");
+        act(&mut state, Action::BeginNextHand);
+
+        let next = state.view(Seat::South);
+        assert_eq!(next.hakem, summary.next_hakem, "seed {seed}");
+        assert_eq!(next.dealer, summary.next_dealer, "seed {seed}");
+        assert_eq!(
+            state.view(next.hakem).your_hand.len(),
+            5,
+            "seed {seed}: the next hākem holds the five cards on the trump screen"
+        );
+        assert_eq!(next.current, next.hakem);
+    }
+}
+
+// --- AC-22: the match ends at the target and nowhere later ---------------------------------
+
+/// Plays hands until the match ends; returns the state at `MatchComplete`.
+fn play_until_match_end(state: &mut GameState, rng: &mut Rng) {
+    for _ in 0..1_000 {
+        match state.view(Seat::South).phase {
+            Phase::TrumpCall => act(state, Action::CallTrump { suit: Suit::Clubs }),
+            Phase::Playing => play_one(state, rng),
+            Phase::HandComplete => act(state, Action::BeginNextHand),
+            Phase::MatchComplete => return,
+        }
+    }
+    panic!("the match never ended");
+}
+
+#[test]
+fn ac22_a_three_point_match_ends_at_three_and_refuses_another_hand() {
+    let mut ended = 0;
+    for seed in 0..20u64 {
+        let mut state = GameState::with_target(Some(seed), Difficulty::Normal, 3);
+        let mut rng = Rng::new(seed ^ 0x22);
+        play_until_match_end(&mut state, &mut rng);
+
+        let view = state.view(Seat::South);
+        assert_eq!(view.phase, Phase::MatchComplete, "seed {seed}");
+        let winner = view.winner.expect("an ended match has a winner");
+        assert!(
+            view.scores[winner.index()] >= 3,
+            "seed {seed}: {:?} won with {:?}",
+            winner,
+            view.scores
+        );
+        assert!(
+            view.scores[1 - winner.index()] < 3,
+            "seed {seed}: only one side reached the target"
+        );
+        assert!(
+            view.last_hand.is_some(),
+            "seed {seed}: the end screen needs the hand"
+        );
+        assert_eq!(
+            state.act(view.seq, Action::BeginNextHand),
+            Err(EngineError::WrongPhase),
+            "seed {seed}: no further hand starts after the match"
+        );
+        ended += 1;
+    }
+    assert_eq!(ended, 20);
+}
+
+#[test]
+fn ac22_a_target_of_one_ends_the_match_on_the_first_hand_that_is_won() {
+    let mut state = GameState::with_target(Some(5), Difficulty::Normal, 1);
+    let mut rng = Rng::new(0x22_01);
+    play_until_match_end(&mut state, &mut rng);
+
+    let view = state.view(Seat::South);
+    assert_eq!(view.phase, Phase::MatchComplete);
+    assert_eq!(view.hand_no, 1, "the match ended on its first hand");
+    assert_eq!(
+        view.last_hand.expect("summary").hand_no,
+        1,
+        "MatchComplete and the hand summary coexist: the end screen shows the hand it was won on"
+    );
+}

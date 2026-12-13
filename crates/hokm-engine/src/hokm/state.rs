@@ -8,6 +8,7 @@ use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
 use crate::core::trick::{is_legal, PlayedCard, Trick};
 use crate::hokm::deal::{self, Hands, BATCHES};
+use crate::hokm::scoring;
 use crate::rng::Rng;
 
 /// Tricks that end a hand: the first team to seven (research line 35).
@@ -42,13 +43,19 @@ impl GameState {
     /// Starts a match and deals its first hand. The hâkem is random but seeded, so a seed replays
     /// the same match (AC-28); `None` takes the clock once and stores it for the decision log.
     pub fn new_match(seed: Option<u64>, difficulty: Difficulty) -> Self {
+        Self::with_target(seed, difficulty, crate::MATCH_TARGET)
+    }
+
+    /// The same match at a different target. `new_match` is this with `MATCH_TARGET` (AC-24):
+    /// one end condition, reachable in a test without playing seven points.
+    pub fn with_target(seed: Option<u64>, difficulty: Difficulty, target: u8) -> Self {
         let seed = seed.unwrap_or_else(seed_from_clock);
         let mut rng = Rng::new(seed);
         let hakem = Seat::ALL[rng.below(Seat::ALL.len() as u64) as usize];
         let mut state = Self {
             seed,
             difficulty,
-            target: crate::MATCH_TARGET,
+            target,
             seq: 0,
             phase: Phase::TrumpCall,
             hand_no: 1,
@@ -161,21 +168,56 @@ impl GameState {
         let team = winner.team().index();
         self.tricks_won[team] = self.tricks_won[team].saturating_add(1);
         if self.tricks_won[team] >= TRICKS_TO_WIN_HAND {
-            self.phase = Phase::HandComplete;
+            self.finish_hand();
         }
     }
 
+    /// Scores the finished hand and ends the match if the points just reached the target
+    /// (AC-20, AC-22). `last_hand` is filled even when the match ends on this trick, so the end
+    /// screen can show the hand it was won on.
+    fn finish_hand(&mut self) {
+        let score = scoring::score_hand(self.tricks_won, self.hakem.team());
+        for (total, gained) in self.scores.iter_mut().zip(score.points) {
+            *total = total.saturating_add(gained);
+        }
+        let (next_hakem, next_dealer) = self.next_roles();
+        self.last_hand = Some(HandSummary {
+            hand_no: self.hand_no,
+            tricks: self.tricks_won,
+            points: score.points,
+            kot: score.kot,
+            next_hakem,
+            next_dealer,
+        });
+
+        self.phase = match self.scores.iter().position(|points| *points >= self.target) {
+            Some(team) => {
+                self.winner = Some(if team == 0 { Team::A } else { Team::B });
+                Phase::MatchComplete
+            }
+            None => Phase::HandComplete,
+        };
+    }
+
     /// AC-21 / research line 37: the hâkem's team keeps the role and the dealer; otherwise the
-    /// role passes one seat anticlockwise and the previous hâkem deals.
+    /// role passes one seat anticlockwise and the previous hâkem deals. One function, so the
+    /// summary's `next_hakem` can never disagree with the seat that actually calls trump.
+    fn next_roles(&self) -> (Seat, Seat) {
+        let hakem_team = self.hakem.team().index();
+        if self.tricks_won[hakem_team] >= TRICKS_TO_WIN_HAND {
+            (self.hakem, self.dealer)
+        } else {
+            (self.hakem.next(), self.hakem)
+        }
+    }
+
     fn begin_next_hand(&mut self) -> Result<(), EngineError> {
         if self.phase != Phase::HandComplete {
             return Err(EngineError::WrongPhase);
         }
-        let hakem_team = self.hakem.team().index();
-        if self.tricks_won[hakem_team] < TRICKS_TO_WIN_HAND {
-            self.dealer = self.hakem;
-            self.hakem = self.hakem.next();
-        }
+        let (hakem, dealer) = self.next_roles();
+        self.hakem = hakem;
+        self.dealer = dealer;
         self.hand_no = self.hand_no.saturating_add(1);
         self.start_hand();
         Ok(())

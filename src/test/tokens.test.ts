@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8')
 
 const token = (name: string): string => {
-  const found = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`))
+  const found = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`))?.[1]
   if (!found) throw new Error(`token --${name} is missing or not a 6-digit hex colour`)
-  return found[1]
+  return found
 }
 
 // WCAG 2.2 relative luminance: sRGB channels are linearised with the 0.04045 knee, not squared.
@@ -20,14 +20,13 @@ const channel = (hex: string, offset: number): number => {
 const luminance = (hex: string): number =>
   0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5)
 
-const contrast = (a: string, b: string): number => {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (light + 0.05) / (dark + 0.05)
-}
+const contrast = (a: string, b: string): number =>
+  (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05)
 
 const atLeast = (foreground: string, background: string, min: number): void => {
   const measured = contrast(token(foreground), token(background))
-  expect(measured, `--${foreground} vs --${background} = ${measured.toFixed(2)}:1, needs ${min}:1`).toBeGreaterThanOrEqual(min)
+  const label = `--${foreground} vs --${background} = ${measured.toFixed(2)}:1, needs ${min}:1`
+  expect(measured, label).toBeGreaterThanOrEqual(min)
 }
 
 describe('token contrast', () => {
