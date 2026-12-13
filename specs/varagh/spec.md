@@ -381,3 +381,9 @@ Each is one session and independently readable.
   half-figure court pass is a possible later art task, not a v1 requirement.
 - 2026-12-13 **Control borders.** `--surface-line` measured at 1.36:1 on the felt; the user chose a
   `--control-line` token at ≈3:1 for interactive borders (WCAG 1.4.11), hairline kept for dividers.
+- 2026-12-13 **AC-27 hard bot.** The heuristic-only hard bot measured 0.5105 vs normal (20 000
+  games: 0.5087, CI excluding 50%), so the Gate-1 "heuristic + counting" reading could not meet the
+  0.54 contract. The user funded the deferred search: hard is now a sampled one-hand lookahead over
+  hands consistent with the public state (24 samples, counting policy as the rollout and the trump
+  call). Measured 1000 deals × 2 mirrored sides: 0.5845, CI [0.5628, 0.6059]. Threshold unchanged.
+  The strength gate runs in release (`cargo test --release --test bots_ac`); a debug sim is minutes.

@@ -14,10 +14,12 @@ use crate::rng::Rng;
 mod easy;
 mod hard;
 mod normal;
+mod search;
 
 pub use easy::Easy;
-pub use hard::Hard;
+pub(crate) use hard::Counter;
 pub use normal::Normal;
+pub use search::Hard;
 
 pub trait BotPolicy {
     fn call_trump(&self, obs: &BotObservation<'_>, rng: &mut Rng) -> Suit;

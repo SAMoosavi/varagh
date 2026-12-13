@@ -1,32 +1,28 @@
-//! Hard: normal plus a card count (AC-29, plan D5).
+//! The counting half of hard: voids, unseen higher cards, unseen trumps, and the leads those
+//! unlock. Everything is rebuilt from the public history on every decision, so it stays stateless.
 //!
-//! The count is rebuilt from the public history on every decision, so the policy stays stateless:
-//! `voids[seat][suit]` (a seat that discarded off-suit cannot follow that suit), `trumps_unseen`,
-//! and `unseen_higher` (cards of a suit that still beat one of ours).
-//!
-//! Hard plays normal's cards on most turns — sound basic play already wins every trick it can, and
-//! the measured difference between the two levels at the table was within noise. The count shows up
-//! where normal is blind: the trump call (length, then the high cards it holds rather than only the
-//! top one) and the opening lead, which cashes a boss only when no opponent can ruff it, opens the
-//! partner's void so the partner ruffs, and only then falls back on normal's lead.
+//! On its own this was measured at +0.9% over normal (20 000 games), which is why `search::Hard`
+//! supersedes it as the level: the count is the rollout policy and the trump call, and the search
+//! is what makes "hard" measurably harder.
 
 use crate::api::BotObservation;
 use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
-use crate::rng::Rng;
 
 use super::{
-    any_card, cheapness, current_winner, is_leading, lowest, shortest_suit_highest, strength,
-    suit_lengths, wins_with, BotPolicy,
+    cheapness, current_winner, is_leading, lowest, shortest_suit_highest, strength, suit_lengths,
+    wins_with,
 };
 
-pub struct Hard;
-
 /// `voids[seat][suit]`: that seat discarded when `suit` was led, so it cannot follow it.
-type Voids = [[bool; 4]; 4];
+pub(crate) type Voids = [[bool; 4]; 4];
 
-impl BotPolicy for Hard {
-    fn call_trump(&self, obs: &BotObservation<'_>, _rng: &mut Rng) -> Suit {
+/// The counting policy: hard's sample-free half. `search::Hard` uses it for the trump call and as
+/// the rollout policy, which is why it is a plain struct here and not a `BotPolicy` itself.
+pub(crate) struct Counter;
+
+impl Counter {
+    pub(crate) fn call_trump(&self, obs: &BotObservation<'_>) -> Suit {
         let lengths = suit_lengths(obs.hand);
         Suit::ALL
             .into_iter()
@@ -46,13 +42,11 @@ impl BotPolicy for Hard {
             .unwrap_or(Suit::Clubs)
     }
 
-    fn choose(&self, obs: &BotObservation<'_>, legal: &[Card], _rng: &mut Rng) -> Card {
+    /// `None` only when the seat holds no legal card, which cannot happen in play (AC-23).
+    pub(crate) fn choose(&self, obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
         self.pick(obs, legal)
-            .unwrap_or_else(|| any_card(obs, legal))
     }
-}
 
-impl Hard {
     fn pick(&self, obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
         let trump = obs.trump;
         if is_leading(obs) {
@@ -145,7 +139,7 @@ fn ruffable(obs: &BotObservation<'_>, voids: &Voids, unseen: u8, suit: Suit) -> 
 }
 
 /// `voids[seat][suit]` from the public history: a seat that discarded off-suit could not follow.
-fn voids(obs: &BotObservation<'_>) -> Voids {
+pub(crate) fn voids(obs: &BotObservation<'_>) -> Voids {
     let mut voids = [[false; 4]; 4];
     for trick in obs.played.chunks(4) {
         let Some(led) = trick.first() else {
