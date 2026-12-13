@@ -66,7 +66,7 @@ export const en = {
   'help.vocab.meaning': 'Meaning',
   'help.vocab.hakem': 'The trump caller; takes the first cards, calls trump and leads the first trick.',
   'help.vocab.hokm': 'The trump suit the hâkem calls; also called rang.',
-  'help.vocab.kot': 'A team taking the first 7 tricks without the other team taking one.',
+  'help.vocab.kot': "The hâkem's team taking the first 7 tricks with the opponents taking none; 2 points.",
   'help.vocab.hokmKoti': 'Kot against the hâkem team; 3 points.',
   'help.vocab.hearts': 'Hearts.',
   'help.vocab.diamonds': 'Diamonds.',
