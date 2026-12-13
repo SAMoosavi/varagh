@@ -10,10 +10,13 @@ export default defineConfig({
     viewport: { width: 360, height: 640 },
     deviceScaleFactor: 2,
   },
-  // `wake.spec.ts` plays hands of its own; the serial match spec's 7-point run is budgeted at 90 s,
-  // so the wake tests run after the rest instead of competing with it for the machine.
+  // `wake.spec.ts` and `a11y.spec.ts` play hands of their own; the serial match spec's 7-point run
+  // is budgeted at 90 s, so they run after it instead of competing with it for the machine. The a11y
+  // spec uses `/__engine` once the match spec is done; the wake spec owns `/__engine2`, so the two
+  // serial projects never reset each other's match.
   projects: [
-    { name: 'app', testIgnore: '**/wake.spec.ts' },
+    { name: 'app', testIgnore: ['**/wake.spec.ts', '**/a11y.spec.ts'] },
+    { name: 'a11y', testMatch: '**/a11y.spec.ts', dependencies: ['app'] },
     { name: 'wake', testMatch: '**/wake.spec.ts', dependencies: ['app'] },
   ],
   // The dev server, not the production preview: `e2e/match.spec.ts` needs a live engine, and the

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- No INTERNET here: the shipped app is offline (AC-3/AC-6). The dev build declares it in
+         src/debug/AndroidManifest.xml, where the bridge is reached over http://127.0.0.1. -->
 
     <!-- AndroidTV support -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
