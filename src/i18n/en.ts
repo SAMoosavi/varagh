@@ -38,6 +38,56 @@ export const en = {
   'gallery.back': 'Card back',
   'gallery.grayscale': 'Grayscale',
   'gallery.hand': 'Hand cards',
+
+  // Help (AC-40 to AC-44). Every rule sentence is traceable to research/card-games-rules.md;
+  // anything the research does not settle stays out of the page.
+  'help.title': 'Help',
+  'help.back': 'Back',
+  'help.index': 'Sections',
+  'help.hokm.title': 'Hokm',
+
+  'help.deal.title': 'Deal and hâkem',
+  'help.deal.body': 'Hokm is a trick-taking game for four players in two fixed partnerships, with partners sitting opposite each other. It uses a 52-card deck, ranked A K Q J 10 down to 2, and the ace is high. Play runs anticlockwise. The first hâkem is chosen at random and receives the first cards. The 52 cards are dealt in three rounds: 5 to each player, then 4, then 4.',
+
+  'help.trump.title': 'Calling trump',
+  'help.trump.body': 'The hâkem declares trump after seeing only the first 5 cards. The deal pauses for the call, and the remaining 8 cards are dealt afterwards.',
+
+  'help.play.title': 'Playing a trick',
+  'help.play.body': 'The hâkem leads the first trick. A player who holds a card of the suit led must follow suit; only a player with no card of that suit may play any card. The highest trump wins the trick. If no trump was played, the highest card of the suit led wins, and the winner leads the next trick.',
+
+  'help.score.title': 'Scoring',
+  'help.score.body': "A hand is 13 tricks and ends as soon as one team has won 7. A kot is the hâkem's team taking the first 7 tricks with the opponents taking none, and it scores 2 points. A hâkem-koti is the opponents taking the first 7 tricks, and it scores 3 points. Any other win scores 1 point. The first team to 7 points wins the match.",
+
+  'help.rotation.title': 'Hâkem rotation',
+  'help.rotation.body': "If the hâkem's team wins the hand, the hâkem keeps the role and the same dealer deals the next hand. If the other team wins, the role passes to the next seat anticlockwise and the previous hâkem deals.",
+
+  'help.vocab.title': 'Card vocabulary',
+  'help.vocab.term': 'Card term',
+  'help.vocab.meaning': 'Meaning',
+  'help.vocab.hakem': 'The trump caller; takes the first cards, calls trump and leads the first trick.',
+  'help.vocab.hokm': 'The trump suit the hâkem calls; also called rang.',
+  'help.vocab.kot': 'A team taking the first 7 tricks without the other team taking one.',
+  'help.vocab.hokmKoti': 'Kot against the hâkem team; 3 points.',
+  'help.vocab.hearts': 'Hearts.',
+  'help.vocab.diamonds': 'Diamonds.',
+  'help.vocab.spades': 'Spades.',
+  'help.vocab.clubs': 'Clubs; also called khâj.',
+  'help.vocab.ace': 'Ace, the highest card.',
+  'help.vocab.king': 'King, next after the ace.',
+  'help.vocab.queen': 'Queen, next after the king.',
+  'help.vocab.jack': 'Jack, next after the queen.',
+
+  'help.shelem.title': 'Shelem',
+  'help.shelem.comingSoon': 'Coming soon',
+  'help.shelem.deal.title': 'Deal and card points',
+  'help.shelem.deal.body': 'Shelem is also played by four players in two partnerships, with a 52-card deck, anticlockwise. Each player receives 12 cards in batches of 4, and 4 cards form the widow. Cards score: ace 10, ten 10, five 5, all others 0. Each trick is worth a further 5, so 165 points are in play.',
+  'help.shelem.bidding.title': 'Bidding',
+  'help.shelem.bidding.body': "Bidding starts with the first player, in multiples of 5, with a minimum of 100 and a maximum of 165. A pass is final for that hand, and the highest bidder is the declarer. The declarer takes the 4 widow cards, then discards 4 face down; that discard counts as the declarer's team's first trick.",
+  'help.shelem.score.title': 'Play and scoring',
+  'help.shelem.score.body': 'The declarer leads, and the suit of the first card led becomes trump. Tricks follow the Hokm rules above: follow suit if able, the highest trump wins, otherwise the highest card of the suit led. Each side scores the card points of the tricks it won plus 5 per trick. A declarer team that reaches its bid scores what it made, with the bid as a floor; a team that fails loses the bid, doubled in the common variant when it is also below the opponents. The opponents always score what they made. Taking all 13 tricks scores 330. The match target is configurable, commonly 1200 points, and 1200 is the planned default.',
+
+  'pause.title': 'Paused',
+  'pause.resume': 'Resume',
 }
 
 export type Dict = typeof en

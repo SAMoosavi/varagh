@@ -11,8 +11,12 @@ const LANGUAGES = [
 
 const DEFAULT_DIFFICULTY = 'normal'
 
-/** Menu shell. Difficulty and Help are inert until T10 and T9 wire them. */
-export function Menu() {
+export interface MenuProps {
+  onHelp: () => void
+}
+
+/** Menu shell. Difficulty is inert until T10 wires it. */
+export function Menu({ onHelp }: MenuProps) {
   const locale = useLocale()
 
   return (
@@ -61,7 +65,7 @@ export function Menu() {
         </div>
       </div>
 
-      <button type="button" className="menu__help">
+      <button type="button" className="menu__help" onClick={onHelp}>
         {t('menu.help')}
       </button>
     </main>

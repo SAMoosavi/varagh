@@ -576,3 +576,187 @@
   gap: var(--space-8);
   padding-block: var(--space-8) var(--space-16);
 }
+
+/* help (design brief, Help): editorial stack with a 65ch measure and a sticky, horizontally
+   scrollable section index. The index is buttons, not links, because the app route lives in the
+   hash and an anchor would navigate away from the page. */
+.help {
+  width: min(100%, 720px);
+  height: 100%;
+  overflow-y: auto;
+  color: var(--text-on-felt);
+}
+
+.help__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-bottom: 1px solid var(--surface-line);
+  background: var(--surface-felt);
+}
+
+.help__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+/* First in the bar, so the back control sits at the inline start and mirrors with dir (AC-42). */
+.help__back {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding-inline: var(--space-16);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-felt);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.help__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.help__index {
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  padding-block-end: var(--space-4);
+}
+
+.help__index-item {
+  flex: none;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-12);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.help__article {
+  max-inline-size: 65ch;
+  margin-inline: auto;
+  padding: var(--space-16) var(--space-16) var(--space-48);
+}
+
+/* a jumped-to section clears the sticky bar instead of hiding under it (AC-44) */
+.help__section,
+.help__part {
+  scroll-margin-block-start: calc(var(--tap-min) * 2 + var(--space-32));
+}
+
+.help__part {
+  margin: var(--space-24) 0 var(--space-8);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.help__section h3 {
+  margin: var(--space-16) 0 var(--space-4);
+  font-size: var(--text-base);
+}
+
+.help__section p {
+  margin: 0 0 var(--space-12);
+  font-size: var(--text-sm);
+}
+
+/* Shelem is reference text in v1 (AC-42): gold hairline plus the words, never colour alone. */
+.help__badge {
+  display: inline-block;
+  margin-inline-start: var(--space-8);
+  padding: 0 var(--space-8);
+  border: 1px solid var(--accent-gold);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.help__vocab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  table-layout: fixed;
+}
+
+.help__vocab th,
+.help__vocab td {
+  padding: var(--space-8);
+  border-bottom: 1px solid var(--surface-line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.help__vocab th {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.help__vocab th:first-child {
+  width: 38%;
+}
+
+.help__term {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--text-base);
+}
+
+.help__latin {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* pause sheet: entry points only until T11 wires it to a live match */
+.pause-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: min(100%, 320px);
+  padding: var(--space-24);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-sheet);
+  background: var(--surface-felt-edge);
+  box-shadow: var(--shadow-sheet);
+}
+
+.pause-sheet__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.pause-sheet__action {
+  min-height: var(--tap-min);
+  padding-inline: var(--space-16);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-felt);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.pause-sheet__action--resume {
+  border-color: var(--card-line);
+  background: var(--card-face);
+  color: var(--text-on-ivory);
+  font-weight: 700;
+}
