@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: () => false }))
+// One switchable transport: the browser path (default) and the native plugin path share this module.
+const tauri = vi.hoisted(() => ({ native: false, invoke: vi.fn() }))
+vi.mock('@tauri-apps/api/core', () => ({ invoke: tauri.invoke, isTauri: () => tauri.native }))
 
 type StubDocument = { visibilityState: string; addEventListener: ReturnType<typeof vi.fn> }
 
@@ -18,6 +20,8 @@ const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  tauri.native = false
+  tauri.invoke.mockReset()
 })
 
 describe('hasLiveHand', () => {
@@ -82,5 +86,38 @@ describe('wake lock', () => {
     doc.visibilityState = 'visible'
     listener()
     await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2))
+  })
+})
+
+describe('native plugin path (Tauri)', () => {
+  it('engages once and always sends the release (AC-38, AC-39)', async () => {
+    tauri.native = true
+    const { engage, release } = await load(undefined)
+
+    engage()
+    engage()
+    await vi.waitFor(() => expect(tauri.invoke).toHaveBeenCalledTimes(1))
+    expect(tauri.invoke).toHaveBeenLastCalledWith('plugin:keep-awake|set_keep_awake', { awake: true })
+
+    // A release is never deduped: a failed engage has no later toggle to turn the flag off again.
+    release()
+    release()
+    await vi.waitFor(() =>
+      expect(tauri.invoke).toHaveBeenLastCalledWith('plugin:keep-awake|set_keep_awake', { awake: false }),
+    )
+  })
+
+  it('does not believe a failed engage: the next engage tries again', async () => {
+    tauri.native = true
+    tauri.invoke.mockRejectedValueOnce(new Error('plugin missing'))
+    const { engage, release } = await load(undefined)
+
+    engage()
+    await vi.waitFor(() => expect(tauri.invoke).toHaveBeenCalledTimes(1))
+    release()
+    await vi.waitFor(() => expect(tauri.invoke).toHaveBeenCalledTimes(2))
+    engage()
+    await vi.waitFor(() => expect(tauri.invoke).toHaveBeenCalledTimes(3))
+    expect(tauri.invoke).toHaveBeenLastCalledWith('plugin:keep-awake|set_keep_awake', { awake: true })
   })
 })

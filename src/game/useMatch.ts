@@ -70,7 +70,7 @@ export function useMatch(active: boolean): Match {
     const key =
       finished === null
         ? null
-        : `${generation.current}:${finished.winner}:${finished.plays.map(([seat, card]) => `${seat}${card.rank}${card.suit}`).join('')}`
+        : `${generation.current}:${next.hand_no}:${finished.winner}:${finished.plays.map(([seat, card]) => `${seat}${card.rank}${card.suit}`).join('')}`
     if (key === heldTrick.current) return
     heldTrick.current = key
     window.clearTimeout(holdTimer.current)
@@ -136,8 +136,8 @@ export function useMatch(active: boolean): Match {
     (action: Action): void => {
       if (view === null) return
       // The hold paces the bots; the player's own move is always immediate (AC-15). The hold is not
-      // cleared here: a refused tap would otherwise cut the winner display short, and the next
-      // view clears it anyway.
+      // cleared here: a refused tap would otherwise cut the winner display short, and the engine's
+      // reply clears it when the next view is adopted.
       void submit({ type: 'act', seq: view.seq, action })
     },
     [submit, view],

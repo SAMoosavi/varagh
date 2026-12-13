@@ -64,7 +64,9 @@ const syncBrowser = async (): Promise<void> => {
 }
 
 const syncNative = async (): Promise<void> => {
-  if (nativeOn === want) return
+  // Only an engage is deduped. A release is always sent: a failed engage that left the flag on has
+  // no later toggle to retry it, and a release is a cheap, idempotent no-op when it is already off.
+  if (want && nativeOn === true) return
   nativeOn = want
   try {
     await invoke('plugin:keep-awake|set_keep_awake', { awake: want })

@@ -328,12 +328,11 @@ async function playToFour(page: Page): Promise<string | null> {
     await page.waitForTimeout(15)
   }
   const board = await page.evaluate(() => ({
-    phase: document.querySelector('[data-testid="table"]')?.getAttribute('data-phase'),
+    seq: document.querySelector('[data-testid="table"]')?.getAttribute('data-seq'),
     cards: document.querySelectorAll('.trick-area__slot .card-frame').length,
-    slots: document.querySelectorAll('.trick-area__slot').length,
+    hand: document.querySelectorAll('[data-testid="card-button"]').length,
     summary: document.querySelector('[data-testid="hand-summary"]') !== null,
-    status: document.querySelector('[data-testid="status"]')?.textContent ?? '',
-    myTurn: document.querySelector('[data-testid="hand"]')?.getAttribute('data-my-turn'),
+    status: document.querySelector('[role="status"]')?.textContent ?? '',
   }))
   throw new Error(`four cards never met on the table: ${JSON.stringify(board)}`)
 }
@@ -395,7 +394,7 @@ async function reachTrumpSheet(page: Page): Promise<boolean> {
   return false
 }
 
-test('the finished trick holds for 600 ms with the winner outlined, then clears', async ({ page }) => {
+test('the finished trick holds for the 600 ms frame with the winner outlined, then clears', async ({ page }) => {
   await page.goto(EASY_MATCH)
   await page.getByRole('button', { name: 'Play' }).click()
   await expect(page.getByTestId('table')).toBeVisible()
@@ -417,14 +416,15 @@ test('the finished trick holds for 600 ms with the winner outlined, then clears'
   const pillClash = await page.evaluate(() => {
     const pill = document.querySelector('[data-testid="trump-pill"]')?.getBoundingClientRect()
     if (pill === undefined) return 'no pill'
-    const cards = [...document.querySelectorAll('.trick-area__slot .card-frame')]
+    // The slot, not the card: the winner's ring draws 6 px outside it, so the pill must clear that.
+    const cards = [...document.querySelectorAll('.trick-area__slot')]
     return cards.some((card) => {
       const rect = card.getBoundingClientRect()
       return !(
-        pill.right < rect.left ||
-        pill.left > rect.right ||
-        pill.bottom < rect.top ||
-        pill.top > rect.bottom
+        pill.right < rect.left - 6 ||
+        pill.left > rect.right + 6 ||
+        pill.bottom < rect.top - 6 ||
+        pill.top > rect.bottom + 6
       )
     })
   })
@@ -436,7 +436,9 @@ test('the finished trick holds for 600 ms with the winner outlined, then clears'
   await expect.poll(async () => heldMs(page), { timeout: 10_000 }).not.toBeNull()
   const hold = await heldMs(page)
   console.log(`trick hold: ${hold?.held} ms, next frame: ${hold?.after} cards`)
-  expect(hold?.held, 'the fourth card stays on the table for the 600 ms hold').toBeGreaterThanOrEqual(550)
+  // 140 ms of this is the fourth card arriving, so the floor is 700: AC-18's 600 ms legible frame
+  // plus most of the arrival. Measured 739-767 ms.
+  expect(hold?.held, 'the fourth card stays for the 600 ms hold plus its arrival').toBeGreaterThanOrEqual(700)
   expect(hold?.after, 'and the table has cleared as the hold ends').not.toBe(4)
 
   // AC-33, asserted rather than logged: no un-input layout shift while a trick is played.
@@ -451,6 +453,14 @@ test('the finished trick holds for 600 ms with the winner outlined, then clears'
   await expect(page.getByTestId('hand-summary')).toBeVisible()
   const violations = await page.evaluate(() => (window as unknown as WindowWithProbe).__violations)
   expect(violations, 'the summary appeared while the last trick was still held').toBe(0)
+
+  // The summary sits in the rail's own row, so its entry moves the hand up by its height. That is a
+  // deliberate state change after the hand ends with no card on the table — accepted in the spec's
+  // AC-33 note, not play. The ceiling only catches a collapse (a panel taking the whole board);
+  // the number is 0.197 today.
+  const afterSummary = await page.evaluate(() => (window as unknown as WindowWithProbe).__shiftTotal)
+  console.log(`CLS through the summary (accepted): ${afterSummary}`)
+  expect(afterSummary, 'the summary does not collapse the board').toBeLessThanOrEqual(0.25)
 })
 
 test('reduced motion clears the trick at once and the hand still completes', async ({ page }) => {
@@ -463,11 +473,14 @@ test('reduced motion clears the trick at once and the hand still completes', asy
   const done = await playUntil(page, 'hand_complete', 120_000)
   expect(done, 'a hand still completes with reduced motion (AC-36)').toBe(true)
 
+  // Under reduced motion there is no held frame at all: the fourth card's view and the next trick
+  // land in the same tick, so `heldMs` is null. Null is the pass, but only if the probe was watching
+  // and the hand really played (otherwise "nothing observed" would pass as "no hold").
+  const watched = await page.evaluate(() => (window as unknown as WindowWithProbe).__ticks.length)
+  expect(watched, 'the probe watched the hand play').toBeGreaterThan(0)
   const hold = await heldMs(page)
-  console.log(`trick hold under reduced motion: ${hold?.held ?? 0} ms`)
-  if (hold !== null) {
-    expect(hold.held, 'reduced motion makes the hold instant (AC-36)').toBeLessThanOrEqual(100)
-  }
+  console.log(`four-card frames under reduced motion: ${hold === null ? 'none' : `${hold.held} ms`}`)
+  expect(hold, 'reduced motion never holds a finished trick (AC-36)').toBeNull()
 })
 
 test('the trump sheet fits both languages and reads without colour', async ({ page }) => {
@@ -606,6 +619,7 @@ test('a bot move respects the engine think time (AC-30)', async ({ page }) => {
   await expect.poll(seq, { timeout: 10_000, intervals: [25] }).toBeGreaterThan(before + 1)
   const gap = Date.now() - ownView
   console.log(`bot think time before its move: ${gap} ms`)
-  expect(gap, 'the bot waits at least its floor think time').toBeGreaterThanOrEqual(340)
+  // Two transitions, each observed up to 25 ms late, so this proves "it waited", not "exactly 350".
+  expect(gap, 'the bot waits at least its floor think time').toBeGreaterThanOrEqual(300)
   expect(gap, 'and no longer than the ceiling plus a round trip').toBeLessThanOrEqual(2200)
 })

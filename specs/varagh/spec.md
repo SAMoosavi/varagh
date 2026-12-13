@@ -399,7 +399,15 @@ Each is one session and independently readable.
   brief and the AC now state the honest floor (24 px exposed strip, 56×78 card box, last card fully
   exposed) and the e2e measures it from rendered rects rather than from the constants.
 - 2026-12-13 **The 600 ms trick hold lives in the UI.** The engine has no pause: it clears the trick
-  the moment the fourth card lands and exposes it as `last_trick`. The board holds that frame for
-  600 ms (0 ms under OS reduce-motion) with the winning slot outlined, and the bot loop waits for it,
-  so a bot can never refill the table before the player has seen who won. This is why AC-36's
-  reduced-motion run asserts a ≤100 ms hold and the normal run asserts ≥550 ms.
+  the moment the fourth card lands and exposes it as `last_trick`. The board holds that frame with
+  the winning slot outlined and the bot loop waits for it, so a bot can never refill the table
+  before the player has seen who won. The timer is **740 ms**: the fourth card fades in for 140 ms,
+  so 740 is what makes 600 ms of the frame *legible*. Under OS reduce-motion there is no hold at all
+  (the frame never survives a tick); the reduced-motion run asserts exactly that — no four-card
+  frame — after proving the probe watched the hand, and the normal run asserts ≥700 ms.
+- 2026-12-13 **The trump sheet and hand summary move the board once, by design.** Both live in the
+  rail's own row, so entering moves the hand up by the panel's height (~0.197 CLS at hand end).
+  AC-33 is about *play* — a move moving another element — and the gate for that is an asserted
+  ≤0.01 during a trick plus a per-frame check that the summary never shares the screen with four
+  held cards. The panel entry is accepted, bounded in e2e so a collapse still fails; an overlay
+  would remove it but would move the sheet the design brief places above the hand.

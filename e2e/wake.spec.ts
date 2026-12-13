@@ -3,11 +3,17 @@ import { expect, type Page, test } from '@playwright/test'
 test.setTimeout(120_000)
 
 // The dev server holds one engine per bridge path, so this file plays its match on `/__engine2`
-// and never resets the serial match spec's match mid-hand.
+// and never resets the serial match spec's match mid-hand. The rewritten URLs are recorded so a
+// test can prove the isolation instead of assuming the route still matches.
+type WithEngineUrls = Page & { __engineUrls?: string[] }
+
 test.beforeEach(async ({ page }) => {
-  await page.route('**/__engine', (route) =>
-    route.continue({ url: route.request().url().replace('/__engine', '/__engine2') }),
-  )
+  const urls: string[] = ((page as WithEngineUrls).__engineUrls = [])
+  await page.route('**/__engine', (route) => {
+    const url = route.request().url().replace('/__engine', '/__engine2')
+    urls.push(url)
+    return route.continue({ url })
+  })
 })
 
 const EASY_MATCH = '/?think=0#/menu'
@@ -108,6 +114,14 @@ test('hiding the tab releases the lock and showing it again re-acquires it (AC-3
   await page.goto(EASY_MATCH)
   await startMatch(page)
   await expect.poll(async () => (await calls(page)).requested).toBe(1)
+
+  // Isolation, asserted: every engine call went to the second bridge path.
+  const urls = (page as WithEngineUrls).__engineUrls ?? []
+  expect(urls.length, 'the wake spec played on its own bridge').toBeGreaterThan(0)
+  expect(
+    urls.every((url) => url.includes('/__engine2')),
+    'every engine request went to /__engine2',
+  ).toBe(true)
 
   const visibility = async (state: 'hidden' | 'visible'): Promise<void> => {
     await page.evaluate((next: string) => {

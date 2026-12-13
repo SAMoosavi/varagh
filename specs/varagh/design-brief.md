@@ -149,7 +149,7 @@ Spacing: 4 px rhythm, semantic steps 4 / 8 / 12 / 16 / 24 / 32 / 48. Radius: 6 (
   four unrelated things. Diagonal neighbours overlap like a real thrown-in pile, so the **empty
   state is one faint rounded outline around the whole cluster** — four crossing dashed rectangles
   read as a rendering bug, not as a table. Cards arrive from the seat direction; the winner slot
-  keeps a gold outline until the 600 ms hold ends.
+  keeps a gold outline for the hold (600 ms legible; 740 ms on the clock, arrival included).
 - Menu: single hero wordmark (fa + en lockup), one primary action, difficulty as three segmented
   options, language switch as a quiet **two-state control of equal weight** whose options are named
   in their own language (`English` / `فارسی`), active = ivory text + gold underline. One thing leads.

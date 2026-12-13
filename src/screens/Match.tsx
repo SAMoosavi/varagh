@@ -149,7 +149,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       </p>
     )
 
-  // The held trick wins over the live one: for 600 ms after the fourth card the engine has already
+  // The held trick wins over the live one: for the 740 ms hold after the fourth card the engine has already
   // cleared `trick`, so the board shows the finished frame (and the winner outline) instead.
   const shown = match.hold ?? view.trick
   const trick = shown === null ? [] : shown.plays.map(([seat, card]) => ({ seat, card }))
