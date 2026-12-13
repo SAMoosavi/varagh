@@ -2,6 +2,7 @@
 //! `hokm` holds the Hokm rules built on them. `api` is the wire contract.
 
 pub mod api;
+pub mod bot;
 pub mod core;
 pub mod hokm;
 pub mod rng;

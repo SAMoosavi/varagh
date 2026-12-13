@@ -8,6 +8,7 @@ pub use crate::core::seat::Seat;
 use crate::core::seat::Team;
 use crate::core::trick::PlayedCard;
 use crate::hokm::GameState;
+use crate::rng::Rng;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -164,9 +165,53 @@ pub struct Engine {
     state: Option<GameState>,
 }
 
+/// One bot decision for the seat on turn, at the given level.
+///
+/// The RNG is *derived* from `(seed, seq, seat)` rather than advanced, so this is a pure function
+/// of the state: calling `bot_turn` twice returns the same move (plan D4, D5) and the sim replays
+/// exactly. `None` when the phase has no decision or it is not this seat's turn.
+pub fn bot_turn(state: &GameState, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+    let view = state.view(seat);
+    if view.current != seat {
+        return None;
+    }
+    let observation = state.observe(seat);
+    let policy = crate::bot::for_level(level);
+    let mut rng = Rng::derive(state.seed(), view.seq, seat);
+    let action = match view.phase {
+        Phase::TrumpCall => Action::CallTrump {
+            suit: policy.call_trump(&observation, &mut rng),
+        },
+        Phase::Playing => Action::PlayCard {
+            card: policy.choose(&observation, &view.legal, &mut rng),
+        },
+        Phase::HandComplete | Phase::MatchComplete => return None,
+    };
+    Some(BotTurn {
+        seat,
+        action,
+        think_ms: think_ms(state.seed(), view.seq, seat),
+        level,
+    })
+}
+
+/// Presentation time for one decision, in `350..=1500` ms (AC-30, assumption A7).
+///
+/// Engine-owned so it is testable over 10⁴ samples in Rust, and a pure function of the decision's
+/// address, so a repeated `bot_turn` never changes how long the UI waits.
+pub fn think_ms(seed: u64, seq: u32, seat: Seat) -> u16 {
+    const FLOOR: u16 = 350;
+    const CEILING: u16 = 1_500;
+    let span = u64::from(CEILING - FLOOR + 1);
+    FLOOR + Rng::derive(seed, seq, seat).below(span) as u16
+}
+
 impl Engine {
     /// Applies one request. `Err` leaves the engine untouched.
     pub fn handle(&mut self, request: Request) -> Result<Response, EngineError> {
+        // Only `BotTurn` asks for a move: `StartMatch`, `Act` and `View` report `bot: None`, so the
+        // UI polls one explicit question and an action never smuggles a second decision along.
+        let asked = matches!(request, Request::BotTurn);
         match request {
             Request::StartMatch { seed, difficulty } => {
                 self.state = Some(GameState::new_match(seed, difficulty));
@@ -177,14 +222,24 @@ impl Engine {
                     .ok_or(EngineError::NoMatch)?
                     .act(seq, action)?;
             }
-            // The local human sits South; a match screen renders that one seat's view (plan D7).
-            // Bots answer `bot: None` until policies land (T9); neither call mutates state.
             Request::BotTurn | Request::View => {}
         }
         let state = self.state.as_ref().ok_or(EngineError::NoMatch)?;
+        // The local human sits South; East/North/West are bots (plan D7). Nothing is mutated, so
+        // polling twice returns the same view and the same move.
+        let bot = if asked {
+            let view = state.view(Seat::South);
+            if view.current == Seat::South {
+                None
+            } else {
+                bot_turn(state, view.current, view.difficulty)
+            }
+        } else {
+            None
+        };
         Ok(Response {
             view: state.view(Seat::South),
-            bot: None,
+            bot,
         })
     }
 }

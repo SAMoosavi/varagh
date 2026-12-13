@@ -610,7 +610,11 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
 
     let viewed = engine.handle(Request::View).expect("view");
     let bot = engine.handle(Request::BotTurn).expect("bot turn");
-    assert_eq!(bot.bot, None);
+    assert_eq!(
+        engine.handle(Request::BotTurn).ok(),
+        Some(bot.clone()),
+        "polling twice answers the same"
+    );
     assert_eq!(bot.view, viewed.view, "polling never mutates");
 
     for stale in [1, 99] {

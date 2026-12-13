@@ -99,6 +99,11 @@ impl GameState {
         &self.played
     }
 
+    /// The match seed: bot decisions derive their stream from it, so a match replays exactly.
+    pub fn seed(&self) -> u64 {
+        self.seed
+    }
+
     fn start_hand(&mut self) {
         self.phase = Phase::TrumpCall;
         self.trump = None;
