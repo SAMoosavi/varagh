@@ -1,0 +1,19 @@
+node_modules/
+dist/
+target/
+src-tauri/gen/schemas/
+src-tauri/gen/android/build/
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/local.properties
+**/.gradle/
+
+# DrCortex workflow state stays out of git (dcx init --git ignore)
+agent/
+AGENT.md
+reports/
+
+# never commit secrets or signing material
+.env
+.env.*
+*.jks
+*.keystore

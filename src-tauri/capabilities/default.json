@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Main window. App commands (engine_request) are app code, not permission-gated plugin commands.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
