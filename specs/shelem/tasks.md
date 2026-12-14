@@ -229,8 +229,10 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 ## Phase 3 — Bots and the strength gate
 
-- [ ] **T10 · Bots that bid and play + the Shelem strength simulation** — depends on T4; parallel
-  with T6–T9.
+- [x] **T10 · Bots that bid and play + the Shelem strength simulation** — done 2026-12-14 (commit
+  `b1453e9`), depends on T4; taken before T7 because an auction with no bot bid stalls the board.
+  Gate: at 1000 deals normal:easy 83.6%, hard:normal 57.9%, hard:easy 84.3%, CIs clear of 50%,
+  `illegal`/`no_decl`/`no_out` 0, two runs identical; workspace 110; clippy/fmt clean.
   Goal: all three levels bid legally and differently (shared estimator, level-tuned aggression) and
   the release sim proves the AC-30 ladder, made-rate and mean bid with zero illegal moves, zero
   stalls and byte-identical reruns.

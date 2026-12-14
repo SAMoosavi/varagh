@@ -9,3 +9,4 @@ pub mod state;
 pub mod view;
 
 pub use state::GameState;
+pub(crate) use state::AUCTION_MIN;

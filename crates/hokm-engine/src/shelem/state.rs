@@ -18,11 +18,11 @@ use crate::shelem::deal::{self, Hands};
 use crate::shelem::scoring::{self, card_points};
 
 /// The lowest opening bid (AC-9).
-pub(super) const AUCTION_MIN: u16 = 100;
+pub(crate) const AUCTION_MIN: u16 = 100;
 /// The highest bid, which also closes the auction immediately (AC-9, A4).
 pub(super) const AUCTION_MAX: u16 = 165;
 /// The ladder's step: every bid is a multiple of five (AC-9).
-pub(super) const AUCTION_STEP: u16 = 5;
+pub(crate) const AUCTION_STEP: u16 = 5;
 /// Tricks in a Shelem hand: twelve played plus the discarding declarer's first (AC-17, AC-23).
 pub(super) const TRICKS_IN_HAND: u16 = 13;
 
@@ -440,8 +440,9 @@ impl GameState {
         }
     }
 
-    /// One bot decision for the seat on turn: a discard or a card, through the same path the UI
-    /// uses (AC-19). Bidding is T10's; until then an auction turn offers no decision.
+    /// One bot decision for the seat on turn: a bid, a discard or a card, through the same path the
+    /// UI uses (AC-19, AC-29). The legal bid list and the pass ruling are the engine's own, so a
+    /// level chooses among offered values and can never invent an illegal one.
     pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         let view = self.view(seat);
         if view.current != seat {
@@ -451,6 +452,13 @@ impl GameState {
         let policy = crate::bot::for_level(level);
         let mut rng = Rng::derive(self.seed, view.seq, seat);
         let action = match view.phase {
+            Phase::Auction => {
+                let legal = self.legal_bids();
+                match policy.bid(&observation, &legal, self.may_pass(), &mut rng) {
+                    Some(amount) => Action::Bid { amount },
+                    None => Action::Pass,
+                }
+            }
             Phase::Discard => Action::Discard {
                 cards: discard_choice(observation.hand),
             },
@@ -528,6 +536,48 @@ mod tests {
         assert_eq!(state.hands[Seat::South as usize].len(), 12);
         assert_eq!(state.phase, Phase::Playing);
         assert_eq!(state.current, Seat::South, "the declarer leads");
+    }
+
+    /// AC-31: a decision sees its own seat's cards and public history only. The widow, another
+    /// seat's hand and the discarded cards have no field in `BotObservation`, so this asserts the
+    /// half that could regress: what an observation carries is exactly what everyone can see.
+    #[test]
+    fn ac31_the_observation_carries_only_public_information() {
+        let mut state = GameState::new_match(Some(9), Difficulty::Normal);
+        while state.phase == Phase::Auction {
+            let seat = state.current;
+            let turn = state.bot_turn(seat, Difficulty::Normal).expect("a bid");
+            state.act(state.seq, turn.action).expect("a legal bid");
+        }
+
+        let observation = state.observe(Seat::South);
+        assert_eq!(
+            observation.hand,
+            state.hands[Seat::South as usize].as_slice(),
+            "a policy sees exactly the cards its own seat holds"
+        );
+        assert!(
+            observation.hand.len() <= 16,
+            "no seat holds more than sixteen cards"
+        );
+        assert_eq!(
+            state.observe(Seat::East).hand,
+            state.hands[Seat::East as usize].as_slice(),
+            "every seat's observation matches its own hand, and nobody else's"
+        );
+
+        // The auction is identical for every seat, because every bid and pass is public.
+        let south = state
+            .observe(Seat::South)
+            .auction
+            .expect("Shelem has an auction");
+        let east = state
+            .observe(Seat::East)
+            .auction
+            .expect("Shelem has an auction");
+        assert_eq!(south.bids, east.bids);
+        assert_eq!(south.passed, east.passed);
+        assert_eq!(south.high, east.high);
     }
 
     #[test]

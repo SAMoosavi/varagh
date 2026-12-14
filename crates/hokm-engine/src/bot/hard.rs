@@ -10,8 +10,8 @@ use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
 
 use super::{
-    cheapness, current_winner, is_leading, lowest, shortest_suit_highest, strength, suit_lengths,
-    wins_with,
+    cheapness, current_winner, is_leading, lowest, name_trump, shortest_suit_highest, strength,
+    suit_lengths, wins_with,
 };
 
 /// `voids[seat][suit]`: that seat discarded when `suit` was led, so it cannot follow it.
@@ -49,6 +49,10 @@ impl Counter {
 
     fn pick(&self, obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
         let trump = obs.trump;
+        // The declarer's opening lead names the trump (AC-19), so it is a suit choice, not a trick.
+        if trump.is_none() {
+            return name_trump(obs, legal);
+        }
         if is_leading(obs) {
             return lead(obs, legal, &voids(obs), trumps_unseen(obs));
         }

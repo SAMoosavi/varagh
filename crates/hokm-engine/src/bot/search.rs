@@ -19,7 +19,10 @@ use crate::core::trick::{legal_cards, Trick};
 use crate::rng::Rng;
 
 use super::hard::{voids, Voids};
-use super::{cheapness, lowest, strength, suit_lengths, BotPolicy, Counter};
+use super::{
+    bid::{aim, cheapest, cover, own, partner_leads},
+    cheapness, lowest, strength, suit_lengths, BotPolicy, Counter,
+};
 
 /// Deals sampled per decision. Measured at 1000 deals x 2 sides against normal: 8 samples 0.534,
 /// 16 samples 0.5655, 24 samples 0.5845. More than 24 buys little and costs the sim linearly.
@@ -66,6 +69,28 @@ impl BotPolicy for Hard {
             }
         }
         best
+    }
+
+    /// The level is the most selective bidder: it opens only on a hand clearly above a team's share
+    /// (43), one bid point per estimate point, and supports a partner's contract only with a hand
+    /// strong enough to stand behind it. Selectivity is accuracy — the estimate is the same one the
+    /// other levels use, so what differs is the judgement around it.
+    fn bid(
+        &self,
+        obs: &BotObservation<'_>,
+        legal: &[u16],
+        may_pass: bool,
+        _rng: &mut Rng,
+    ) -> Option<u16> {
+        if !may_pass {
+            return cheapest(legal);
+        }
+        let auction = obs.auction.as_ref()?;
+        let estimate = own(obs);
+        if partner_leads(auction, obs.seat) && estimate < 50 {
+            return None;
+        }
+        aim(estimate, 46, 1).and_then(|goal| cover(legal, goal))
     }
 }
 
