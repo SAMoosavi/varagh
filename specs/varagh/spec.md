@@ -216,6 +216,21 @@ Each AC is binary. "Pass" states exactly how a human or a test decides yes.
   trick.
 - **AC-49 `[v1]`** Suit is never encoded by colour alone on cards or buttons; each carries a shape
   and text/AT label. **Pass:** grayscale screenshot + AT label check.
+- **AC-50 `[v1]`** During a match the language can be switched **from the pause sheet**, without
+  leaving the match: the same en/فارسی control as the menu, both endonyms shown, the active one
+  marked, strings and direction change within 1 s, and **Resume returns to the same match state**
+  (same hand, scores and turn), not a new deal. **Pass:** pause mid-match, switch to fa, resume —
+  the board is Persian and identical to the pre-pause board; screenshot in both languages.
+- **AC-51 `[v1]`** The pause sheet behaves as a real modal: opening it moves focus into the sheet
+  (its Resume action), Tab and Shift+Tab cycle only through the sheet's controls, Escape resumes,
+  and the board and header behind it are inert — not focusable and not activatable. Closing it
+  returns focus to the control that opened it. **Pass:** keyboard-only run: open Pause, tab through
+  every control and back, press Escape; focus never lands on a card, the sheet or a header button,
+  and no card is played while the sheet is open.
+- **AC-52 `[v1]`** Pausing a live match freezes it: while the sheet is open no bot moves, no trick
+  resolves and no hold timer fires; Resume continues from exactly the board that was paused (same
+  cards on the table, same turn). **Pass:** pause on a bot's turn, wait 10 s, Resume — the board is
+  unchanged and play continues from there.
 
 ---
 

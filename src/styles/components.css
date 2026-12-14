@@ -839,6 +839,11 @@
   font-weight: 700;
 }
 
+/* The menu centres its language row; the sheet's stretched column would leave it at one edge. */
+.pause-sheet .lang {
+  justify-content: center;
+}
+
 /* live match (T10): surfaces the board gains once a real match is on the table */
 .header__pause {
   min-height: var(--tap-min);

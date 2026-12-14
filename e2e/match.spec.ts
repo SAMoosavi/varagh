@@ -39,6 +39,24 @@ async function playOneMove(page: Page): Promise<void> {
   })
 }
 
+/** True when the human (always south) may play a card now: a dealt rail and the turn ring on us. */
+async function ourTurnWithCards(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () =>
+      document.querySelectorAll('[data-testid="card-button"]').length > 0 &&
+      document.querySelector('[data-testid="seat-south"][data-active="true"]') !== null,
+  )
+}
+
+/** Any of the three bot seats holds the turn. */
+async function botTurn(page: Page): Promise<boolean> {
+  return page.evaluate(() =>
+    ['west', 'north', 'east'].some(
+      (seat) => document.querySelector(`[data-testid="seat-${seat}"][data-active="true"]`) !== null,
+    ),
+  )
+}
+
 async function playUntil(page: Page, stop: Board, budget: number): Promise<boolean> {
   const deadline = Date.now() + budget
   while (Date.now() < deadline) {
@@ -622,4 +640,181 @@ test('a bot move respects the engine think time (AC-30)', async ({ page }) => {
   // Two transitions, each observed up to 25 ms late, so this proves "it waited", not "exactly 350".
   expect(gap, 'the bot waits at least its floor think time').toBeGreaterThanOrEqual(300)
   expect(gap, 'and no longer than the ceiling plus a round trip').toBeLessThanOrEqual(2200)
+})
+
+/**
+ * What AC-50 must survive a language switch unchanged: the hand (rank + suit of each card, both
+ * locale-free on the painted face), the score (Persian digits folded back to Latin), the seat on
+ * turn and the engine's view sequence.
+ */
+async function boardPrint(page: Page): Promise<{ hand: string[]; score: string; turn: string | null; seq: number }> {
+  return page.evaluate(() => ({
+    hand: [...document.querySelectorAll('[data-testid="card-button"]')].map(
+      (card) =>
+        `${card.querySelector('.card-face__rank')?.textContent ?? ''}${card.querySelector('.card-face')?.getAttribute('data-suit') ?? ''}`,
+    ),
+    score: (document.querySelector('[data-testid="scoreboard"]')?.textContent ?? '').replace(
+      /[۰-۹]/g,
+      (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)),
+    ),
+    turn: document.querySelector('[data-active="true"]')?.getAttribute('data-testid') ?? null,
+    seq: Number(document.querySelector('[data-testid="table"]')?.getAttribute('data-seq')),
+  }))
+}
+
+test('the pause sheet switches language mid-match and Resume keeps the same match (AC-50)', async ({ page }) => {
+  await page.goto(EASY_MATCH)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+
+  // Pause on our own turn with a dealt hand (the human always sits south): nothing is queued in the
+  // engine, so the board is static while the sheet is up and any difference after Resume is the
+  // sheet's doing.
+  const deadline = Date.now() + 60_000
+  while (Date.now() < deadline && !(await ourTurnWithCards(page))) {
+    await playOneMove(page)
+    await page.waitForTimeout(15)
+  }
+  expect(await ourTurnWithCards(page), 'our turn with cards on the rail').toBe(true)
+
+  await page.getByTestId('pause').click()
+  const sheet = page.getByTestId('pause-sheet')
+  await expect(sheet).toBeVisible()
+  const before = await boardPrint(page)
+  expect(before.hand.length, 'a dealt hand is on the rail').toBeGreaterThan(0)
+
+  // The same control as the menu: a labelled group of both endonyms, the active one pressed.
+  const lang = sheet.locator('.lang')
+  await expect(sheet.getByRole('group', { name: 'Language' })).toBeVisible()
+  await expect(lang.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(lang.getByRole('button', { name: 'فارسی' })).toHaveAttribute('aria-pressed', 'false')
+
+  // AC-45: the row is still 44 px tall and the sheet still fits a 360x640 phone without a scroll.
+  const fit = await page.evaluate(() => {
+    const rect = document.querySelector('[data-testid="pause-sheet"]')?.getBoundingClientRect()
+    const heights = [...document.querySelectorAll('.lang__option')].map((option) =>
+      Math.round(option.getBoundingClientRect().height),
+    )
+    if (rect === undefined) return null
+    return {
+      inside:
+        rect.left >= 0 &&
+        rect.top >= 0 &&
+        rect.right <= window.innerWidth + 0.5 &&
+        rect.bottom <= window.innerHeight + 0.5,
+      heights,
+    }
+  })
+  expect(fit, 'the sheet is on screen').not.toBeNull()
+  expect(fit?.inside, 'the pause sheet fits the viewport').toBe(true)
+  for (const height of fit?.heights ?? []) expect(height, 'language tap target').toBeGreaterThanOrEqual(44)
+  await page.screenshot({ path: 'e2e/__screenshots__/pause-language-en.png' })
+
+  await lang.getByRole('button', { name: 'فارسی' }).click()
+
+  // Strings and direction change in place; the board under the sheet is untouched.
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(sheet).toContainText('مکث')
+  await expect(lang.getByRole('button', { name: 'فارسی' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(lang.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'false')
+  expect(await boardPrint(page), 'a language switch leaves the match untouched').toEqual(before)
+  await page.screenshot({ path: 'e2e/__screenshots__/pause-language-fa.png' })
+
+  // Resume is the same match, not a new deal: same hand, scores, turn — and now in Persian.
+  await sheet.getByRole('button', { name: 'ادامه' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('table-header')).toContainText('دور')
+  expect(await boardPrint(page), 'Resume returns to the identical match state').toEqual(before)
+})
+
+test('the pause sheet is a real modal: focus enters, Tab stays inside, Escape resumes (AC-51)', async ({
+  page,
+}) => {
+  await page.goto(EASY_MATCH)
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+
+  const table = page.getByTestId('table')
+  const pause = page.getByTestId('pause')
+  const sheet = page.getByTestId('pause-sheet')
+
+  // Opened from the keyboard, the way a keyboard-only player reaches it.
+  await pause.focus()
+  await page.keyboard.press('Enter')
+  await expect(sheet).toBeVisible()
+
+  // Focus lands on the sheet's first action, and the board behind it is out of reach.
+  await expect(sheet.getByRole('button', { name: 'Resume' })).toBeFocused()
+  expect(
+    await page.evaluate(() => document.querySelector('[data-testid="table"]')?.hasAttribute('inert')),
+    'the board is inert while the dialog is up',
+  ).toBe(true)
+
+  const inSheet = (): Promise<boolean> =>
+    page.evaluate(() => document.activeElement?.closest('[data-testid="pause-sheet"]') !== null)
+  const seq = await table.getAttribute('data-seq')
+  for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key)
+    expect(await inSheet(), `focus stays in the sheet after ${key}`).toBe(true)
+  }
+
+  // Escape is Resume: the dialog closes, focus goes back to what opened it, nothing was played.
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await expect(pause).toBeFocused()
+  expect(await table.getAttribute('data-seq'), 'no engine action while paused').toBe(seq)
+})
+
+test('a paused match does not tick: no bot move until Resume (AC-52)', async ({ page }) => {
+  // Real think timings: the pause has to land while a bot is thinking, and the proof is that the
+  // engine state stands still for longer than the bot's own delay.
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+
+  const table = page.getByTestId('table')
+  const sheet = page.getByTestId('pause-sheet')
+  const deadline = Date.now() + 90_000
+  while (Date.now() < deadline && !(await ourTurnWithCards(page))) {
+    await playOneMove(page)
+    await page.waitForTimeout(15)
+  }
+  expect(await ourTurnWithCards(page), 'our turn with cards on the rail').toBe(true)
+
+  // The table holds exactly four cards only while a finished trick is being held (AC-16), and a
+  // held trick gates the bots on its own: pausing there would prove nothing about AC-52.
+  const trickSize = (): Promise<number> =>
+    page.evaluate(
+      () => document.querySelectorAll('[data-testid="trick-area"] .trick-area__slot .card-face').length,
+    )
+
+  // Play a card, wait for the engine's answer, then pause the moment a bot holds the turn — retried
+  // because the bot may already have answered inside the think window.
+  let pausedOnBotTurn = false
+  for (let attempt = 0; attempt < 6 && !pausedOnBotTurn; attempt++) {
+    const before = await table.getAttribute('data-seq')
+    await playOneMove(page)
+    await expect.poll(async () => table.getAttribute('data-seq'), { timeout: 5000 }).not.toBe(before)
+    await page.evaluate(() => document.querySelector<HTMLButtonElement>('[data-testid="pause"]')?.click())
+    pausedOnBotTurn = (await botTurn(page)) && (await trickSize()) <= 3
+    if (!pausedOnBotTurn) {
+      await sheet.getByRole('button', { name: 'Resume' }).click()
+      await expect(sheet).toBeHidden()
+      await expect.poll(() => botTurn(page), { timeout: 5000 }).toBe(false)
+    }
+  }
+  expect(pausedOnBotTurn, 'paused on a bot turn with no trick held').toBe(true)
+
+  const frozen = await table.getAttribute('data-seq')
+  const rail = await page.locator('[data-testid="card-button"]').count()
+  await page.waitForTimeout(3000)
+  expect(await table.getAttribute('data-seq'), 'the engine state stands still while paused').toBe(frozen)
+  expect(await page.locator('[data-testid="card-button"]').count(), 'the rail did not change').toBe(rail)
+  expect(await botTurn(page), 'the queued bot move did not land').toBe(true)
+
+  // Resume: the frozen move goes through.
+  await sheet.getByRole('button', { name: 'Resume' }).click()
+  await expect
+    .poll(async () => Number(await table.getAttribute('data-seq')), { timeout: 8000 })
+    .toBeGreaterThan(Number(frozen))
 })

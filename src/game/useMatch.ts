@@ -12,6 +12,9 @@ export interface Match {
   starting: boolean
   /** The finished trick while it is still held on the table, else null (AC-15). */
   hold: CompletedTrick | null
+  /** The pause sheet is up: the bots and the hold wait until Resume (AC-52). */
+  paused: boolean
+  setPaused: (paused: boolean) => void
   start: (difficulty: Difficulty) => void
   act: (action: Action) => void
 }
@@ -47,8 +50,13 @@ export function useMatch(active: boolean): Match {
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [hold, setHold] = useState<CompletedTrick | null>(null)
+  const [paused, setPaused] = useState(false)
   const generation = useRef(0)
   const holdTimer = useRef(0)
+  /** `adopt` and the pause effect must not re-run on every render, so `paused`/`hold` reach them
+   *  through mirrors that are always current (AC-52). */
+  const pausedRef = useRef(paused)
+  const holdRef = useRef(hold)
   /** Which completed trick has already had its hold. `last_trick` stays in every view until the
    *  next hand deals, so identity has to be the trick's content: re-holding on every reply would
    *  gate the bot loop for ever, one hold at a time. */
@@ -76,7 +84,10 @@ export function useMatch(active: boolean): Match {
     window.clearTimeout(holdTimer.current)
     const holding = key !== null && !prefersReducedMotion()
     setHold(holding ? finished : null)
-    if (holding) holdTimer.current = window.setTimeout(() => setHold(null), HOLD_MS)
+    // A paused match starts no timer: Resume restarts it for the frame that was frozen (AC-52).
+    if (holding && !pausedRef.current) {
+      holdTimer.current = window.setTimeout(() => setHold(null), HOLD_MS)
+    }
   }, [])
 
   const resync = useCallback(async (): Promise<void> => {
@@ -145,10 +156,27 @@ export function useMatch(active: boolean): Match {
 
   useEffect(() => () => window.clearTimeout(holdTimer.current), [])
 
+  useEffect(() => {
+    pausedRef.current = paused
+    holdRef.current = hold
+  }, [hold, paused])
+
+  // AC-52: a paused match does not tick. The held frame stays exactly as it was, and Resume gives
+  // it its beat again rather than cutting it off.
+  useEffect(() => {
+    if (!paused) return
+    window.clearTimeout(holdTimer.current)
+    return () => {
+      if (holdRef.current !== null) {
+        holdTimer.current = window.setTimeout(() => setHold(null), HOLD_MS)
+      }
+    }
+  }, [paused])
+
   // One bot decision at a time: ask, wait the engine's `think_ms`, apply. The engine never mutates
   // on `bot_turn` (plan D5), so asking twice is safe; applying twice is what `seq` prevents.
   useEffect(() => {
-    if (!active || view === null || !isTurnPhase(view.phase)) return
+    if (!active || paused || view === null || !isTurnPhase(view.phase)) return
     if (view.current === view.you) return
     // No bot move until the finished trick has had its hold on the table.
     if (hold !== null) return
@@ -193,7 +221,7 @@ export function useMatch(active: boolean): Match {
     })()
 
     return () => abort.abort()
-  }, [active, adopt, hold, resync, view])
+  }, [active, adopt, hold, paused, resync, view])
 
-  return { view, error, starting, hold, start, act }
+  return { view, error, starting, hold, paused, setPaused, start, act }
 }

@@ -1,13 +1,8 @@
 import { useState } from 'react'
-import { setLocale, t } from '../i18n'
+import { LanguageControl } from '../components/LanguageControl'
+import { t } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
 import { DIFFICULTIES, type Difficulty } from '../ipc/types'
-
-// Endonyms, shown in their own language in both locales (design brief, Menu).
-const LANGUAGES = [
-  { id: 'en', label: 'English' },
-  { id: 'fa', label: 'فارسی' },
-] as const
 
 // AC-4: the chosen level survives process death, like the language (plan D6 — two storage keys).
 const STORE_KEY = 'varagh.difficulty'
@@ -30,7 +25,8 @@ export interface MenuProps {
 }
 
 export function Menu({ live, onResume, onPlay, onHelp }: MenuProps) {
-  const locale = useLocale()
+  // Subscribes so the menu's own labels follow a switch made in the control below.
+  useLocale()
   const [difficulty, setDifficulty] = useState<Difficulty>(storedDifficulty)
 
   const choose = (level: Difficulty): void => {
@@ -83,20 +79,7 @@ export function Menu({ live, onResume, onPlay, onHelp }: MenuProps) {
           ))}
         </div>
 
-        <div className="lang" role="group" aria-label={t('menu.language')}>
-          {LANGUAGES.map((language) => (
-            <button
-              key={language.id}
-              type="button"
-              className="lang__option"
-              aria-pressed={language.id === locale}
-              lang={language.id}
-              onClick={() => setLocale(language.id)}
-            >
-              {language.label}
-            </button>
-          ))}
-        </div>
+        <LanguageControl />
       </div>
 
       <button type="button" className="menu__help" onClick={onHelp}>

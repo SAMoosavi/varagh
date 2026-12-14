@@ -21,13 +21,15 @@ export interface TableProps {
   hand?: HandRailProps['hand'] | undefined
   /** Test hook, not content: the view's `seq`, so a spec can prove a refused tap changed nothing. */
   seq?: number | undefined
+  /** AC-51: while the pause sheet is over the board, the board and its header are inert. */
+  inert?: boolean
 }
 
-export function Table({ title, seats, score, back, pill, trick, winner, prompt, hand, seq }: TableProps) {
+export function Table({ title, seats, score, back, pill, trick, winner, prompt, hand, seq, inert }: TableProps) {
   const yourTeam = seats.south.team
 
   return (
-    <div className="table" data-testid="table" data-seq={seq}>
+    <div className="table" data-testid="table" data-seq={seq} inert={inert}>
       <Header
         back={back}
         title={title}

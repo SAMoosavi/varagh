@@ -7,6 +7,13 @@ export type Locale = 'en' | 'fa'
 const STORAGE_KEY = 'varagh.locale'
 export const DICTS: Record<Locale, Dict> = { en, fa }
 
+// Endonyms, shown in their own language in both locales (design brief, Menu): the menu and the
+// pause sheet share one list, so a mid-match switch offers exactly what the menu does (AC-50).
+export const LANGUAGES = [
+  { id: 'en', label: 'English' },
+  { id: 'fa', label: 'فارسی' },
+] as const
+
 // Storage throws in a WebView or browser profile where it is denied/unavailable, and this module
 // runs before React renders — so a failed read must fall through to the navigator language and a
 // failed write must only cost persistence, never the app.

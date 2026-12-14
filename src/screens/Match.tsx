@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { SuitGlyph, SUITS, type Card } from '../cards'
 import { HandSummaryPanel } from '../components/HandSummaryPanel'
 import { PauseSheet } from '../components/PauseSheet'
@@ -42,8 +42,18 @@ function seatsOf(view: MatchView): Record<SeatPosition, SeatInfo> {
 
 export function Match({ match, onMenu, onHelp }: MatchProps) {
   const locale = useLocale()
-  const [paused, setPaused] = useState(false)
   const view = match.view
+  // The pause lasts exactly as long as the board does: leaving (menu, Help) drops it (AC-52).
+  const { setPaused } = match
+  useEffect(() => () => setPaused(false), [setPaused])
+  // AC-51: Resume gives focus back to the control that opened the sheet, once the board is no longer
+  // inert — a focus call on an inert element is dropped, so this cannot live in the sheet's cleanup.
+  const pauseButton = useRef<HTMLButtonElement>(null)
+  const wasPaused = useRef(false)
+  useEffect(() => {
+    if (wasPaused.current && !match.paused) pauseButton.current?.focus()
+    wasPaused.current = match.paused
+  }, [match.paused])
   // AC-48: one sentence per transition, rendered in the single polite status region below. The hook
   // runs before the early returns so the final result is announced on the MatchEnd surface too.
   const announcement = useAnnouncement(view)
@@ -163,6 +173,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       </p>
       <Table
         title={`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+        inert={match.paused}
         seats={seatsOf(view)}
         score={{
           yourTeam: ofTeam(view.scores, myTeam),
@@ -171,9 +182,10 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         back={
           <button
             type="button"
+            ref={pauseButton}
             className="header__pause"
             data-testid="pause"
-            onClick={() => setPaused(true)}
+            onClick={() => match.setPaused(true)}
           >
             {t('match.pause')}
           </button>
@@ -197,10 +209,10 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         }}
       />
 
-      {paused ? (
+      {match.paused ? (
         <div className="match-overlay">
           <PauseSheet
-            onResume={() => setPaused(false)}
+            onResume={() => match.setPaused(false)}
             onHelp={onHelp}
             onMenu={onMenu}
           />
