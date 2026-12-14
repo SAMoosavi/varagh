@@ -144,7 +144,8 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 ## Phase 2 — Board and interaction
 
-- [ ] **T6 · Menu game picker, last played, resume/new match** — depends on T4, T5.
+- [x] **T6 · Menu game picker, last played, resume/new match** — done 2026-12-14, depends on T4,
+  T5. Gate: `pnpm e2e --project=shelem` 5/5; two shipped races fixed (see the commit).
   Goal: the menu offers Hokm/Shelem beside difficulty, marks the game played most recently, and
   keeps the shipped one-live-match semantics across games.
   Files: `src/screens/Menu.tsx`, `src/App.tsx`, `src/i18n/{en,fa}.ts` (`menu.game`, `game.hokm`,

@@ -202,6 +202,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
           </>
         }
         seq={view.seq}
+        phase={view.phase}
         hand={{
           cards,
           legal: view.legal,

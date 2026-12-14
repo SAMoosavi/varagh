@@ -758,11 +758,15 @@ test('the pause sheet is a real modal: focus enters, Tab stays inside, Escape re
     expect(await inSheet(), `focus stays in the sheet after ${key}`).toBe(true)
   }
 
-  // Escape is Resume: the dialog closes, focus goes back to what opened it, nothing was played.
+  // While the sheet is up nothing reaches the engine: the board still shows the view it paused on.
+  // (The check belongs here, before Escape: Escape is Resume, and a bot that was mid-turn when the
+  // pause landed plays on as soon as the board comes back.)
+  expect(await table.getAttribute('data-seq'), 'no engine action while paused').toBe(seq)
+
+  // Escape is Resume: the dialog closes and focus goes back to what opened it.
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
   await expect(pause).toBeFocused()
-  expect(await table.getAttribute('data-seq'), 'no engine action while paused').toBe(seq)
 })
 
 test('a paused match does not tick: no bot move until Resume (AC-52)', async ({ page }) => {

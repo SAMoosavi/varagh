@@ -3,8 +3,12 @@
 export const en = {
   'menu.play': 'Play',
   'menu.help': 'Help',
+  'menu.game': 'Game',
   'menu.difficulty': 'Bot difficulty',
   'menu.language': 'Language',
+
+  'game.hokm': 'Hokm',
+  'game.shelem': 'Shelem',
 
   'difficulty.easy': 'Easy',
   'difficulty.normal': 'Normal',

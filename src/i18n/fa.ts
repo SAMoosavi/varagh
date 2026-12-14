@@ -4,8 +4,12 @@ import type { Dict } from './en'
 export const fa: Dict = {
   'menu.play': 'بازی',
   'menu.help': 'راهنما',
+  'menu.game': 'بازی',
   'menu.difficulty': 'سختی ربات',
   'menu.language': 'زبان',
+
+  'game.hokm': 'حکم',
+  'game.shelem': 'شلم',
 
   'difficulty.easy': 'آسان',
   'difficulty.normal': 'معمولی',
