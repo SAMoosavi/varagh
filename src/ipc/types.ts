@@ -6,8 +6,15 @@ import type { Card, Suit } from '../cards/types'
 export type Seat = 'south' | 'east' | 'north' | 'west'
 export type Team = 'a' | 'b'
 export type Difficulty = 'easy' | 'normal' | 'hard'
-export type Game = 'hokm' | 'shelem'
-export type Phase = 'trump_call' | 'auction' | 'discard' | 'playing' | 'hand_complete' | 'match_complete'
+export type Game = 'hokm' | 'shelem' | 'bidel'
+export type Phase =
+  | 'trump_call'
+  | 'auction'
+  | 'passing'
+  | 'discard'
+  | 'playing'
+  | 'hand_complete'
+  | 'match_complete'
 export type Kot = 'kot' | 'hakem_koti'
 
 /** One seat's card inside a trick, in play order: the wire's `(Seat, Card)` tuple. */
@@ -79,6 +86,7 @@ export interface MatchView {
   you: Seat
   difficulty: Difficulty
   target: number
+  /** The team score, `[team A, team B]`. Bidel has no teams and leaves this zero. */
   scores: [number, number]
   hand_no: number
   /** Hokm's hâkem; `null` in Shelem, which has a declarer in `auction` instead. */
@@ -98,6 +106,8 @@ export interface MatchView {
   /** Present for Shelem from the deal until the hand ends; `null` in Hokm. */
   auction: AuctionView | null
   winner: Team | null
+  /** Bidel's penalty totals, one per seat in wire order. Zeros in Hokm and Shelem. */
+  penalties: [number, number, number, number]
 }
 
 export interface BotTurn {
@@ -118,6 +128,7 @@ export type Action =
   | { type: 'bid'; amount: number }
   | { type: 'pass' }
   | { type: 'discard'; cards: [Card, Card, Card, Card] }
+  | { type: 'pass_cards'; cards: [Card, Card, Card] }
   | { type: 'play_card'; card: Card }
   | { type: 'begin_next_hand' }
 
@@ -143,10 +154,11 @@ export const REQUESTS = [
 ] as const satisfies readonly Request['type'][]
 
 // Runtime domain lists, so the contract test can reject a wire value this file does not model.
-export const GAMES = ['hokm', 'shelem'] as const satisfies readonly Game[]
+export const GAMES = ['hokm', 'shelem', 'bidel'] as const satisfies readonly Game[]
 export const PHASES = [
   'trump_call',
   'auction',
+  'passing',
   'discard',
   'playing',
   'hand_complete',
@@ -161,6 +173,7 @@ export const ACTIONS = [
   'bid',
   'pass',
   'discard',
+  'pass_cards',
   'play_card',
   'begin_next_hand',
 ] as const satisfies readonly Action['type'][]

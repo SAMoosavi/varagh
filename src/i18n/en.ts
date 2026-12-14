@@ -9,6 +9,7 @@ export const en = {
 
   'game.hokm': 'Hokm',
   'game.shelem': 'Shelem',
+  'game.bidel': 'Bidel',
 
   'difficulty.easy': 'Easy',
   'difficulty.normal': 'Normal',

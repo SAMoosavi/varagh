@@ -145,9 +145,9 @@ fn play_hand(deal_seed: u64, levels: [Difficulty; 2]) -> (Option<usize>, u64) {
                 }
             }
             // One deal = one hand; the next hand belongs to a different deal. Hokm never enters the
-            // Shelem phases (the Shelem sim is T10), but the shared enum can.
+            // Shelem or Bidel phases (the other sims are T10 and T7), but the shared enum can.
             Phase::HandComplete | Phase::MatchComplete => break,
-            Phase::Auction | Phase::Discard => break,
+            Phase::Auction | Phase::Passing | Phase::Discard => break,
         }
     }
     let view = state.view(Seat::South);
@@ -177,8 +177,8 @@ fn play_shelem_hand(deal_seed: u64, levels: [Difficulty; 2]) -> ShelemOutcome {
                 }
             }
             Phase::HandComplete | Phase::MatchComplete => break,
-            // Hokm's opening phase; a Shelem hand never has one.
-            Phase::TrumpCall => return outcome,
+            // Hokm's opening phase and Bidel's exchange; a Shelem hand never has one.
+            Phase::TrumpCall | Phase::Passing => return outcome,
         }
     }
 

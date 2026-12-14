@@ -60,7 +60,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -123,7 +129,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -231,7 +243,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -326,7 +344,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -452,7 +476,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -559,7 +589,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -692,7 +728,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -806,7 +848,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -967,7 +1015,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -1098,7 +1152,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -1221,7 +1281,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -1375,7 +1441,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -1510,7 +1582,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -1671,7 +1749,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -1813,7 +1897,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -1998,7 +2088,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -2125,7 +2221,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -2244,7 +2346,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -2407,7 +2515,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -2549,7 +2663,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -2683,7 +2803,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -2843,7 +2969,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -2984,7 +3116,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -3118,7 +3256,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -3233,7 +3377,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -3379,7 +3529,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -3506,7 +3662,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -3672,7 +3834,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -3817,7 +3985,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -3954,7 +4128,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -4121,7 +4301,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -4248,7 +4434,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -4367,7 +4559,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -4512,7 +4710,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -4638,7 +4842,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -4790,7 +5000,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -4923,7 +5139,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -5049,7 +5271,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -5156,7 +5384,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -5303,7 +5537,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -5433,7 +5673,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -5555,7 +5801,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -5703,7 +5955,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -5832,7 +6090,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -5954,7 +6218,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -6057,7 +6327,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -6191,7 +6467,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -6306,7 +6588,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -6456,7 +6744,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -6589,7 +6883,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -6714,7 +7014,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -6857,7 +7163,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -6972,7 +7284,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -7079,7 +7397,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -7212,7 +7536,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -7326,7 +7656,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -7466,7 +7802,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -7587,7 +7929,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -7701,7 +8049,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -7796,7 +8150,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -7927,7 +8287,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -8045,7 +8411,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -8155,7 +8527,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -8291,7 +8669,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -8408,7 +8792,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -8518,7 +8908,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -8609,7 +9005,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -8731,7 +9133,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -8834,7 +9242,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -8963,7 +9377,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -9073,7 +9493,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -9214,7 +9640,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -9309,7 +9741,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -9396,7 +9834,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -9523,7 +9967,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -9633,7 +10083,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -9735,7 +10191,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -9863,7 +10325,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -9972,7 +10440,13 @@
         ],
         "last_hand": null,
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -10088,7 +10562,13 @@
           "shelem": null
         },
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10169,7 +10649,13 @@
           "shelem": null
         },
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10246,7 +10732,13 @@
           "shelem": null
         },
         "auction": null,
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10372,7 +10864,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10502,7 +11000,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10631,7 +11135,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10759,7 +11269,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -10887,7 +11403,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -11015,7 +11537,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -11211,7 +11739,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -11393,7 +11927,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -11520,7 +12060,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -11639,7 +12185,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -11784,7 +12336,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -11910,7 +12468,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -12062,7 +12626,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -12195,7 +12765,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -12353,7 +12929,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -12492,7 +13074,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -12662,7 +13250,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -12813,7 +13407,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -12990,7 +13590,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -13148,7 +13754,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -13337,7 +13949,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -13480,7 +14098,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -13615,7 +14239,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -13781,7 +14411,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -13928,7 +14564,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -14122,7 +14764,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -14287,7 +14935,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -14444,7 +15098,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -14594,7 +15254,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -14725,7 +15391,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -14887,7 +15559,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -15030,7 +15708,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -15199,7 +15883,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -15349,7 +16039,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -15562,7 +16258,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -15730,7 +16432,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -15873,7 +16581,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -16008,7 +16722,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -16169,7 +16889,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -16311,7 +17037,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -16479,7 +17211,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -16628,7 +17366,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -16799,7 +17543,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -16938,7 +17688,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -17069,7 +17825,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -17226,7 +17988,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -17364,7 +18132,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -17528,7 +18302,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -17673,7 +18453,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -17811,7 +18597,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -17930,7 +18722,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -18080,7 +18878,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -18211,7 +19015,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -18373,7 +19183,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -18522,7 +19338,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -18663,7 +19485,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -18797,7 +19625,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -18912,7 +19746,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -19058,7 +19898,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -19185,7 +20031,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -19359,7 +20211,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -19504,7 +20362,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -19641,7 +20505,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -19788,7 +20658,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -19915,7 +20791,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -20034,7 +20916,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -20179,7 +21067,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -20305,7 +21199,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -20457,7 +21357,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -20590,7 +21496,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -20716,7 +21628,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -20823,7 +21741,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -20974,7 +21898,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -21104,7 +22034,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -21226,7 +22162,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -21374,7 +22316,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -21503,7 +22451,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -21625,7 +22579,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -21728,7 +22688,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -21871,7 +22837,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -21997,7 +22969,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -22115,7 +23093,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -22259,7 +23243,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -22384,7 +23374,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -22502,7 +23498,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -22601,7 +23603,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "north",
@@ -22731,7 +23739,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -22842,7 +23856,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "west",
@@ -22984,7 +24004,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -23112,7 +24138,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -23232,7 +24264,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": {
         "seat": "east",
@@ -23372,7 +24410,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -23526,7 +24570,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -23680,7 +24730,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -23834,7 +24890,13 @@
           "may_pass": true,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -23988,7 +25050,13 @@
           "may_pass": false,
           "declarer": null
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -24212,7 +25280,13 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }
@@ -24431,7 +25505,1113 @@
           "may_pass": false,
           "declarer": "south"
         },
-        "winner": null
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "start_match",
+      "game": "bidel",
+      "seed": 11,
+      "difficulty": "normal"
+    },
+    "response": {
+      "view": {
+        "seq": 0,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 0,
+      "action": {
+        "type": "pass_cards",
+        "cards": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          }
+        ]
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 1,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 1,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": {
+        "seat": "east",
+        "action": {
+          "type": "pass_cards",
+          "cards": [
+            {
+              "rank": "Q",
+              "suit": "clubs"
+            },
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ]
+        },
+        "think_ms": 354,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 1,
+      "action": {
+        "type": "pass_cards",
+        "cards": [
+          {
+            "rank": "Q",
+            "suit": "clubs"
+          },
+          {
+            "rank": "6",
+            "suit": "spades"
+          },
+          {
+            "rank": "7",
+            "suit": "hearts"
+          }
+        ]
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 2,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 2,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": {
+        "seat": "north",
+        "action": {
+          "type": "pass_cards",
+          "cards": [
+            {
+              "rank": "10",
+              "suit": "clubs"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "4",
+              "suit": "spades"
+            }
+          ]
+        },
+        "think_ms": 663,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 2,
+      "action": {
+        "type": "pass_cards",
+        "cards": [
+          {
+            "rank": "10",
+            "suit": "clubs"
+          },
+          {
+            "rank": "6",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "4",
+            "suit": "spades"
+          }
+        ]
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 3,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 3,
+        "phase": "passing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": {
+        "seat": "west",
+        "action": {
+          "type": "pass_cards",
+          "cards": [
+            {
+              "rank": "4",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "K",
+              "suit": "hearts"
+            }
+          ]
+        },
+        "think_ms": 758,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 3,
+      "action": {
+        "type": "pass_cards",
+        "cards": [
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ]
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 4,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "view"
+    },
+    "response": {
+      "view": {
+        "seq": 4,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": null,
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ]
       },
       "bot": null
     }

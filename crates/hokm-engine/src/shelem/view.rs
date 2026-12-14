@@ -31,6 +31,8 @@ impl GameState {
             // Present from the deal until the hand ends; the widow has no field anywhere (AC-6).
             auction: Some(self.auction_view()),
             winner: self.winner,
+            // Shelem keeps two team scores; `penalties` is Bidel's four-seat column (plan D2).
+            penalties: [0; 4],
         }
     }
 }

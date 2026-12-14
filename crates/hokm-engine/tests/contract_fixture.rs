@@ -65,8 +65,8 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 Phase::Playing => Action::PlayCard {
                     card: view.legal[0],
                 },
-                // Hokm never emits the Shelem phases (T5 scripts those).
-                Phase::Auction | Phase::Discard => break,
+                // Hokm never emits the Shelem or Bidel phases (T5 and T1 script those).
+                Phase::Auction | Phase::Passing | Phase::Discard => break,
                 Phase::HandComplete | Phase::MatchComplete => break,
             }
         } else {
@@ -337,6 +337,87 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     );
     step(&mut steps, &mut engine, Request::View);
 
+    // The Bidel session (T1): the deal, the atomic four-way pass, and the phase play enters next.
+    // Seed 11 keeps the script deterministic like the other two games.
+    let mut bidel = step(
+        &mut steps,
+        &mut engine,
+        Request::StartMatch {
+            game: Game::Bidel,
+            seed: Some(11),
+            difficulty: Difficulty::Normal,
+        },
+    )
+    .view;
+    assert_eq!(bidel.game, Game::Bidel);
+    assert_eq!(bidel.phase, Phase::Passing);
+    assert_eq!(bidel.target, hokm_engine::BIDEL_MATCH_TARGET);
+    assert_eq!(bidel.target, 100);
+    assert_eq!(
+        bidel.penalties, [0; 4],
+        "Bidel scores four seats, zero for now"
+    );
+    assert_eq!(bidel.scores, [0, 0], "no team score");
+    assert_eq!(bidel.hakem, None);
+    assert_eq!(bidel.trump, None);
+    assert_eq!(bidel.auction, None);
+    assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
+    assert_eq!(bidel.your_hand.len(), 13);
+    assert_eq!(bidel.legal, bidel.your_hand, "the whole hand may be passed");
+    assert_eq!(
+        bidel.current, bidel.you,
+        "the lowest seat that has not chosen passes first"
+    );
+
+    // The human passes three cards; the other three seats answer through `bot_turn`, the same path
+    // the board takes. Nothing moves until the fourth pass, then the phase becomes `Playing`.
+    let cards: [Card; 3] = bidel.your_hand[..3]
+        .try_into()
+        .expect("three cards from a thirteen-card hand");
+    bidel = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: bidel.seq,
+            action: Action::PassCards { cards },
+        },
+    )
+    .view;
+    assert_eq!(bidel.phase, Phase::Passing, "one pass does not move cards");
+    assert_eq!(
+        bidel.hand_counts,
+        [13, 13, 13, 13],
+        "the exchange is atomic"
+    );
+    for _ in 0..3 {
+        let asked = step(&mut steps, &mut engine, Request::BotTurn);
+        let bot = asked
+            .bot
+            .expect("a seat on turn that is not the human is a bot");
+        assert!(
+            matches!(bot.action, Action::PassCards { .. }),
+            "{:?}",
+            bot.action
+        );
+        bidel = step(
+            &mut steps,
+            &mut engine,
+            Request::Act {
+                seq: bidel.seq,
+                action: bot.action,
+            },
+        )
+        .view;
+    }
+    assert_eq!(bidel.phase, Phase::Playing, "the fourth pass starts play");
+    assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
+    assert_eq!(bidel.your_hand.len(), 13);
+    assert!(
+        cards.iter().all(|card| !bidel.your_hand.contains(card)),
+        "you do not keep the cards you gave"
+    );
+    step(&mut steps, &mut engine, Request::View);
+
     let json = format!(
         "{}\n",
         serde_json::to_string_pretty(&steps).expect("the fixture serialises")
@@ -434,5 +515,30 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             .as_ref()
             .is_some_and(|hand| hand.shelem.is_some())),
         "the fixture carries a Shelem hand summary"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Bidel),
+        "the fixture carries a Bidel session"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.phase == Phase::Passing),
+        "the fixture carries Bidel's passing phase"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: Action::PassCards { .. },
+                ..
+            }
+        )) && reread.iter().any(|step| matches!(
+            step.response.bot.as_ref().map(|bot| bot.action),
+            Some(Action::PassCards { .. })
+        )),
+        "the fixture carries both a human and a bot pass"
     );
 }

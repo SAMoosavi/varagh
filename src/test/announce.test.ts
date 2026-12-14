@@ -28,6 +28,7 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   last_hand: null,
   auction: null,
   winner: null,
+  penalties: [0, 0, 0, 0],
   ...over,
 })
 

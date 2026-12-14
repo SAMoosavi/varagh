@@ -139,7 +139,9 @@ impl GameState {
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
             // Trump is the first card led; there is no call in Shelem (A8).
-            Action::CallTrump { .. } => return Err(EngineError::WrongPhase),
+            Action::CallTrump { .. } | Action::PassCards { .. } => {
+                return Err(EngineError::WrongPhase)
+            }
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -626,7 +628,10 @@ mod match_tests {
                 card: state.legal_cards(state.current)[0],
             },
             Phase::HandComplete | Phase::MatchComplete => return,
-            Phase::TrumpCall => unreachable!("Shelem has no trump call"),
+            // Neither the trump call nor the pass-cards exchange is a Shelem phase.
+            Phase::TrumpCall | Phase::Passing => {
+                unreachable!("Shelem has no trump call and no Bidel pass")
+            }
         };
         state.act(state.seq, action).expect("a legal action");
     }

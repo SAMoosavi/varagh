@@ -1,0 +1,50 @@
+//! The Bidel view (plan D2, D3): one function for one seat, and no field the seat may not see.
+
+use crate::api::{Game, MatchView, Phase};
+use crate::bidel::state::GameState;
+use crate::core::card::Card;
+use crate::core::seat::Seat;
+
+impl GameState {
+    pub fn view(&self, seat: Seat) -> MatchView {
+        MatchView {
+            seq: self.seq,
+            phase: self.phase,
+            game: Game::Bidel,
+            you: seat,
+            difficulty: self.difficulty,
+            target: crate::BIDEL_MATCH_TARGET,
+            // Bidel scores four seats for themselves: `penalties` is the score, and the team pair
+            // stays zero so the shared board never reads one game's score as another's.
+            scores: [0, 0],
+            hand_no: self.hand_no,
+            // Four seats for themselves: no hâkem, no declarer and no trump (spec, Rules).
+            hakem: None,
+            dealer: self.dealer,
+            trump: None,
+            current: self.current,
+            // Play is T2: a Bidel hand has no trick on the table yet.
+            trick: None,
+            last_trick: None,
+            your_hand: self.hands[seat as usize].clone(),
+            legal: self.legal_cards(seat),
+            hand_counts: std::array::from_fn(|index| self.hands[index].len() as u8),
+            // No teams in Bidel: tricks are never a score here, and nothing counts them yet (T3).
+            tricks_won: [0, 0],
+            last_hand: None,
+            auction: None,
+            winner: None,
+            penalties: self.penalties,
+        }
+    }
+
+    /// The cards this seat may act with: its whole hand while it owes its pass (AC-4), and nothing
+    /// until play exists (T2).
+    fn legal_cards(&self, seat: Seat) -> Vec<Card> {
+        if seat == self.current && self.phase == Phase::Passing {
+            self.hands[seat as usize].clone()
+        } else {
+            Vec::new()
+        }
+    }
+}

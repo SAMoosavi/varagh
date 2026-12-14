@@ -910,8 +910,8 @@ fn play_until_match_end(state: &mut GameState, rng: &mut Rng) {
             Phase::TrumpCall => act(state, Action::CallTrump { suit: Suit::Clubs }),
             Phase::Playing => play_one(state, rng),
             Phase::HandComplete => act(state, Action::BeginNextHand),
-            // Hokm never enters the Shelem phases, and the match is over when it does.
-            Phase::MatchComplete | Phase::Auction | Phase::Discard => return,
+            // Hokm never enters the other games' phases, and the match is over when it does.
+            Phase::MatchComplete | Phase::Auction | Phase::Passing | Phase::Discard => return,
         }
     }
     panic!("the match never ended");

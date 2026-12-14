@@ -89,10 +89,11 @@ impl GameState {
             Action::CallTrump { suit } => self.call_trump(suit)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Shelem-only actions: Hokm has no auction and no discard, so they never apply here.
-            Action::Bid { .. } | Action::Pass | Action::Discard { .. } => {
-                return Err(EngineError::WrongPhase)
-            }
+            // Actions that belong to another game: Hokm has no auction, discard or pass-cards.
+            Action::Bid { .. }
+            | Action::Pass
+            | Action::Discard { .. }
+            | Action::PassCards { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())

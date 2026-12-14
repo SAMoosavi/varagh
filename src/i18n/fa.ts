@@ -10,6 +10,7 @@ export const fa: Dict = {
 
   'game.hokm': 'حکم',
   'game.shelem': 'شلم',
+  'game.bidel': 'بی‌دل',
 
   'difficulty.easy': 'آسان',
   'difficulty.normal': 'معمولی',

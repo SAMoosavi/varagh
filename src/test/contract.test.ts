@@ -126,6 +126,7 @@ describe('engine contract fixture', () => {
         'last_hand',
         'auction',
         'winner',
+        'penalties',
       ),
     )
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
@@ -174,6 +175,13 @@ describe('engine contract fixture', () => {
     expect(keysOf({ type: 'discard', cards: [card, card, card, card] } satisfies Action)).toEqual(
       sorted('type', 'cards'),
     )
+    // Bidel's pass is the same shape with three cards: fixed on the wire, so 2 or 4 cannot be sent.
+    expect(keysOf(ofType('pass_cards'))).toEqual(sorted('type', 'cards'))
+    const passed = actions.find((action) => action.type === 'pass_cards')?.cards
+    expect(Array.isArray(passed) ? passed.length : 0).toBe(3)
+    expect(keysOf({ type: 'pass_cards', cards: [card, card, card] } satisfies Action)).toEqual(
+      sorted('type', 'cards'),
+    )
     const used = new Set(actions.map((action) => action.type))
     expect([...ACTIONS].filter((type) => used.has(type)).sort()).toEqual([...used].sort())
 
@@ -181,12 +189,13 @@ describe('engine contract fixture', () => {
     expect(keysOf(Array.isArray(hand) ? hand[0] : undefined)).toEqual(sorted('rank', 'suit'))
   })
 
-  it('covers every phase, both trick shapes and both games', () => {
+  it('covers every phase, both trick shapes and every game', () => {
     const phases = new Set(steps.map((step) => step.response.view.phase))
     expect([...phases].sort()).toEqual([
       'auction',
       'discard',
       'hand_complete',
+      'passing',
       'playing',
       'trump_call',
     ])

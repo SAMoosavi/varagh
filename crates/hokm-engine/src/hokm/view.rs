@@ -37,6 +37,8 @@ impl GameState {
             last_hand: self.last_hand.clone(),
             auction: None,
             winner: self.winner,
+            // Hokm keeps two team scores; `penalties` is Bidel's four-seat column (plan D2).
+            penalties: [0; 4],
         }
     }
 
