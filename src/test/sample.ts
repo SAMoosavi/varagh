@@ -43,6 +43,8 @@ export const SAMPLE_RESPONSE: Response = {
     auction: null,
     winner: null,
     penalties: [0, 0, 0, 0],
+    hearts_broken: false,
+    first_trick: false,
   },
   bot: null,
 }

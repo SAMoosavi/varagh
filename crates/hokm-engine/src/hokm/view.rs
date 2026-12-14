@@ -39,6 +39,9 @@ impl GameState {
             winner: self.winner,
             // Hokm keeps two team scores; `penalties` is Bidel's four-seat column (plan D2).
             penalties: [0; 4],
+            // Hokm has no heart-breaking and no first-trick ban; both are Bidel's (AC-7, AC-8).
+            hearts_broken: false,
+            first_trick: false,
         }
     }
 

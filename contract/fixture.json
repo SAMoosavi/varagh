@@ -66,7 +66,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -135,7 +137,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -249,7 +253,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -350,7 +356,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -482,7 +490,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -595,7 +605,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -734,7 +746,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -854,7 +868,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -1021,7 +1037,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -1158,7 +1176,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -1287,7 +1307,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -1447,7 +1469,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -1588,7 +1612,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -1755,7 +1781,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -1903,7 +1931,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -2094,7 +2124,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -2227,7 +2259,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -2352,7 +2386,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -2521,7 +2557,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -2669,7 +2707,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -2809,7 +2849,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -2975,7 +3017,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -3122,7 +3166,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -3262,7 +3308,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -3383,7 +3431,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -3535,7 +3585,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -3668,7 +3720,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -3840,7 +3894,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -3991,7 +4047,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -4134,7 +4192,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -4307,7 +4367,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -4440,7 +4502,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -4565,7 +4629,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -4716,7 +4782,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -4848,7 +4916,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -5006,7 +5076,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -5145,7 +5217,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -5277,7 +5351,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -5390,7 +5466,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -5543,7 +5621,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -5679,7 +5759,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -5807,7 +5889,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -5961,7 +6045,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -6096,7 +6182,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -6224,7 +6312,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -6333,7 +6423,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -6473,7 +6565,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -6594,7 +6688,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -6750,7 +6846,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -6889,7 +6987,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -7020,7 +7120,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -7169,7 +7271,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -7290,7 +7394,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -7403,7 +7509,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -7542,7 +7650,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -7662,7 +7772,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -7808,7 +7920,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -7935,7 +8049,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -8055,7 +8171,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -8156,7 +8274,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -8293,7 +8413,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -8417,7 +8539,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -8533,7 +8657,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -8675,7 +8801,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -8798,7 +8926,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -8914,7 +9044,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -9011,7 +9143,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -9139,7 +9273,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -9248,7 +9384,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -9383,7 +9521,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -9499,7 +9639,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -9646,7 +9788,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -9747,7 +9891,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -9840,7 +9986,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -9973,7 +10121,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -10089,7 +10239,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -10197,7 +10349,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -10331,7 +10485,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -10446,7 +10602,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -10568,7 +10726,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -10655,7 +10815,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -10738,7 +10900,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -10870,7 +11034,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11006,7 +11172,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11141,7 +11309,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11275,7 +11445,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11409,7 +11581,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11543,7 +11717,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11745,7 +11921,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -11933,7 +12111,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -12066,7 +12246,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -12191,7 +12373,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -12342,7 +12526,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -12474,7 +12660,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -12632,7 +12820,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -12771,7 +12961,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -12935,7 +13127,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -13080,7 +13274,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -13256,7 +13452,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -13413,7 +13611,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -13596,7 +13796,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -13760,7 +13962,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -13955,7 +14159,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -14104,7 +14310,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -14245,7 +14453,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -14417,7 +14627,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -14570,7 +14782,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -14770,7 +14984,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -14941,7 +15157,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -15104,7 +15322,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -15260,7 +15480,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -15397,7 +15619,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -15565,7 +15789,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -15714,7 +15940,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -15889,7 +16117,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -16045,7 +16275,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -16264,7 +16496,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -16438,7 +16672,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -16587,7 +16823,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -16728,7 +16966,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -16895,7 +17135,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -17043,7 +17285,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -17217,7 +17461,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -17372,7 +17618,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -17549,7 +17797,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -17694,7 +17944,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -17831,7 +18083,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -17994,7 +18248,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -18138,7 +18394,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -18308,7 +18566,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -18459,7 +18719,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -18603,7 +18865,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -18728,7 +18992,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -18884,7 +19150,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -19021,7 +19289,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -19189,7 +19459,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -19344,7 +19616,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -19491,7 +19765,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -19631,7 +19907,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -19752,7 +20030,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -19904,7 +20184,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -20037,7 +20319,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -20217,7 +20501,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -20368,7 +20654,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -20511,7 +20799,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -20664,7 +20954,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -20797,7 +21089,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -20922,7 +21216,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -21073,7 +21369,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -21205,7 +21503,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -21363,7 +21663,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -21502,7 +21804,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -21634,7 +21938,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -21747,7 +22053,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -21904,7 +22212,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -22040,7 +22350,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -22168,7 +22480,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -22322,7 +22636,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -22457,7 +22773,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -22585,7 +22903,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -22694,7 +23014,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -22843,7 +23165,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -22975,7 +23299,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -23099,7 +23425,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -23249,7 +23577,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -23380,7 +23710,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -23504,7 +23836,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -23609,7 +23943,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "north",
@@ -23745,7 +24081,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -23862,7 +24200,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "west",
@@ -24010,7 +24350,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -24144,7 +24486,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -24270,7 +24614,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": {
         "seat": "east",
@@ -24416,7 +24762,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -24576,7 +24924,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -24736,7 +25086,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -24896,7 +25248,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -25056,7 +25410,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -25286,7 +25642,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -25511,7 +25869,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": false
       },
       "bot": null
     }
@@ -25668,7 +26028,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": null
     }
@@ -25787,7 +26149,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": null
     }
@@ -25888,7 +26252,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": {
         "seat": "east",
@@ -26028,7 +26394,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": null
     }
@@ -26129,7 +26497,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": {
         "seat": "north",
@@ -26269,7 +26639,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": null
     }
@@ -26370,7 +26742,9 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": {
         "seat": "west",
@@ -26491,7 +26865,12 @@
             "suit": "hearts"
           }
         ],
-        "legal": [],
+        "legal": [
+          {
+            "rank": "2",
+            "suit": "clubs"
+          }
+        ],
         "hand_counts": [
           13,
           13,
@@ -26510,18 +26889,28 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
       },
       "bot": null
     }
   },
   {
     "request": {
-      "type": "view"
+      "type": "act",
+      "seq": 4,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "2",
+          "suit": "clubs"
+        }
+      }
     },
     "response": {
       "view": {
-        "seq": 4,
+        "seq": 5,
         "phase": "playing",
         "game": "bidel",
         "you": "south",
@@ -26535,8 +26924,20 @@
         "hakem": null,
         "dealer": "east",
         "trump": null,
-        "current": "south",
-        "trick": null,
+        "current": "east",
+        "trick": {
+          "led_by": "south",
+          "led_suit": "clubs",
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
         "last_trick": null,
         "your_hand": [
           {
@@ -26557,10 +26958,6 @@
           },
           {
             "rank": "7",
-            "suit": "clubs"
-          },
-          {
-            "rank": "2",
             "suit": "clubs"
           },
           {
@@ -26594,7 +26991,7 @@
         ],
         "legal": [],
         "hand_counts": [
-          13,
+          12,
           13,
           13,
           13
@@ -26611,7 +27008,5086 @@
           0,
           0,
           0
-        ]
+        ],
+        "hearts_broken": false,
+        "first_trick": true
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 5,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": {
+          "led_by": "south",
+          "led_suit": "clubs",
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          13,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": true
+      },
+      "bot": {
+        "seat": "east",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "5",
+            "suit": "clubs"
+          }
+        },
+        "think_ms": 1109,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 5,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "5",
+          "suit": "clubs"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 6,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "south",
+          "led_suit": "clubs",
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          12,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": true
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 6,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "south",
+          "led_suit": "clubs",
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          12,
+          13,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": true
+      },
+      "bot": {
+        "seat": "north",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "6",
+            "suit": "clubs"
+          }
+        },
+        "think_ms": 1141,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 6,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "6",
+          "suit": "clubs"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 7,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "south",
+          "led_suit": "clubs",
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          12,
+          12,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": true
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 7,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "south",
+          "led_suit": "clubs",
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": null,
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          12,
+          12,
+          13
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": true
+      },
+      "bot": {
+        "seat": "west",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "8",
+            "suit": "clubs"
+          }
+        },
+        "think_ms": 396,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 7,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "8",
+          "suit": "clubs"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 8,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 8,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "west",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "9",
+            "suit": "diamonds"
+          }
+        },
+        "think_ms": 803,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 8,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "9",
+          "suit": "diamonds"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 9,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": {
+          "led_by": "west",
+          "led_suit": "diamonds",
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [
+          {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          }
+        ],
+        "hand_counts": [
+          12,
+          12,
+          12,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 9,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "7",
+          "suit": "diamonds"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 10,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": {
+          "led_by": "west",
+          "led_suit": "diamonds",
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          12,
+          12,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 10,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": {
+          "led_by": "west",
+          "led_suit": "diamonds",
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          12,
+          12,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "east",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "J",
+            "suit": "diamonds"
+          }
+        },
+        "think_ms": 1062,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 10,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "J",
+          "suit": "diamonds"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 11,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "west",
+          "led_suit": "diamonds",
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          11,
+          12,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 11,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "west",
+          "led_suit": "diamonds",
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "south",
+              {
+                "rank": "2",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ]
+          ],
+          "winner": "west"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          11,
+          12,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "north",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "8",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1403,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 11,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "8",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 12,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          11,
+          11,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 12,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          11,
+          11,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "east",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "7",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 647,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 12,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "7",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 13,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          10,
+          11,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 13,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          10,
+          11,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "north",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "J",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 562,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 13,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "J",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 14,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          10,
+          10,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 14,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          11,
+          10,
+          10,
+          11
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "west",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "10",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1188,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 14,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "10",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 15,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "west",
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "J",
+                "suit": "diamonds"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "8",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "hand_counts": [
+          11,
+          10,
+          10,
+          10
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 15,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "3",
+          "suit": "diamonds"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 16,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 16,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          10,
+          10,
+          10,
+          10
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "north",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "3",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1273,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 16,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "3",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 17,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "north",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          10,
+          10,
+          9,
+          10
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 17,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "north",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          10,
+          10,
+          9,
+          10
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "west",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "4",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1421,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 17,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "4",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 18,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": {
+          "led_by": "north",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [
+          {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "hand_counts": [
+          10,
+          10,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 18,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "K",
+          "suit": "clubs"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 19,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": {
+          "led_by": "north",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          10,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 19,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": {
+          "led_by": "north",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "7",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "J",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "3",
+                "suit": "diamonds"
+              }
+            ]
+          ],
+          "winner": "north"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          10,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "east",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "Q",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1318,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 19,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "Q",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 20,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 20,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "east",
+        "trick": null,
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "east",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "5",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1496,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 20,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "5",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 21,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          8,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 21,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "north",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          8,
+          9,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "north",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "K",
+            "suit": "spades"
+          }
+        },
+        "think_ms": 1144,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 21,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "K",
+          "suit": "spades"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 22,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "K",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          8,
+          8,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 22,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "west",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "K",
+                "suit": "spades"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [],
+        "hand_counts": [
+          9,
+          8,
+          8,
+          9
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": false,
+        "first_trick": false
+      },
+      "bot": {
+        "seat": "west",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "3",
+            "suit": "hearts"
+          }
+        },
+        "think_ms": 476,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 22,
+      "action": {
+        "type": "play_card",
+        "card": {
+          "rank": "3",
+          "suit": "hearts"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 23,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "K",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "3",
+                "suit": "hearts"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "hand_counts": [
+          9,
+          8,
+          8,
+          8
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": true,
+        "first_trick": false
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "view"
+    },
+    "response": {
+      "view": {
+        "seq": 23,
+        "phase": "playing",
+        "game": "bidel",
+        "you": "south",
+        "difficulty": "normal",
+        "target": 100,
+        "scores": [
+          0,
+          0
+        ],
+        "hand_no": 1,
+        "hakem": null,
+        "dealer": "east",
+        "trump": null,
+        "current": "south",
+        "trick": {
+          "led_by": "east",
+          "led_suit": "spades",
+          "plays": [
+            [
+              "east",
+              {
+                "rank": "5",
+                "suit": "spades"
+              }
+            ],
+            [
+              "north",
+              {
+                "rank": "K",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "3",
+                "suit": "hearts"
+              }
+            ]
+          ]
+        },
+        "last_trick": {
+          "plays": [
+            [
+              "north",
+              {
+                "rank": "3",
+                "suit": "spades"
+              }
+            ],
+            [
+              "west",
+              {
+                "rank": "4",
+                "suit": "spades"
+              }
+            ],
+            [
+              "south",
+              {
+                "rank": "K",
+                "suit": "clubs"
+              }
+            ],
+            [
+              "east",
+              {
+                "rank": "Q",
+                "suit": "spades"
+              }
+            ]
+          ],
+          "winner": "east"
+        },
+        "your_hand": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "legal": [
+          {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          {
+            "rank": "4",
+            "suit": "hearts"
+          },
+          {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          {
+            "rank": "K",
+            "suit": "hearts"
+          }
+        ],
+        "hand_counts": [
+          9,
+          8,
+          8,
+          8
+        ],
+        "tricks_won": [
+          0,
+          0
+        ],
+        "last_hand": null,
+        "auction": null,
+        "winner": null,
+        "penalties": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "hearts_broken": true,
+        "first_trick": false
       },
       "bot": null
     }

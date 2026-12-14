@@ -1,16 +1,21 @@
-//! Bidel state machine (plan D1, D3): the deal and the atomic four-way pass.
+//! Bidel state machine (plan D1, D3): the deal, the atomic four-way pass and the hand's play.
 //!
-//! T1 stops at `Playing`: the card rules are T2, scoring and the 100-point match are T3.
+//! T2 ends the hand at `HandComplete` with nothing scored: the scores, the moon and the 100-point
+//! match are T3. `MatchComplete` stays unreachable until then.
 
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::api::{Action, BotTurn, Difficulty, EngineError, Phase};
+use crate::api::{Action, BotTurn, CompletedTrick, Difficulty, EngineError, Phase, TrickView};
 use crate::bidel::deal::{self, Hands};
-use crate::bidel::passing;
+use crate::bidel::{passing, play};
 use crate::core::card::{Card, Rank, Suit};
 use crate::core::seat::{Seat, SEATS};
+use crate::core::trick::Trick;
 use crate::rng::Rng;
+
+/// Tricks in a hand: thirteen, one per card (AC-10).
+pub(super) const TRICKS_IN_HAND: usize = 13;
 
 /// One Bidel match: the per-hand state plus the protocol counter (plan D2, D3).
 #[derive(Debug)]
@@ -30,6 +35,14 @@ pub struct GameState {
     pub(super) passes: [Option<[Card; 3]>; SEATS],
     /// Penalty points per seat, indexed by `Seat as usize`. Zero until scoring exists (T3).
     pub(super) penalties: [u16; SEATS],
+    /// The four cards on the table, in play order; `core::trick` owns the format and the winner.
+    pub(super) trick: Trick,
+    /// Every completed trick of this hand, in play order — what T3 scores and what the board shows as
+    /// the last trick. Public information, so a view may carry it.
+    pub(super) tricks: Vec<CompletedTrick>,
+    /// True once a heart has left a hand on a trick led in another suit; until then a heart may not
+    /// be led (AC-8).
+    pub(super) hearts_broken: bool,
 }
 
 impl GameState {
@@ -57,6 +70,9 @@ impl GameState {
             hands: deal::deal(seed, hand_no, dealer),
             passes: [None; SEATS],
             penalties: [0; SEATS],
+            trick: Trick::new(),
+            tricks: Vec::new(),
+            hearts_broken: false,
         };
         if phase == Phase::Playing {
             state.current = state.leader();
@@ -77,9 +93,7 @@ impl GameState {
         }
         match action {
             Action::PassCards { cards } => self.pass_cards(cards)?,
-            // T2: play (2♣ lead, follow suit, the first-trick ban, hearts broken) is not implemented
-            // yet, so a card is refused instead of being accepted without its rules.
-            Action::PlayCard { .. } => return Err(EngineError::WrongPhase),
+            Action::PlayCard { card } => self.play_card(card)?,
             // Hokm's call, Shelem's auction and the between-hands action belong to the other games.
             Action::CallTrump { .. }
             | Action::Bid { .. }
@@ -170,17 +184,113 @@ impl GameState {
             .unwrap_or(Seat::South)
     }
 
-    /// One decision for the seat on turn. T1 answers only the pass; play is T2 and the level-specific
-    /// policies are T7, so any three cards are as good as another until then.
+    // --- play (T2) ---------------------------------------------------------------------------
+
+    /// One card on the table. The seat is `current` — the wire never names one — so a play out of
+    /// turn cannot be expressed; every other seat is offered an empty legal list instead.
+    ///
+    /// Refusals, all of them before any mutation: a play outside `Playing` is `WrongPhase`; a card
+    /// outside `play::legal` is `IllegalCard`, which covers both a card the seat does not hold and an
+    /// illegal one, because `legal` is built from the seat's own hand (the same two refusals Shelem's
+    /// play makes).
+    fn play_card(&mut self, card: Card) -> Result<(), EngineError> {
+        if self.phase != Phase::Playing {
+            return Err(EngineError::WrongPhase);
+        }
+        let seat = self.current;
+        if !play::legal(self, seat).contains(&card) {
+            return Err(EngineError::IllegalCard);
+        }
+
+        // A heart leaving a hand on a trick led in another suit breaks hearts for the rest of the
+        // hand (AC-8). That includes a heart forced out on the first trick, when nothing else is
+        // legal: the trick there was led in clubs, so the same test covers it.
+        if card.suit == Suit::Hearts && self.trick.led_suit().is_some_and(|led| led != Suit::Hearts)
+        {
+            self.hearts_broken = true;
+        }
+        if let Some(index) = self.hands[seat as usize]
+            .iter()
+            .position(|held| *held == card)
+        {
+            self.hands[seat as usize].remove(index);
+        }
+        self.trick.play(seat, card);
+
+        if self.trick.plays().len() == SEATS {
+            self.close_trick();
+        } else {
+            self.current = seat.next();
+        }
+        Ok(())
+    }
+
+    /// The highest card of the led suit takes the trick — `core::trick` with `trump = None` (AC-9,
+    /// plan D1) — and leads the next one. The cards are kept for scoring.
+    fn close_trick(&mut self) {
+        // Four cards are on the table, so a winner exists; the early return keeps this total.
+        let Some(winner) = self.trick.winner(None) else {
+            return;
+        };
+        self.tricks.push(CompletedTrick {
+            plays: self
+                .trick
+                .plays()
+                .iter()
+                .map(|played| (played.seat, played.card))
+                .collect(),
+            winner,
+        });
+        self.trick = Trick::new();
+        self.current = winner;
+
+        if self.tricks.len() == TRICKS_IN_HAND {
+            // T3 scores the hand from `tricks` here and applies the four penalties; this task ends
+            // the hand with the ledger untouched, so nothing is scored twice.
+            self.phase = Phase::HandComplete;
+        }
+    }
+
+    /// The first trick, for as long as none has been completed: where AC-5's forced lead and AC-7's
+    /// ban apply. They are the same trick, so one flag serves both.
+    pub(super) fn first_trick(&self) -> bool {
+        self.tricks.is_empty()
+    }
+
+    /// The trick in progress, with the leader and led suit `core` already knows.
+    pub(super) fn trick_view(&self) -> Option<TrickView> {
+        Some(TrickView {
+            led_by: self.trick.led_by()?,
+            led_suit: self.trick.led_suit()?,
+            plays: self
+                .trick
+                .plays()
+                .iter()
+                .map(|played| (played.seat, played.card))
+                .collect(),
+        })
+    }
+
+    /// One decision for the seat on turn: its pass (T1), or the first legal card (T2). The level's
+    /// risk estimator is T7, so until then the cheapest legal card is as good as another — and legal
+    /// by construction, because `play::legal` produced the list.
     pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         let view = self.view(seat);
-        if view.current != seat || view.phase != Phase::Passing {
+        if view.current != seat {
             return None;
         }
-        let cards: [Card; 3] = self.hands[seat as usize].get(..3)?.try_into().ok()?;
+        let action = match view.phase {
+            Phase::Passing => Action::PassCards {
+                cards: self.hands[seat as usize].get(..3)?.try_into().ok()?,
+            },
+            Phase::Playing => Action::PlayCard {
+                card: *view.legal.first()?,
+            },
+            _ => return None,
+        };
         Some(BotTurn {
             seat,
-            action: Action::PassCards { cards },
+            action,
             think_ms: crate::api::think_ms(self.seed, view.seq, seat),
             level,
         })
@@ -366,14 +476,14 @@ mod tests {
     }
 
     #[test]
-    fn a_pass_outside_passing_and_a_play_before_t2_are_wrong_phase() {
+    fn a_play_while_passing_and_a_pass_after_the_exchange_are_wrong_phase() {
         let mut state = GameState::new_match(Some(7), Difficulty::Normal);
         let seq = state.seq;
         let card = state.hands[Seat::South as usize][0];
-        // T2: play is not implemented yet; the phase exists and refuses a card rather than guessing.
         assert_eq!(
             state.act(seq, Action::PlayCard { card }),
-            Err(EngineError::WrongPhase)
+            Err(EngineError::WrongPhase),
+            "no card is played before the exchange"
         );
         pass_all(&mut state);
         let seq = state.seq;
@@ -386,6 +496,45 @@ mod tests {
             "the exchange happens once, before play"
         );
         assert_eq!(state.phase, Phase::Playing);
+    }
+
+    #[test]
+    fn a_card_the_seat_does_not_hold_and_a_seat_out_of_turn_are_refused() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        pass_all(&mut state);
+        let seat = state.current;
+        let other = if seat == Seat::South {
+            Seat::East
+        } else {
+            Seat::South
+        };
+        let seq = state.seq;
+        assert_eq!(
+            state.act(
+                seq,
+                Action::PlayCard {
+                    card: state.hands[other as usize][0],
+                }
+            ),
+            Err(EngineError::IllegalCard),
+            "another seat's card is not in this seat's hand"
+        );
+        assert_eq!(state.seq, seq, "a refused play leaves the state alone");
+        assert_eq!(state.phase, Phase::Playing);
+
+        // The wire names no seat — the actor is `current` — so a play out of turn cannot be sent at
+        // all. The guard is that every other seat is offered nothing to play, in the engine and on
+        // the wire, so no board can put a card in front of the wrong seat.
+        for other in Seat::ALL.into_iter().filter(|other| *other != seat) {
+            assert!(
+                play::legal(&state, other).is_empty(),
+                "{other} is not on turn"
+            );
+            assert!(
+                state.view(other).legal.is_empty(),
+                "{other}'s view offers nothing"
+            );
+        }
     }
 
     #[test]
@@ -429,5 +578,52 @@ mod tests {
         assert_eq!(north.your_hand, state.hands[Seat::North as usize]);
         assert!(north.legal.is_empty(), "only the seat on turn may act");
         assert_ne!(north.your_hand, south.your_hand);
+    }
+
+    #[test]
+    fn the_view_carries_the_table_so_the_board_derives_no_rule() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        pass_all(&mut state);
+        let leader = state.current;
+        let view = state.view(leader);
+        let two_of_clubs = Card::new(Rank::Two, Suit::Clubs);
+        assert_eq!(
+            view.legal,
+            [two_of_clubs],
+            "the view offers 2♣ and nothing else"
+        );
+        assert_eq!(view.trick, None, "no card is on the table yet");
+        assert_eq!(view.last_trick, None);
+        assert!(view.first_trick, "the ban is on, and the board can say so");
+        assert!(!view.hearts_broken);
+
+        state
+            .act(state.seq, Action::PlayCard { card: two_of_clubs })
+            .expect("2♣ leads");
+        let view = state.view(leader);
+        let trick = view.trick.expect("the lead is on the table");
+        assert_eq!(trick.led_by, leader);
+        assert_eq!(trick.led_suit, Suit::Clubs);
+        assert_eq!(trick.plays, [(leader, two_of_clubs)], "who played what");
+        assert!(
+            view.legal.is_empty(),
+            "the seat that just played is not on turn"
+        );
+
+        let next = state.current;
+        let view = state.view(next);
+        assert!(!view.legal.is_empty(), "the next seat is offered its cards");
+        assert_eq!(view.trick.expect("the same trick").plays.len(), 1);
+
+        for _ in 0..SEATS - 1 {
+            let card = state.view(state.current).legal[0];
+            state
+                .act(state.seq, Action::PlayCard { card })
+                .expect("a legal card");
+        }
+        let view = state.view(next);
+        let last = view.last_trick.expect("the completed trick is kept");
+        assert_eq!(last.plays.len(), SEATS);
+        assert!(!view.first_trick, "the ban is over after the first trick");
     }
 }

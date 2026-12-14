@@ -159,6 +159,12 @@ pub struct MatchView {
     /// Bidel's penalty totals, indexed by `Seat as usize`: four seats, not two teams. Zeros in
     /// Hokm and Shelem, whose score is `scores` (plan D2).
     pub penalties: [u16; 4],
+    /// Bidel's broken hearts: until a heart has gone off-suit on an earlier trick, a heart may not be
+    /// led (AC-8). Always `false` in Hokm and Shelem, which have no such rule.
+    pub hearts_broken: bool,
+    /// Bidel's first trick, from the deal until that trick is complete: no heart and no Q♠ may be
+    /// played to it (AC-7). Always `false` in Hokm and Shelem.
+    pub first_trick: bool,
 }
 
 /// Public snapshot of the trick in progress (plan D2). `core::trick::Trick` owns the rules; this
@@ -270,8 +276,9 @@ impl Session {
     }
 
     /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
-    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass (T1) and
-    /// will answer play in T7. Polling stays the same pure, idempotent read in every game.
+    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass and, until
+    /// T7's risk estimator exists, the first legal card. Polling stays the same pure, idempotent read
+    /// in every game.
     fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
             Self::Hokm(state) => bot_turn(state, seat, level),
@@ -484,6 +491,8 @@ mod tests {
             auction: None,
             winner: None,
             penalties: [0; 4],
+            hearts_broken: false,
+            first_trick: false,
         };
         assert_eq!(
             json(&Response { view, bot: None }),
@@ -496,7 +505,8 @@ mod tests {
                 r#""plays":[["east",{"rank":"7","suit":"spades"}]]},"#,
                 r#""last_trick":null,"your_hand":[{"rank":"A","suit":"hearts"}],"legal":[],"#,
                 r#""hand_counts":[13,12,13,13],"tricks_won":[0,0],"last_hand":null,"#,
-                r#""auction":null,"winner":null,"penalties":[0,0,0,0]},"bot":null}"#
+                r#""auction":null,"winner":null,"penalties":[0,0,0,0],"#,
+                r#""hearts_broken":false,"first_trick":false},"bot":null}"#
             )
         );
     }
@@ -680,15 +690,34 @@ mod tests {
         assert_eq!(view.phase, Phase::Playing, "the fourth pass starts play");
         assert_eq!(view.hand_counts, [13, 13, 13, 13]);
         assert_eq!(view.your_hand.len(), 13);
-
-        // T2: the phase is reachable and play is refused, not guessed.
-        let card = view.your_hand[0];
-        assert_eq!(
-            engine.handle(Request::Act {
-                seq: view.seq,
-                action: Action::PlayCard { card },
-            }),
-            Err(EngineError::WrongPhase)
+        assert!(
+            view.first_trick,
+            "the first trick is the one about to start"
         );
+        assert!(!view.hearts_broken);
+
+        // T2: only the holder of 2♣ may act, and only with 2♣ (AC-5); everything else is refused.
+        let two_of_clubs = Card::new(Rank::Two, Suit::Clubs);
+        let expected = if view.current == view.you {
+            vec![two_of_clubs]
+        } else {
+            Vec::new()
+        };
+        assert_eq!(view.legal, expected, "the lead is 2♣, or nobody's turn");
+        if let Some(card) = view
+            .your_hand
+            .iter()
+            .copied()
+            .find(|card| !expected.contains(card))
+        {
+            assert_eq!(
+                engine.handle(Request::Act {
+                    seq: view.seq,
+                    action: Action::PlayCard { card },
+                }),
+                Err(EngineError::IllegalCard),
+                "{card} is not legal on the opening lead"
+            );
+        }
     }
 }

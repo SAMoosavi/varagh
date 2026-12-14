@@ -127,6 +127,8 @@ describe('engine contract fixture', () => {
         'auction',
         'winner',
         'penalties',
+        'hearts_broken',
+        'first_trick',
       ),
     )
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
@@ -204,5 +206,8 @@ describe('engine contract fixture', () => {
     expect(steps.some((step) => step.response.view.trick !== null)).toBe(true)
     expect(steps.some((step) => step.response.view.last_trick !== null)).toBe(true)
     expect(steps.some((step) => step.response.view.last_hand !== null)).toBe(true)
+    // Bidel's two play flags: the fixture carries the first trick and a broken heart (AC-7, AC-8).
+    expect(steps.some((step) => step.response.view.first_trick)).toBe(true)
+    expect(steps.some((step) => step.response.view.hearts_broken)).toBe(true)
   })
 })

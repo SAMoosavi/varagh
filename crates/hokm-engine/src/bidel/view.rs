@@ -1,6 +1,7 @@
 //! The Bidel view (plan D2, D3): one function for one seat, and no field the seat may not see.
 
 use crate::api::{Game, MatchView, Phase};
+use crate::bidel::play;
 use crate::bidel::state::GameState;
 use crate::core::card::Card;
 use crate::core::seat::Seat;
@@ -23,9 +24,8 @@ impl GameState {
             dealer: self.dealer,
             trump: None,
             current: self.current,
-            // Play is T2: a Bidel hand has no trick on the table yet.
-            trick: None,
-            last_trick: None,
+            trick: self.trick_view(),
+            last_trick: self.tricks.last().cloned(),
             your_hand: self.hands[seat as usize].clone(),
             legal: self.legal_cards(seat),
             hand_counts: std::array::from_fn(|index| self.hands[index].len() as u8),
@@ -35,16 +35,21 @@ impl GameState {
             auction: None,
             winner: None,
             penalties: self.penalties,
+            // Both flags let the board say the rules in words instead of dimming a card and hoping
+            // the player guesses why (AC-7, AC-8, AC-16).
+            hearts_broken: self.hearts_broken,
+            first_trick: self.first_trick(),
         }
     }
 
-    /// The cards this seat may act with: its whole hand while it owes its pass (AC-4), and nothing
-    /// until play exists (T2).
+    /// The cards this seat may act with: its whole hand while it owes its pass (AC-4) and, on its
+    /// turn in play, whatever `play::legal` offers — the one place that knows the card rules
+    /// (plan D4, AC-6).
     fn legal_cards(&self, seat: Seat) -> Vec<Card> {
-        if seat == self.current && self.phase == Phase::Passing {
-            self.hands[seat as usize].clone()
-        } else {
-            Vec::new()
+        match self.phase {
+            Phase::Passing if seat == self.current => self.hands[seat as usize].clone(),
+            Phase::Playing => play::legal(self, seat),
+            _ => Vec::new(),
         }
     }
 }

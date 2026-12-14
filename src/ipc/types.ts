@@ -108,6 +108,10 @@ export interface MatchView {
   winner: Team | null
   /** Bidel's penalty totals, one per seat in wire order. Zeros in Hokm and Shelem. */
   penalties: [number, number, number, number]
+  /** Bidel: a heart has gone off-suit, so a heart may be led (AC-8). Always false in Hokm/Shelem. */
+  hearts_broken: boolean
+  /** Bidel: from the deal until the first trick is complete, no heart and no Q♠ may be played (AC-7). */
+  first_trick: boolean
 }
 
 export interface BotTurn {

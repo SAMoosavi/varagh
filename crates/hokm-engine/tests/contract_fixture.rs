@@ -10,8 +10,8 @@
 use std::fs;
 use std::path::PathBuf;
 
-use hokm_engine::api::{Action, Difficulty, Engine, Game, Phase, Request, Response};
-use hokm_engine::core::card::{Card, Suit};
+use hokm_engine::api::{Action, Difficulty, Engine, Game, MatchView, Phase, Request, Response};
+use hokm_engine::core::card::{Card, Rank, Suit};
 use serde::{Deserialize, Serialize};
 
 /// One exchange, in file order. Both sides derive `Deserialize`, so the file this test writes is
@@ -35,6 +35,38 @@ fn step(steps: &mut Vec<Step>, engine: &mut Engine, request: Request) -> Respons
         response: response.clone(),
     });
     response
+}
+
+/// One card play for whichever seat is on turn, through the wire: the human's first legal card, or
+/// the bot's own decision for a seat nobody is sitting at.
+fn bidel_play(steps: &mut Vec<Step>, engine: &mut Engine, view: MatchView) -> MatchView {
+    if view.current == view.you {
+        return step(
+            steps,
+            engine,
+            Request::Act {
+                seq: view.seq,
+                action: Action::PlayCard {
+                    card: view.legal[0],
+                },
+            },
+        )
+        .view;
+    }
+    let asked = step(steps, engine, Request::BotTurn);
+    let bot = asked
+        .bot
+        .expect("a seat on turn that is not the human is a bot");
+    // `bot_turn` never mutates, so the asked view's `seq` is the one the action answers.
+    step(
+        steps,
+        engine,
+        Request::Act {
+            seq: view.seq,
+            action: bot.action,
+        },
+    )
+    .view
 }
 
 #[test]
@@ -416,6 +448,62 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         cards.iter().all(|card| !bidel.your_hand.contains(card)),
         "you do not keep the cards you gave"
     );
+
+    // --- play (T2): 2♣ opens the hand and is the only legal lead (AC-5), no heart and no Q♠ may be
+    // played to the first trick (AC-7), the highest card of the led suit takes it (AC-9), and the
+    // winner leads next.
+    let two_of_clubs = Card::new(Rank::Two, Suit::Clubs);
+    assert!(
+        bidel.first_trick,
+        "the ban applies to the trick about to be played"
+    );
+    let opener = bidel.current;
+    assert_eq!(
+        bidel.legal,
+        if opener == bidel.you {
+            vec![two_of_clubs]
+        } else {
+            Vec::new()
+        },
+        "only the 2♣ holder may act, and only with 2♣ (AC-5)"
+    );
+    for _ in 0..4 {
+        bidel = bidel_play(&mut steps, &mut engine, bidel);
+    }
+    let first = bidel.last_trick.clone().expect("the first trick completes");
+    assert_eq!(first.plays.len(), 4, "four cards make a trick");
+    assert_eq!(first.plays[0], (opener, two_of_clubs), "2♣ opened the hand");
+    let led = first.plays[0].1.suit;
+    let highest = first
+        .plays
+        .iter()
+        .filter(|(_, card)| card.suit == led)
+        .max_by_key(|(_, card)| card.rank)
+        .map(|(seat, _)| *seat);
+    assert_eq!(
+        Some(first.winner),
+        highest,
+        "the highest card of the led suit wins, whatever else was played (AC-9)"
+    );
+    assert_eq!(bidel.current, first.winner, "the winner leads next");
+    assert!(
+        !bidel.first_trick,
+        "the ban is over once the first trick is complete"
+    );
+
+    // --- hearts (AC-8): a heart leaving a hand on a trick led in another suit breaks them. The
+    // script plays on until that happens for this seed, then one more view pins the flag.
+    assert!(!bidel.hearts_broken, "no heart has gone off-suit yet");
+    for _ in 0..4 * 4 {
+        if bidel.hearts_broken {
+            break;
+        }
+        bidel = bidel_play(&mut steps, &mut engine, bidel);
+    }
+    assert!(
+        bidel.hearts_broken,
+        "a heart went off-suit within the scripted tricks"
+    );
     step(&mut steps, &mut engine, Request::View);
 
     let json = format!(
@@ -540,5 +628,37 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             Some(Action::PassCards { .. })
         )),
         "the fixture carries both a human and a bot pass"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Bidel
+                && step.response.view.last_trick.is_some()),
+        "the fixture carries a Bidel trick"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Bidel && step.response.view.first_trick),
+        "the fixture carries Bidel's first trick"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Bidel && step.response.view.hearts_broken),
+        "the fixture carries broken hearts"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            step.response.bot.as_ref().map(|bot| bot.action),
+            Some(Action::PlayCard { .. })
+        )) && reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: Action::PlayCard { .. },
+                ..
+            }
+        )),
+        "the fixture carries both a human and a bot card"
     );
 }
