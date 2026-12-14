@@ -49,7 +49,7 @@ impl GameState {
             trump: self.trump,
             hand_counts: self.hand_counts(),
             tricks_won: &self.tricks_won,
-            scores: self.scores,
+            scores: [u16::from(self.scores[0]), u16::from(self.scores[1])],
             auction: None,
         }
     }

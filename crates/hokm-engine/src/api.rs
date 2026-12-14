@@ -193,10 +193,10 @@ pub struct BotObservation<'a> {
     pub(crate) trump: Option<Suit>,
     pub(crate) hand_counts: [u8; 4],
     pub(crate) tricks_won: &'a [u8; 2],
-    pub(crate) scores: [u8; 2],
+    pub(crate) scores: [u16; 2],
     /// The public auction in Shelem, `None` in Hokm. Bidding needs it; the widow stays
-    /// unrepresentable (plan D2, D3).
-    pub(crate) auction: Option<&'a AuctionView>,
+    /// unrepresentable (plan D2, D3). Owned because the auction view is rebuilt per read.
+    pub(crate) auction: Option<AuctionView>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -256,12 +256,13 @@ impl Session {
         }
     }
 
-    /// One bot decision for the seat on turn. Shelem's auction and discard decisions are T2's and
-    /// T3's; until then no decision is offered, so polling stays the same pure, idempotent read.
+    /// One bot decision for the seat on turn. Shelem's discard and card decisions come from its own
+    /// state; its bidding is T10's, so an auction turn still offers nothing. Polling stays the same
+    /// pure, idempotent read in both games.
     fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
             Self::Hokm(state) => bot_turn(state, seat, level),
-            Self::Shelem(_) => None,
+            Self::Shelem(state) => state.bot_turn(seat, level),
         }
     }
 }

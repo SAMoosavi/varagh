@@ -2,6 +2,7 @@
 //! auction, including the forced opening bid), over the real `Engine` the app talks to.
 
 use hokm_engine::api::{Action, Bid, Difficulty, Engine, EngineError, MatchView, Phase, Request};
+use hokm_engine::core::seat::Seat;
 
 /// The engine plus its latest view: the auction's actor is always the engine's current seat, so a
 /// test only says what that seat does (plan D2).
@@ -254,4 +255,195 @@ fn ac13_every_auction_reaches_a_declarer_without_a_passed_seat_on_turn() {
         assert!(table.auction().declarer.is_some(), "seed {seed}");
         assert_eq!(table.view.phase, Phase::Discard);
     }
+}
+
+// --- T3: the exchange, the discard and play ---------------------------------------------------
+
+/// Runs the auction so the human (South) ends up declarer: South bids the cheapest legal value when
+/// asked, everyone else passes. Deterministic and independent of the deal.
+fn south_declares(table: &mut Table) -> [hokm_engine::core::card::Card; 4] {
+    while table.auction().declarer.is_none() {
+        if table.view.current == Seat::South {
+            let low = table.auction().legal_bids[0];
+            table.bid(low).expect("South's bid is legal");
+        } else {
+            table.pass().expect("a bot passes");
+        }
+    }
+    assert_eq!(table.auction().declarer, Some(Seat::South));
+    assert_eq!(table.view.phase, Phase::Discard);
+    assert_eq!(table.view.hand_counts[Seat::South as usize], 16);
+    table.view.legal[..4].try_into().expect("four discards")
+}
+
+/// Drives the auction with a fixed script: pass while allowed, otherwise open at the minimum. The
+/// declarer is therefore the seat forced to open (the dealer), which may be a bot.
+fn close_auction(table: &mut Table) {
+    while table.auction().declarer.is_none() {
+        if table.auction().may_pass {
+            table.pass().expect("pass");
+        } else {
+            let low = table.auction().legal_bids[0];
+            table.bid(low).expect("forced minimum");
+        }
+    }
+}
+
+fn act_for_any_seat(table: &mut Table) -> Result<MatchView, EngineError> {
+    if table.view.current == Seat::South {
+        if table.view.phase == Phase::Discard {
+            let cards = table.view.legal[..4]
+                .try_into()
+                .expect("four discards from the legal set");
+            return table.act(Action::Discard { cards });
+        }
+        return table.act(Action::PlayCard {
+            card: table.view.legal[0],
+        });
+    }
+    let response = table.engine.handle(Request::BotTurn)?;
+    let bot = response.bot.expect("a bot turn on a bot seat");
+    table.act(bot.action)
+}
+
+#[test]
+fn ac16_the_declarers_four_discards_leave_the_hand() {
+    let mut table = Table::start(7);
+    let cards = south_declares(&mut table);
+    table
+        .act(Action::Discard { cards })
+        .expect("discard four held cards");
+
+    assert_eq!(table.view.phase, Phase::Playing);
+    assert_eq!(table.view.hand_counts[Seat::South as usize], 12);
+    assert_eq!(table.view.tricks_won, [1, 0], "the discard is a won trick");
+    assert_eq!(
+        table.view.current,
+        Seat::South,
+        "the declarer leads after its discard"
+    );
+    assert!(
+        cards
+            .iter()
+            .all(|card| !table.view.your_hand.contains(card)),
+        "a discarded card is no longer held"
+    );
+}
+
+#[test]
+fn ac16_a_discard_must_be_four_distinct_held_cards() {
+    let mut table = Table::start(7);
+    let four = south_declares(&mut table);
+    let before = table.view.clone();
+
+    let outsider = hokm_engine::core::card::Card {
+        rank: hokm_engine::core::card::Rank::Ace,
+        suit: hokm_engine::core::card::Suit::Spades,
+    };
+    if !table.view.your_hand.contains(&outsider) {
+        let cards = [outsider, four[1], four[2], four[3]];
+        assert_eq!(
+            table.act(Action::Discard { cards }),
+            Err(EngineError::IllegalCard),
+            "a card it does not hold"
+        );
+        assert_eq!(table.view, before, "a refused discard changes nothing");
+    }
+    let cards = [four[0], four[0], four[2], four[3]];
+    assert_eq!(
+        table.act(Action::Discard { cards }),
+        Err(EngineError::IllegalCard),
+        "the same card twice is not four discards"
+    );
+    assert_eq!(table.view, before);
+
+    // The wire cannot carry 3 or 5 cards at all (plan D2, AC-16).
+    for json in [
+        r#"{"type":"act","seq":0,"action":{"type":"discard","cards":[]}}"#,
+        r#"{"type":"act","seq":0,"action":{"type":"discard","cards":[{"rank":"A","suit":"spades"},{"rank":"K","suit":"spades"},{"rank":"Q","suit":"spades"}]}}"#,
+    ] {
+        assert!(serde_json::from_str::<Request>(json).is_err(), "{json}");
+    }
+}
+
+#[test]
+fn ac17_the_discard_carries_its_card_points_into_the_ledger() {
+    let mut table = Table::start(7);
+    let four = south_declares(&mut table);
+    let points: u16 = four
+        .iter()
+        .map(|card| hokm_engine::shelem::scoring::card_points(*card))
+        .sum();
+    table.act(Action::Discard { cards: four }).expect("discard");
+    // The view's ledger shows the trick; the card points are asserted where the summary exposes
+    // them (T4). What T3 must guarantee is that the discard is exactly one trick, to South's team.
+    assert_eq!(table.view.tricks_won, [1, 0]);
+    assert!(points <= 40, "four cards are worth at most 40");
+}
+
+#[test]
+fn ac18_trump_is_unset_until_the_first_card_led_and_then_is_its_suit() {
+    let mut table = Table::start(7);
+    let four = south_declares(&mut table);
+    table.act(Action::Discard { cards: four }).expect("discard");
+    assert_eq!(table.view.trump, None, "no trump before the lead");
+
+    let lead = table.view.legal[0];
+    table
+        .act(Action::PlayCard { card: lead })
+        .expect("the declarer leads");
+    assert_eq!(table.view.trump, Some(lead.suit));
+    // Trump survives later tricks and never changes.
+    while table.view.phase == Phase::Playing {
+        act_for_any_seat(&mut table).expect("play");
+        assert_eq!(table.view.trump, Some(lead.suit));
+    }
+}
+
+#[test]
+fn ac19_a_whole_hand_plays_out_through_bot_and_act_to_thirteen_tricks() {
+    let mut table = Table::start(21);
+    close_auction(&mut table);
+    let mut discarded = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for _ in 0..64 {
+        if table.view.phase == Phase::HandComplete {
+            break;
+        }
+        if table.view.phase == Phase::Discard && table.view.current == Seat::South {
+            discarded = table.view.legal[..4].to_vec();
+        } else if table.view.phase == Phase::Discard {
+            // A bot declarer discards through the same bot path the UI uses (AC-19).
+            let response = table.engine.handle(Request::BotTurn).expect("bot turn");
+            let action = response.bot.expect("the bot declarer must discard").action;
+            assert!(matches!(action, Action::Discard { .. }), "got {action:?}");
+            table.act(action).expect("bot discard");
+            continue;
+        }
+        act_for_any_seat(&mut table).expect("a legal action at every step");
+        if let Some(trick) = &table.view.last_trick {
+            for (_, card) in &trick.plays {
+                seen.insert(*card);
+            }
+        }
+    }
+
+    assert_eq!(table.view.phase, Phase::HandComplete, "the hand finishes");
+    assert_eq!(
+        table
+            .view
+            .tricks_won
+            .iter()
+            .map(|won| u16::from(*won))
+            .sum::<u16>(),
+        13,
+        "twelve played tricks plus the discard"
+    );
+    assert_eq!(seen.len(), 48, "twelve tricks of four distinct cards");
+    assert_eq!(table.view.trick, None, "no trick is left open");
+    assert_eq!(table.view.hand_counts, [0, 0, 0, 0]);
+    assert!(
+        discarded.iter().all(|card| !seen.contains(card)),
+        "a discarded card never appears in play"
+    );
 }

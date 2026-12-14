@@ -1,10 +1,11 @@
 //! Shelem rules on top of `core` (plan D1, D4).
 //!
-//! T2 implements the deal and the auction, including the forced opening bid when the first three
-//! seats pass (AC-5, AC-8…AC-13). T3 adds the widow exchange, the discard (the team's first trick)
-//! and play, T4 scoring, rotation and the 1200 target.
+//! T3 completes the hand: widow exchange, the discard as the declarer's first trick, trump from the
+//! first card led, and thirteen tricks over the shared core (AC-6…AC-23). T4 adds scoring, the
+//! summary, rotation and the 1200-point match; T10 the bidding bots.
 
 pub mod deal;
+pub mod scoring;
 pub mod state;
 pub mod view;
 
