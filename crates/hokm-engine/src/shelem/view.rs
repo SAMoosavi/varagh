@@ -27,10 +27,10 @@ impl GameState {
             legal: self.legal_cards(seat),
             hand_counts: std::array::from_fn(|index| self.hands[index].len() as u8),
             tricks_won: self.tricks_won,
-            last_hand: None,
+            last_hand: self.last_hand.clone(),
             // Present from the deal until the hand ends; the widow has no field anywhere (AC-6).
             auction: Some(self.auction_view()),
-            winner: None,
+            winner: self.winner,
         }
     }
 }

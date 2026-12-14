@@ -39,7 +39,9 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 ## Phase 1 — Contract and engine
 
-- [ ] **T1 · Scaffold + one passing test + the single wire change** — depends on none.
+- [x] **T1 · Scaffold + one passing test + the single wire change** — done 2026-12-14, commit `T1`.
+  Gate: `cargo test --workspace` 70, `pnpm lint/build/test` 61, `pnpm e2e` 33/33, fixture diff only
+  the documented fields.
   Goal: a green tree where the shared contract is widened once (plan D2), and a Shelem match can be
   started and asked for its view; no rule is implemented yet, and nothing pretends it is.
   Files: `crates/hokm-engine/src/lib.rs` (`pub mod shelem`, `SHELEM_MATCH_TARGET: u16 = 1200`,
@@ -65,7 +67,8 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   string.
   Green: the Verify block, plus `pnpm e2e` (all shipped specs) with no expectation edited.
 
-- [ ] **T2 · Engine: deal and auction, including the forced opening bid** — depends on T1.
+- [x] **T2 · Engine: deal and auction, including the forced opening bid** — done 2026-12-14.
+  Gate: `cargo test --workspace` 73, 7 new AC tests in `tests/shelem_rules_ac.rs`, lint/build/61 unit.
   Goal: a Shelem hand deals 12×4 + a 4-card widow and runs a complete auction whose legal sets are
   exactly AC-9's, with the last seat forced to open at 100 when the other three pass.
   Files: `crates/hokm-engine/src/shelem/{deal,auction,state,view}.rs`,
@@ -81,8 +84,8 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   (`no_declarer == 0`). `auction` carries `high`, `bids`, `passed`; no deal leaves a stale card.
   Green: `cargo test --workspace`, clippy, fmt (no UI touched).
 
-- [ ] **T3 · Engine: widow pickup, discard, trump from the first lead, the 13-trick ledger** —
-  depends on T2.
+- [x] **T3 · Engine: widow pickup, discard, trump from the first lead, the 13-trick ledger** —
+  done 2026-12-14, depends on T2.
   Goal: the declarer takes the widow (16 cards), discards exactly four into the ledger as the team's
   first trick, trump is set by the first card led, and the hand plays out 12 tricks on the shared
   core with no early end.
@@ -100,7 +103,8 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   end the hand; every trick resolves through `core::trick` (no re-derived winner).
   Green: `cargo test --workspace`, clippy, fmt; the existing Hokm suites still green.
 
-- [ ] **T4 · Engine: scoring, summary, rotation, target, match end** — depends on T3.
+- [x] **T4 · Engine: scoring, summary, rotation, target, match end** — done 2026-12-14, depends on
+  T3. Gate: `cargo test --workspace` 100 pass; 6 new AC tests plus the scoring unit tests.
   Goal: Shelem's hand scoring (bid floor, failed bid 0, slam 330), the full summary payload, the
   dealer rotation, and a 1200-point match that ends correctly, including the both-over case.
   Files: `crates/hokm-engine/src/shelem/{scoring,state,view}.rs`, `crates/hokm-engine/src/lib.rs`,

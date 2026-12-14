@@ -1,22 +1,21 @@
 //! Shelem state machine (plan D4): deal, auction, widow exchange, discard, play.
 //!
-//! T3 implements the exchange, the discard as the declarer's first trick, trump from the first
-//! card led, and the thirteen-trick hand over the shared trick core. T4 turns the finished hand
-//! into a score, a summary, the next dealer and the 1200-point match.
+//! T4 completes the game: the finished hand becomes a score and a full summary, the dealer rotates,
+//! and the hand that reaches 1200 ends the match (AC-21…AC-27).
 
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::api::{
     Action, AuctionView, Bid, BotObservation, BotTurn, CompletedTrick, Difficulty, EngineError,
-    Phase, TrickView,
+    HandSummary, Phase, ShelemHand, TrickView,
 };
 use crate::core::card::{Card, Suit};
-use crate::core::seat::{Seat, SEATS};
+use crate::core::seat::{Seat, Team, SEATS};
 use crate::core::trick::{is_legal, legal_cards, PlayedCard, Trick};
 use crate::rng::Rng;
 use crate::shelem::deal::{self, Hands};
-use crate::shelem::scoring::card_points;
+use crate::shelem::scoring::{self, card_points};
 
 /// The lowest opening bid (AC-9).
 pub(super) const AUCTION_MIN: u16 = 100;
@@ -48,6 +47,8 @@ pub struct GameState {
     /// The best bid so far and its holder; the view's one source for the auction (AC-8, AC-11).
     pub(super) best: Option<Bid>,
     pub(super) declarer: Option<Seat>,
+    /// The winning bid; 0 until the auction closes, and the floor the hand is scored against.
+    pub(super) bid: u16,
     /// Unset until the first card is led; then that suit is trump for the hand (A8).
     pub(super) trump: Option<Suit>,
     pub(super) trick: Trick,
@@ -59,15 +60,23 @@ pub struct GameState {
     /// Card points won per team; the dropdown's five-a-trick points are derived from `tricks_won`.
     pub(super) card_points: [u16; 2],
     pub(super) scores: [u16; 2],
+    pub(super) last_hand: Option<HandSummary>,
+    pub(super) winner: Option<Team>,
 }
 
 impl GameState {
     /// Starts a match at its first auction: the dealer is seeded, the deal is the same for the same
     /// seed, and the auction opens with the dealer's next seat (A2).
     pub fn new_match(seed: Option<u64>, difficulty: Difficulty) -> Self {
+        Self::with_target(seed, difficulty, crate::SHELEM_MATCH_TARGET)
+    }
+
+    /// The same match at a different target. `new_match` is this with `SHELEM_MATCH_TARGET`
+    /// (AC-27): one end condition, reachable in a test without playing to 1200.
+    pub fn with_target(seed: Option<u64>, difficulty: Difficulty, target: u16) -> Self {
         let seed = seed.unwrap_or_else(seed_from_clock);
         let dealer = Seat::ALL[Rng::new(seed).below(Seat::ALL.len() as u64) as usize];
-        Self::with_dealer(seed, difficulty, crate::SHELEM_MATCH_TARGET, dealer, 1)
+        Self::with_dealer(seed, difficulty, target, dealer, 1)
     }
 
     fn with_dealer(
@@ -93,6 +102,7 @@ impl GameState {
             passed: [false; SEATS],
             best: None,
             declarer: None,
+            bid: 0,
             trump: None,
             trick: Trick::new(),
             played: Vec::new(),
@@ -100,6 +110,8 @@ impl GameState {
             tricks_won: [0, 0],
             card_points: [0, 0],
             scores: [0, 0],
+            last_hand: None,
+            winner: None,
         }
     }
 
@@ -125,10 +137,9 @@ impl GameState {
             }
             Action::Discard { cards } => self.discard(cards)?,
             Action::PlayCard { card } => self.play_card(card)?,
-            // Shelem has no trump call and no hand rotation until T4.
-            Action::CallTrump { .. } | Action::BeginNextHand => {
-                return Err(EngineError::WrongPhase)
-            }
+            Action::BeginNextHand => self.begin_next_hand()?,
+            // Trump is the first card led; there is no call in Shelem (A8).
+            Action::CallTrump { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -212,6 +223,7 @@ impl GameState {
     fn close_auction(&mut self) {
         let best = self.best.expect("the auction closes only after a bid");
         self.declarer = Some(best.seat);
+        self.bid = best.amount;
         self.phase = Phase::Discard;
         self.current = best.seat;
         let widow = std::mem::take(&mut self.widow);
@@ -295,11 +307,73 @@ impl GameState {
         self.trick = Trick::new();
         self.current = winner;
 
-        // The discard plus twelve played tricks: after the thirteenth the hand is over. T4 scores
-        // it; T3 stops the play here rather than inventing a summary.
+        // The discard plus twelve played tricks: after the thirteenth the hand is over.
         if self.total_tricks() == TRICKS_IN_HAND {
-            self.phase = Phase::HandComplete;
+            self.finish_hand();
         }
+    }
+
+    /// Scores the finished hand, fills its summary and ends the match if the points just reached
+    /// the target (AC-22, AC-23, AC-25, AC-26).
+    ///
+    /// The dealer rotates one seat anticlockwise whatever the result (A2), so `last_hand` can name
+    /// who deals next even when the match is over and no further hand starts.
+    fn finish_hand(&mut self) {
+        let declarer = self
+            .declarer
+            .expect("a hand that played thirteen tricks had a declarer");
+        let hand = scoring::score_hand(self.card_points, self.tricks_won, declarer, self.bid);
+        for (total, gained) in self.scores.iter_mut().zip(hand.points) {
+            *total = total.saturating_add(gained);
+        }
+        self.last_hand = Some(HandSummary {
+            hand_no: self.hand_no,
+            tricks: self.tricks_won,
+            points: hand.points,
+            kot: None,
+            next_hakem: None,
+            next_dealer: self.dealer.next(),
+            shelem: Some(ShelemHand {
+                declarer,
+                bid: self.bid,
+                card_points: self.card_points,
+                trick_points: self.tricks_won.map(|won| u16::from(won) * 5),
+                made: hand.made,
+                slam: hand.slam,
+            }),
+        });
+        self.phase = match scoring::match_winner(self.scores, hand.points, self.target) {
+            Some(winner) => {
+                self.winner = Some(winner);
+                Phase::MatchComplete
+            }
+            None => Phase::HandComplete,
+        };
+    }
+
+    /// Deals the next hand from the same match seed, with the dealer one seat on (A2, AC-28). The
+    /// fresh hand starts 0 tricks, 16 unseen cards in the deal, and no residual auction.
+    fn begin_next_hand(&mut self) -> Result<(), EngineError> {
+        self.expect_phase(Phase::HandComplete)?;
+        self.dealer = self.dealer.next();
+        self.hand_no = self.hand_no.saturating_add(1);
+        let (hands, widow) = deal::deal(self.seed, self.hand_no, self.dealer);
+        self.phase = Phase::Auction;
+        self.current = self.dealer.next();
+        self.hands = hands;
+        self.widow = widow;
+        self.bids = [None; SEATS];
+        self.passed = [false; SEATS];
+        self.best = None;
+        self.declarer = None;
+        self.bid = 0;
+        self.trump = None;
+        self.trick = Trick::new();
+        self.played.clear();
+        self.last_trick = None;
+        self.tricks_won = [0, 0];
+        self.card_points = [0, 0];
+        Ok(())
     }
 
     fn total_tricks(&self) -> u16 {
@@ -473,5 +547,136 @@ mod tests {
         south_holds_the_contract(&mut state);
         assert!(state.widow.is_empty(), "the declarer took it");
         assert_eq!(state.hands[Seat::South as usize].len(), 16);
+    }
+}
+
+#[cfg(test)]
+mod match_tests {
+    use super::*;
+
+    /// One legal action from whichever seat is on turn, for the whole match: pass (or the minimum
+    /// bid) in the auction, the first four cards on the discard, the first legal card in play.
+    fn auto_act(state: &mut GameState) {
+        let action = match state.phase {
+            Phase::Auction => {
+                if state.may_pass() {
+                    Action::Pass
+                } else {
+                    Action::Bid {
+                        amount: state.legal_bids()[0],
+                    }
+                }
+            }
+            Phase::Discard => Action::Discard {
+                cards: state.hands[state.current as usize][..4]
+                    .try_into()
+                    .expect("the declarer holds sixteen"),
+            },
+            Phase::Playing => Action::PlayCard {
+                card: state.legal_cards(state.current)[0],
+            },
+            Phase::HandComplete | Phase::MatchComplete => return,
+            Phase::TrumpCall => unreachable!("Shelem has no trump call"),
+        };
+        state.act(state.seq, action).expect("a legal action");
+    }
+
+    #[test]
+    fn ac26_the_match_ends_on_the_hand_that_reaches_the_target_and_no_hand_starts_after() {
+        let mut state = GameState::with_target(Some(7), Difficulty::Normal, 200);
+        assert_eq!(state.target, 200);
+        let mut hands = 0;
+        while state.phase != Phase::MatchComplete {
+            hands += 1;
+            assert!(hands < 40, "the target is reached");
+            while !matches!(state.phase, Phase::HandComplete | Phase::MatchComplete) {
+                auto_act(&mut state);
+            }
+            if state.phase == Phase::HandComplete {
+                state
+                    .act(state.seq, Action::BeginNextHand)
+                    .expect("the next hand starts");
+            }
+        }
+
+        let winner = state.winner.expect("the winner is named");
+        let loser = 1 - winner.index();
+        assert!(state.scores[winner.index()] >= state.target);
+        assert!(state.scores[winner.index()] >= state.scores[loser]);
+        assert_eq!(
+            state.last_hand.as_ref().map(|hand| hand.hand_no),
+            Some(hands)
+        );
+        assert_eq!(
+            state.act(state.seq, Action::BeginNextHand),
+            Err(EngineError::WrongPhase),
+            "no further hand starts"
+        );
+    }
+
+    #[test]
+    fn ac27_the_target_is_the_shelem_constant_and_hokms_is_untouched() {
+        let state = GameState::new_match(Some(1), Difficulty::Normal);
+        assert_eq!(state.target, 1200);
+        assert_eq!(state.target, crate::SHELEM_MATCH_TARGET);
+        assert_eq!(crate::MATCH_TARGET, 7, "Hokm's target is independent");
+    }
+
+    #[test]
+    fn ac28_the_next_hand_rotates_the_dealer_and_deals_a_new_hand() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        let first: Vec<Vec<Card>> = state.hands.to_vec();
+        let dealer = state.dealer;
+        while !matches!(state.phase, Phase::HandComplete | Phase::MatchComplete) {
+            auto_act(&mut state);
+        }
+        let scores = state.scores;
+        if state.phase == Phase::MatchComplete {
+            // A 1200-point first hand is impossible; the guard keeps the test honest if it changes.
+            return;
+        }
+        state
+            .act(state.seq, Action::BeginNextHand)
+            .expect("the next hand starts");
+
+        assert_eq!(state.phase, Phase::Auction);
+        assert_eq!(state.hand_no, 2);
+        assert_eq!(state.dealer, dealer.next(), "the deal rotates one seat");
+        assert_eq!(
+            state.current,
+            state.dealer.next(),
+            "the new dealer's next bids"
+        );
+        assert_eq!(state.scores, scores, "the match score carries over");
+        assert_eq!(state.tricks_won, [0, 0]);
+        assert_eq!(state.auction_view().high, None);
+        assert_eq!(state.widow.len(), 4);
+        assert_eq!(
+            state.hands.iter().map(Vec::len).collect::<Vec<_>>(),
+            [12, 12, 12, 12]
+        );
+        assert_ne!(state.hands.to_vec(), first, "a new hand, not the same one");
+        assert_eq!(state.last_hand.as_ref().map(|hand| hand.hand_no), Some(1));
+    }
+
+    #[test]
+    fn ac23_a_slam_hand_pays_330_and_the_summary_names_it() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        // A hand in progress that the declarer's team swept: set the ledger the rule reads.
+        state.declarer = Some(Seat::South);
+        state.bid = 165;
+        state.tricks_won = [13, 0];
+        state.card_points = [100, 0];
+        state.finish_hand();
+
+        assert_eq!(state.scores, [330, 0]);
+        let hand = state.last_hand.as_ref().expect("a summary");
+        assert_eq!(hand.points, [330, 0]);
+        assert_eq!(hand.tricks, [13, 0]);
+        let shelem = hand.shelem.as_ref().expect("the Shelem row");
+        assert!(shelem.slam && shelem.made);
+        assert_eq!(shelem.bid, 165);
+        assert_eq!(shelem.trick_points, [65, 0]);
+        assert_eq!(shelem.card_points, [100, 0]);
     }
 }

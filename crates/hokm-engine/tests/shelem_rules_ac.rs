@@ -447,3 +447,120 @@ fn ac19_a_whole_hand_plays_out_through_bot_and_act_to_thirteen_tricks() {
         "a discarded card never appears in play"
     );
 }
+
+// --- T4: scoring, the summary and the match ---------------------------------------------------
+
+/// Plays one whole hand from the opening auction to its summary, through `act` and `bot_turn`.
+fn play_hand(table: &mut Table) {
+    close_auction(table);
+    for _ in 0..80 {
+        if matches!(table.view.phase, Phase::HandComplete | Phase::MatchComplete) {
+            return;
+        }
+        // A bot declarer discards through the same bot path the UI uses (AC-19).
+        if table.view.phase == Phase::Discard && table.view.current != Seat::South {
+            let response = table.engine.handle(Request::BotTurn).expect("bot turn");
+            let action = response.bot.expect("the bot declarer must discard").action;
+            table.act(action).expect("bot discard");
+            continue;
+        }
+        act_for_any_seat(table).expect("a legal action at every step");
+    }
+    panic!("the hand did not finish");
+}
+
+fn summary(table: &Table) -> &hokm_engine::api::HandSummary {
+    table
+        .view
+        .last_hand
+        .as_ref()
+        .expect("a finished hand has a summary")
+}
+
+#[test]
+fn ac21_a_hand_is_165_points_and_a_slam_is_330() {
+    for seed in 0..12 {
+        let mut table = Table::start(seed);
+        play_hand(&mut table);
+        let hand = summary(&table);
+        let shelem = hand.shelem.as_ref().expect("the Shelem row");
+        let total: u16 = hand.points.iter().sum();
+        if shelem.slam {
+            assert_eq!(total, 330, "seed {seed}: a slam pays 330");
+            continue;
+        }
+        assert!(total <= 165, "seed {seed}: at most the points in play");
+        if shelem.made {
+            assert_eq!(total, 165, "seed {seed}: a made hand splits the 165");
+        }
+        let raw: u16 =
+            shelem.card_points.iter().sum::<u16>() + shelem.trick_points.iter().sum::<u16>();
+        assert_eq!(raw, 165, "seed {seed}: the ledger holds all 165 points");
+    }
+}
+
+#[test]
+fn ac22_the_bid_is_a_floor_a_failure_scores_zero_and_the_opponents_keep_their_raw() {
+    for seed in 0..16 {
+        let mut table = Table::start(seed);
+        play_hand(&mut table);
+        let hand = summary(&table);
+        let shelem = hand.shelem.as_ref().expect("the Shelem row");
+        let team = shelem.declarer.team().index();
+        let other = 1 - team;
+        let raw = [
+            shelem.card_points[0] + shelem.trick_points[0],
+            shelem.card_points[1] + shelem.trick_points[1],
+        ];
+        if shelem.slam {
+            assert_eq!(hand.points[team], 330);
+            assert_eq!(hand.points[other], 0);
+            continue;
+        }
+        assert_eq!(
+            hand.points[other], raw[other],
+            "seed {seed}: the opponents always score what they made"
+        );
+        if shelem.made {
+            assert!(raw[team] >= shelem.bid, "seed {seed}");
+            assert_eq!(
+                hand.points[team], raw[team],
+                "the bid is a floor, not a bonus"
+            );
+        } else {
+            assert!(raw[team] < shelem.bid, "seed {seed}");
+            assert_eq!(hand.points[team], 0, "a failed contract scores nothing");
+        }
+    }
+}
+
+#[test]
+fn ac25_the_summary_adds_up_to_the_scoreboard_and_names_the_contract() {
+    let mut table = Table::start(7);
+    let before = table.view.scores;
+    play_hand(&mut table);
+    let hand = summary(&table).clone();
+    let shelem = hand.shelem.expect("the Shelem row");
+
+    assert_eq!(hand.hand_no, 1);
+    assert_eq!(
+        hand.tricks.iter().map(|won| u16::from(*won)).sum::<u16>(),
+        13
+    );
+    assert_eq!(table.view.scores[0] - before[0], hand.points[0]);
+    assert_eq!(table.view.scores[1] - before[1], hand.points[1]);
+    for team in 0..2 {
+        assert_eq!(
+            shelem.card_points[team] + shelem.trick_points[team],
+            shelem.card_points[team] + 5 * u16::from(hand.tricks[team]),
+            "trick points are five a trick"
+        );
+    }
+    assert!(shelem.bid >= 100 && shelem.bid <= 165);
+    assert!(
+        hand.next_dealer == table.view.dealer.next(),
+        "the deal rotates one seat"
+    );
+    assert_eq!(table.view.hakem, None, "Shelem has no hâkem");
+    assert_eq!(hand.kot, None, "Shelem has no kot");
+}
