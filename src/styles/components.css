@@ -894,6 +894,109 @@
   box-shadow: var(--shadow-sheet);
 }
 
+/* auction: the shipped sheet chrome, one full-size tap per legal bid (plan D7, AC-8…AC-15) */
+.auction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-inline: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-sheet);
+  background: var(--surface-felt-edge);
+  box-shadow: var(--shadow-sheet);
+  text-align: center;
+}
+
+.auction__title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.auction__turn {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.auction__best {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Four seats in play order, name over value: a word each, never colour alone (AC-8, AC-37). */
+.auction__seats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auction__seat {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2px;
+  border-bottom: 2px solid transparent;
+}
+
+.auction__seat[data-current='true'] {
+  border-bottom-color: var(--control-line);
+}
+
+.auction__name {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.auction__value {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Six columns: fourteen opening values in three rows inside the 328 px content width. */
+.auction__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.auction__bid,
+.auction__pass {
+  min-height: var(--tap-min);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-card);
+  background: var(--surface-felt);
+  color: var(--text-on-felt);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.auction__pass {
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.auction__bid:disabled,
+.auction__pass:disabled {
+  border-color: var(--surface-line);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.auction__forced {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .trump-choose__title,
 .hand-panel__title {
   margin: 0;

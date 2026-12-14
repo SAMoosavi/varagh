@@ -16,6 +16,16 @@ export const en = {
 
   'table.title': 'Hokm',
 
+  'auction.title': 'Auction',
+  'auction.turn': '{name} is bidding',
+  'auction.yourTurn': 'Your turn to bid',
+  'auction.best': 'Highest bid',
+  'auction.noBid': 'No bid yet',
+  'auction.passed': 'Passed',
+  'auction.waiting': '—',
+  'auction.pass': 'Pass',
+  'auction.forced': 'Everyone passed — the last seat must open at 100.',
+
   'seat.you': 'You',
   'seat.partner': 'Partner',
   // Sample opponents. Seats mirror in RTL, so no seat label may encode a direction (design brief).
@@ -109,6 +119,9 @@ export const en = {
   // src/game/announce.ts, so the whole sentence still lives in the dictionary.
   'announce.trump': 'Trump is {suit}.',
   'announce.yourTurn': 'Your turn.',
+  'announce.bid': '{name} bid {value}.',
+  'announce.pass': '{name} passed.',
+  'announce.contract': '{name} won the auction at {value}.',
   'announce.trick': '{seat} won the trick for {team}. Tricks: {tricks}.',
   'announce.teamYou': 'your team',
   'announce.teamThem': 'the opponents',

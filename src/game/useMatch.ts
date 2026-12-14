@@ -31,7 +31,10 @@ export interface Match {
  *  included: the fourth card fades in for 140 ms, so 600 ms of *legible* hold needs the extra beat. */
 const HOLD_MS = 740
 
-const isTurnPhase = (phase: Phase): boolean => phase === 'trump_call' || phase === 'playing'
+// A phase in which a seat is on turn and a decision is owed: Shelem's own two included, so a bot
+// bids, passes and discards through the same loop it plays with (plan D7, AC-19).
+const isTurnPhase = (phase: Phase): boolean =>
+  phase === 'trump_call' || phase === 'playing' || phase === 'auction' || phase === 'discard'
 
 const messageOf = (reason: unknown): string =>
   reason instanceof Error ? reason.message : String(reason)

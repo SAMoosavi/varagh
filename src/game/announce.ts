@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DICTS, type Key, type Locale } from '../i18n'
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
-import type { MatchView } from '../ipc/types'
+import { SEATS, type MatchView } from '../ipc/types'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from './seats'
 
 /** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
@@ -40,6 +40,37 @@ export function announcementOf(
       ourScore: formatNumber(ofTeam(next.scores, myTeam), locale),
       theirScore: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
     }, locale)
+  }
+
+  // The auction: one sentence per bid or pass, and the contract itself when it closes (AC-41).
+  if (next.auction !== null && previous.auction !== null) {
+    for (let index = 0; index < SEATS.length; index += 1) {
+      const seat = SEATS[index]
+      const was = previous.auction.bids[index]
+      const now = next.auction.bids[index]
+      if (seat === undefined || now === undefined) continue
+      if (now !== null && now !== was) {
+        return fill(
+          'announce.bid',
+          { name: say(NAME_OF[seat]), value: formatNumber(now, locale) },
+          locale,
+        )
+      }
+      if (next.auction.passed[index] === true && previous.auction.passed[index] !== true) {
+        return fill('announce.pass', { name: say(NAME_OF[seat]) }, locale)
+      }
+    }
+    const closed = previous.auction.declarer === null && next.auction.declarer !== null
+    if (closed && next.auction.high !== null) {
+      return fill(
+        'announce.contract',
+        {
+          name: say(NAME_OF[next.auction.declarer ?? next.auction.high.seat]),
+          value: formatNumber(next.auction.high.amount, locale),
+        },
+        locale,
+      )
+    }
   }
 
   if (previous.trump === null && next.trump !== null) {

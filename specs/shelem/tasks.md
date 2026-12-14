@@ -164,7 +164,10 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   exactly as shipped; no engine request is sent by choosing a game.
   Green: all commands; the shipped Hokm e2e unchanged and passing.
 
-- [ ] **T7 · Auction screen and session wiring** — depends on T6.
+- [x] **T7 · Auction screen and session wiring** — done 2026-12-14 (commit `T7`), depends on T6.
+  Gate: `shelem` 12/12 (structure, legal set exactly, keyboard bid, 165 closing, bot pacing, 360×640
+  fit, fa switch, axe 0 in en+fa); Hokm unchanged. Residual: no deterministic UI fixture for the
+  forced-opening panel — asserted from the engine's data when reached.
   Goal: a fully playable auction on the shipped board — turn, best bid and holder, every seat's
   action, the exact legal sit, the forced-opening line, and announcements — one tap per bid at
   360×640.

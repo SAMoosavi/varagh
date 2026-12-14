@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { SuitGlyph, SUITS, type Card } from '../cards'
+import { AuctionPanel } from '../components/AuctionPanel'
 import { HandSummaryPanel } from '../components/HandSummaryPanel'
 import { PauseSheet } from '../components/PauseSheet'
 import type { SeatInfo, SeatPosition } from '../components/Seat'
@@ -106,6 +107,15 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       </p>
     )
 
+  const auction =
+    view.phase === 'auction' ? (
+      <AuctionPanel
+        view={view}
+        onBid={(amount) => match.act({ type: 'bid', amount })}
+        onPass={() => match.act({ type: 'pass' })}
+      />
+    ) : null
+
   const trumpChooser =
     view.phase === 'trump_call' && view.current === view.you ? (
       <section className="trump-choose" data-testid="trump-choose" aria-labelledby="trump-title">
@@ -198,7 +208,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         prompt={
           <>
             {error}
-            {trumpChooser ?? handDone}
+            {auction ?? trumpChooser ?? handDone}
           </>
         }
         seq={view.seq}

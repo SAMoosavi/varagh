@@ -17,6 +17,16 @@ export const fa: Dict = {
 
   'table.title': 'حکم',
 
+  'auction.title': 'مزایده',
+  'auction.turn': 'نوبت {name}',
+  'auction.yourTurn': 'نوبت شما برای اعلام',
+  'auction.best': 'بالاترین اعلام',
+  'auction.noBid': 'هنوز اعلامی نشده',
+  'auction.passed': 'گذشت',
+  'auction.waiting': '—',
+  'auction.pass': 'گذشت',
+  'auction.forced': 'همه گذشتند — نفر آخر باید با ۱۰۰ شروع کند.',
+
   'seat.you': 'شما',
   'seat.partner': 'هم‌تیمی',
   'seat.opponentLeft': 'آرش',
@@ -102,6 +112,9 @@ export const fa: Dict = {
 
   'announce.trump': 'حکم {suit} است.',
   'announce.yourTurn': 'نوبت شماست.',
+  'announce.bid': '{name} {value} اعلام کرد.',
+  'announce.pass': '{name} گذشت.',
+  'announce.contract': '{name} با {value} برندهٔ مزایده شد.',
   'announce.trick': '{seat} دست را برای {team} برد. دست‌ها: {tricks}.',
   'announce.teamYou': 'تیم شما',
   'announce.teamThem': 'تیم مقابل',
