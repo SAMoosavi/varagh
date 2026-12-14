@@ -334,7 +334,8 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 ## Phase 5 — Verification and release evidence
 
-- [ ] **T13 · Final verification sweep + step report** — depends on T5, T9, T10, T11, T12.
+- [x] **T13 · Final verification sweep + step report** — done 2026-12-14, merged as `5c2be1f`
+  (PR #1), depends on T5, T9, T10, T11, T12.
   Goal: one command block reproduces every green gate on the frozen tree, the report states what is
   verified here versus deferred, and the device script is ready.
   Files: `reports/02-shelem-v1.md` plus any fix the sweep surfaces.
