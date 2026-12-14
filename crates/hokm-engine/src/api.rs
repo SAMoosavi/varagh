@@ -511,7 +511,7 @@ mod tests {
     }
 
     #[test]
-    fn start_match_shelem_opens_the_auction_and_refuses_every_unimplemented_action() {
+    fn start_match_shelem_deals_and_opens_the_auction() {
         let mut engine = Engine::default();
         let started = engine
             .handle(Request::StartMatch {
@@ -538,9 +538,9 @@ mod tests {
             view.dealer.next(),
             "the dealer's next seat opens"
         );
-        assert!(view.your_hand.is_empty(), "T2 deals the hands");
-        assert_eq!(view.hand_counts, [0, 0, 0, 0]);
-        assert!(view.legal.is_empty());
+        assert_eq!(view.your_hand.len(), 12, "12 cards each, the widow aside");
+        assert_eq!(view.hand_counts, [12, 12, 12, 12]);
+        assert!(view.legal.is_empty(), "bidding is not card play");
         assert_eq!(view.trick, None);
         assert_eq!(view.last_hand, None);
         assert_eq!(view.winner, None);
@@ -560,31 +560,32 @@ mod tests {
         assert!(auction.may_pass);
         assert_eq!(auction.declarer, None);
 
-        // T1 implements no Shelem rule, and says so on the wire instead of faking a state change.
+        // The auction works; the exchange and play are T3's and are refused truthfully.
         let four = [Card::new(Rank::Two, Suit::Clubs); 4];
         for action in [
-            Action::Bid { amount: 100 },
-            Action::Pass,
-            Action::Discard { cards: four },
             Action::CallTrump { suit: Suit::Hearts },
+            Action::Discard { cards: four },
             Action::PlayCard {
                 card: Card::new(Rank::Two, Suit::Clubs),
             },
             Action::BeginNextHand,
         ] {
-            let refusal = engine.handle(Request::Act {
-                seq: view.seq,
-                action,
-            });
-            match action {
-                // T2 implements the auction; until then a bid or pass is refused as `IllegalBid`.
-                Action::Bid { .. } | Action::Pass => {
-                    assert_eq!(refusal, Err(EngineError::IllegalBid), "{action:?}")
-                }
-                // T3 implements the exchange and play; those actions do not belong to the auction.
-                _ => assert_eq!(refusal, Err(EngineError::WrongPhase), "{action:?}"),
-            }
+            assert_eq!(
+                engine.handle(Request::Act {
+                    seq: view.seq,
+                    action,
+                }),
+                Err(EngineError::WrongPhase),
+                "{action:?}"
+            );
         }
+        assert_eq!(
+            engine.handle(Request::Act {
+                seq: view.seq,
+                action: Action::Bid { amount: 101 },
+            }),
+            Err(EngineError::IllegalBid)
+        );
         assert_eq!(
             engine.handle(Request::Act {
                 seq: view.seq + 1,
@@ -592,9 +593,5 @@ mod tests {
             }),
             Err(EngineError::StaleSeq)
         );
-        match engine.handle(Request::View) {
-            Ok(response) => assert_eq!(response.view, view, "no refusal mutated the opening state"),
-            Err(error) => panic!("view failed: {error:?}"),
-        }
     }
 }

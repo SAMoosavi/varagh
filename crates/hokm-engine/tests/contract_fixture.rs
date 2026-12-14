@@ -139,7 +139,8 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     assert_eq!(shelem.scores, [0, 0]);
     assert_eq!(shelem.hakem, None);
     assert_eq!(shelem.current, shelem.dealer.next());
-    assert!(shelem.your_hand.is_empty());
+    assert_eq!(shelem.your_hand.len(), 12, "the deal gives twelve cards");
+    assert_eq!(shelem.hand_counts, [12, 12, 12, 12]);
     let auction = shelem.auction.as_ref().expect("Shelem shows an auction");
     assert_eq!(auction.high, None);
     assert_eq!(auction.bids, [None; 4]);

@@ -10277,13 +10277,62 @@
         "current": "south",
         "trick": null,
         "last_trick": null,
-        "your_hand": [],
+        "your_hand": [
+          {
+            "rank": "3",
+            "suit": "hearts"
+          },
+          {
+            "rank": "2",
+            "suit": "spades"
+          },
+          {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "K",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          {
+            "rank": "3",
+            "suit": "spades"
+          },
+          {
+            "rank": "Q",
+            "suit": "spades"
+          },
+          {
+            "rank": "2",
+            "suit": "hearts"
+          },
+          {
+            "rank": "6",
+            "suit": "diamonds"
+          },
+          {
+            "rank": "A",
+            "suit": "spades"
+          }
+        ],
         "legal": [],
         "hand_counts": [
-          0,
-          0,
-          0,
-          0
+          12,
+          12,
+          12,
+          12
         ],
         "tricks_won": [
           0,
