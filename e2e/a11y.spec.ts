@@ -470,9 +470,14 @@ test('a Shelem match runs from deal to match end on the keyboard alone, pause in
   await expect(page.getByTestId('table')).toBeVisible()
 
   const tabTo = async (selector: string, presses = 90): Promise<boolean> => {
+    const on = async (): Promise<boolean> =>
+      page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector)
+    // A panel that already placed focus (the bid grid, the exchange's first card) needs no Tab:
+    // pressing one anyway would walk off the target and back around the whole board.
+    if (await on()) return true
     for (let press = 0; press < presses; press += 1) {
       await page.keyboard.press('Tab')
-      if (await page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector)) return true
+      if (await on()) return true
     }
     return false
   }

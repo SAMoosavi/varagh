@@ -217,7 +217,7 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 - [x] **T9 · Shelem header, hand summary, match end and rematch** — done 2026-12-14, depends on T8.
   Gate: `pnpm lint`, `pnpm build`, `pnpm test` 67, `pnpm e2e` 54/54 twice, `cargo test --workspace`
-  110, clippy/fmt clean.
+  105, clippy/fmt clean.
   Goal: the contract is readable all hand (declarer, bid, both teams' tricks), the summary's rows
   add up to the scoreboard change, and a real 1200 match ends with Play again / Menu.
   Files: `src/screens/Match.tsx` (header second line), `src/components/Header.tsx` (node title),
@@ -251,7 +251,7 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 - [x] **T10 · Bots that bid and play + the Shelem strength simulation** — done 2026-12-14 (commit
   `b1453e9`), depends on T4; taken before T7 because an auction with no bot bid stalls the board.
   Gate: at 1000 deals normal:easy 83.6%, hard:normal 57.9%, hard:easy 84.3%, CIs clear of 50%,
-  `illegal`/`no_decl`/`no_out` 0, two runs identical; workspace 110; clippy/fmt clean.
+  `illegal`/`no_decl`/`no_out` 0, two runs identical; workspace 105; clippy/fmt clean.
   Goal: all three levels bid legally and differently (shared estimator, level-tuned aggression) and
   the release sim proves the AC-30 ladder, made-rate and mean bid with zero illegal moves, zero
   stalls and byte-identical reruns.
@@ -275,7 +275,7 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 - [x] **T11 · Language, RTL, accessibility, keyboard, axe for every Shelem phase** — done
   2026-12-14, depends on T7, T8, T9.
-  Gate: `pnpm e2e` 59/59, `pnpm lint`, `pnpm build`, `pnpm test` 67, `cargo test --workspace` 110,
+  Gate: `pnpm e2e` 59/59 (60/60 after T12), `pnpm lint`, `pnpm build`, `pnpm test` 67, `cargo test --workspace` 105,
   clippy/fmt clean.
   Goal: the shipped a11y and i18n bar holds on auction, exchange, play, summary and end screen, in
   both languages, by keyboard alone.
@@ -353,6 +353,27 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   bundle audit, and a numbered device checklist for T14; every gate in the block is green in one
   run, or the report says which one is not and why (no unverified claim).
   Green: this task *is* the gate.
+
+### T13 review outcome (2026-12-14)
+
+`code-qa` PASS on all seven gates; `reviewer` PASS (0 blockers, 0 majors) — `reviews/shelem-v1-review.md`.
+Fixed on the branch: the `Session::bot_turn` comment that said an auction offers nothing, the two AC
+citations in `api.rs` (AC-32, not AC-25/AC-30), the fresh-match guard in `announce.ts` (hand 1 + seq 0,
+which named Hokm's opening phase), and the auction→exchange focus hand-off (AC-40: the first card is
+focused when the exchange opens, so the keyboard player does not Tab the whole board; `tabTo` in the
+a11y spec now honours a focus a panel already placed instead of walking off it). The report stopped
+claiming the sim's `no_decl`/`no_out` columns as evidence: they cannot be non-zero today.
+
+**Deferred to a follow-up step (bot strength, not correctness — each needs a fresh 1000-deal
+calibration, which is T10's gate and would otherwise be re-opened on a frozen branch):**
+- `discard_choice` scores by card points only, so it can shed three cards of the suit it just named
+  trump instead of keeping suit tops (plan D8 wording).
+- hard's `unseen_cards` still contains the declarer's own four discards, so its belief state is wrong
+  for exactly the seat that has to judge the contract. The fix needs a field on `BotObservation`, which
+  T10 asserts it does not have; that invariant is the thing to re-decide first.
+- hard's rollout maximises tricks, not points, where D8 promised points over tricks.
+- `finish_hand` returning `Result` so the sim's two zero-columns mean something.
+- the declarer's first lead does not take focus after the discard is confirmed.
 
 ## Phase 6 — User UAT (user, not a developer task)
 

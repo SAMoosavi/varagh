@@ -160,7 +160,7 @@ pub struct TrickView {
     pub plays: Vec<(Seat, Card)>,
 }
 
-/// A bot's move, ready for the UI to present after `think_ms` (AC-25, AC-30).
+/// A bot's move, ready for the UI to present after `think_ms` (AC-32).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BotTurn {
     pub seat: Seat,
@@ -256,9 +256,9 @@ impl Session {
         }
     }
 
-    /// One bot decision for the seat on turn. Shelem's discard and card decisions come from its own
-    /// state; its bidding is T10's, so an auction turn still offers nothing. Polling stays the same
-    /// pure, idempotent read in both games.
+    /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
+    /// bid or a pass, a discard and a card from its own state (T10). Polling stays the same pure,
+    /// idempotent read in both games.
     fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
             Self::Hokm(state) => bot_turn(state, seat, level),
@@ -299,7 +299,7 @@ pub fn bot_turn(state: &GameState, seat: Seat, level: Difficulty) -> Option<BotT
     })
 }
 
-/// Presentation time for one decision, in `350..=1500` ms (AC-30, assumption A7).
+/// Presentation time for one decision, in `350..=1500` ms (AC-32, assumption A7).
 ///
 /// Engine-owned so it is testable over 10⁴ samples in Rust, and a pure function of the decision's
 /// address, so a repeated `bot_turn` never changes how long the UI waits.

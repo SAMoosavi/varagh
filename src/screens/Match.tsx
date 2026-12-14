@@ -74,6 +74,19 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   })
   const chosen = choice.hand === exchange ? choice.cards : []
 
+  // AC-40: the auction panel takes focus in on every turn, so it has to hand it on when it closes.
+  // Entering the exchange otherwise leaves focus on <body>, and a keyboard player has to Tab the
+  // whole board to reach the sixteen cards. Placed above the early returns, like every hook.
+  const phase = view?.phase ?? null
+  const current = view?.current ?? null
+  const focusedPhase = useRef<typeof phase>(phase)
+  useEffect(() => {
+    const previous = focusedPhase.current
+    focusedPhase.current = phase
+    if (previous === 'discard' || phase !== 'discard' || current !== view?.you) return
+    document.querySelector<HTMLButtonElement>('[data-testid="hand-rail"] .card-button')?.focus()
+  }, [phase, current, view])
+
   // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
   if (view === null && match.starting) {
     return (

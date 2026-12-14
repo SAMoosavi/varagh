@@ -147,9 +147,10 @@ export function useAnnouncement(view: MatchView | null): string {
 
   if (view !== seen) {
     setSeen(view)
-    // A new match after a finished one is a fresh board, not a transition to narrate.
+    // A new match after a finished one is a fresh board, not a transition to narrate. Hand 1 with
+    // no action taken yet says that in both games, without naming either game's opening phase.
     if (view !== null && seen !== null) {
-      if (view.phase === 'trump_call' && view.hand_no === 1 && view.seq === 0) setLast(null)
+      if (view.hand_no === 1 && view.seq === 0) setLast(null)
       else if (announcementOf(seen, view, locale) !== null) setLast({ before: seen, after: view })
     }
   }
