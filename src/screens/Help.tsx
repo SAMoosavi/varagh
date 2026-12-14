@@ -42,7 +42,7 @@ const HOKM: ProseGroup = {
   ],
 }
 
-// research/card-games-rules.md, "Shelem (Rok)"; v1 ships it as reference text only (AC-42).
+// research/card-games-rules.md, "Shelem (Rok)"; every sentence maps to a shipped rule and an AC.
 const SHELEM: ProseGroup = {
   id: 'help-shelem',
   title: 'help.shelem.title',
@@ -71,14 +71,19 @@ const VOCABULARY: ReadonlyArray<VocabularyRow> = [
   { fa: 'شاه', latin: 'shâh', sense: 'help.vocab.king' },
   { fa: 'بی‌بی', latin: 'bibi', sense: 'help.vocab.queen' },
   { fa: 'سرباز', latin: 'sarbâz', sense: 'help.vocab.jack' },
+  // Shelem's own words, spelled as the board spells them (AC-45).
+  { fa: 'حراج', latin: 'haraj', sense: 'help.vocab.haraj' },
+  { fa: 'زمین', latin: 'zamin', sense: 'help.vocab.zamin' },
+  { fa: 'اعلام‌کننده', latin: 'elâm-konande', sense: 'help.vocab.declarer' },
+  { fa: 'پاس', latin: 'pâs', sense: 'help.vocab.pas' },
+  { fa: 'رسید / نرسید', latin: 'resid / naresid', sense: 'help.vocab.result' },
 ]
 
-function Prose({ group, badge }: { group: ProseGroup; badge?: string }) {
+function Prose({ group }: { group: ProseGroup }) {
   return (
     <>
       <h2 className="help__part" id={group.id}>
         {t(group.title)}
-        {badge === undefined ? null : <span className="help__badge">{badge}</span>}
       </h2>
       {group.sections.map((section) => (
         <section key={section.id} id={section.id} className="help__section">
@@ -155,7 +160,7 @@ export function Help({ onBack }: HelpProps) {
           </tbody>
         </table>
 
-        <Prose group={SHELEM} badge={t('help.shelem.comingSoon')} />
+        <Prose group={SHELEM} />
       </article>
     </main>
   )

@@ -380,7 +380,7 @@ test('switching language mid-auction translates every label and keeps the auctio
   await sheet.getByRole('button', { name: 'ادامه' }).click()
   await expect(sheet).toBeHidden()
 
-  await expect(page.getByTestId('auction')).toContainText('مزایده')
+  await expect(page.getByTestId('auction')).toContainText('حراج')
   await expect(page.getByTestId('auction-turn')).toHaveText('نوبت شما برای اعلام')
   await expect(page.getByTestId('auction-pass')).toHaveText('گذشت')
   // Persian digits on the ladder, and the same value underneath.
@@ -428,7 +428,7 @@ test('the auction has no WCAG 2.2 AA violation in either language (AC-46)', asyn
   await sheet.getByRole('button', { name: 'فارسی' }).click()
   await sheet.getByRole('button', { name: 'ادامه' }).click()
   await expect(sheet).toBeHidden()
-  await expect(page.getByTestId('auction')).toContainText('مزایده')
+  await expect(page.getByTestId('auction')).toContainText('حراج')
   expect(await wcagViolations(page), 'auction, fa').toEqual([])
 })
 
@@ -984,7 +984,7 @@ test('Persian digits reach every new number and the score stays a bidi island (A
   const opened = await ourAuctionTurn(page)
 
   await switchLanguage(page, 'فارسی', 'ادامه')
-  await expect(page.getByTestId('auction')).toContainText('مزایده')
+  await expect(page.getByTestId('auction')).toContainText('حراج')
 
   // Every rung of the ladder is Persian, over the engine's own amounts.
   const ladder = await page.getByTestId('auction-bid').allTextContents()

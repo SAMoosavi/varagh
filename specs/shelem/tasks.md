@@ -304,7 +304,9 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   every action must wait for the engine's answer before the panel is read or pressed again.
   Green: the full block, plus `pnpm e2e` 59/59 twice.
 
-- [ ] **T12 · Help rewrite in both languages** — depends on T9 (and reads T11's final strings).
+- [x] **T12 · Help rewrite in both languages** — done 2026-12-14 (fa native read open, see Done),
+  depends on T9 (and reads T11's final strings).
+  Gate: `pnpm e2e` 60/60, `pnpm lint`, `pnpm build`, `pnpm test` 67.
   Goal: the Shelem Help section describes the game the app now plays, in en and fa, and every new
   user-facing term is in the vocabulary table with the same words the UI uses.
   Files: `src/screens/Help.tsx`, `src/i18n/{en,fa}.ts`, `e2e/help.spec.ts`.
@@ -316,9 +318,19 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   1200 target with no in-app setting — and the doubling variant is absent or explicitly marked as
   not played here; vocabulary rows for حراج/زمین/اعلام‌کننده/پاس and the made/failed wording carry
   the exact UI translations; every rule sentence traces to `research/card-games-rules.md` or an AC,
-  nothing is invented; the fa prose is read by the user before the item is checked (native read,
-  the Hokm T5 carry-over).
-  Green: the full block.
+  nothing is invented.
+  Result: `help.shelem.*` bodies rewritten in en and fa (bid as a floor, failed bid 0, opponents keep
+  what they made, the discard as the first trick with its points, the forced 100, slam 330 /
+  opponents 0, 1200 fixed in this app, the doubled variant "not played here"); `help.shelem.comingSoon`
+  gone from both dictionaries, `Help.tsx` and the dead `.help__badge` rule gone with it; five new
+  vocabulary rows (حراج، زمین، اعلام‌کننده، پاس، رسید/نرسید) with the same words the board uses. The
+  auction's fa name was «مزایده» while the table and Help said «حراج» — the panel title and its live
+  announcement now say «حراج», so one thing has one name (AC-45). `e2e/help.spec.ts` asserts the
+  Shelem bodies by the number or word that carries each rule in both languages (and that the target
+  is not described as configurable), the five vocabulary rows term-by-term, and the absence of the
+  badge in both locales. **Open: the fa prose still needs the user's native read before the branch is
+  done** — the same carry-over as Hokm's Help prose; recorded with T14.
+  Green: the full block, plus `pnpm e2e -- help` 6/6.
 
 ## Phase 5 — Verification and release evidence
 

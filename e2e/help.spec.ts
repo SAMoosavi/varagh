@@ -4,7 +4,27 @@ import { expect, type Page, test } from '@playwright/test'
 test.use({ locale: 'en-US' })
 
 const TAP_MIN = 44
-const TERMS = ['حاکم', 'حکم', 'کت', 'حکم‌کتی', 'دل', 'خشت', 'پیک', 'گشنیز', 'آس', 'شاه', 'بی‌بی', 'سرباز']
+const TERMS = [
+  'حاکم',
+  'حکم',
+  'کت',
+  'حکم‌کتی',
+  'دل',
+  'خشت',
+  'پیک',
+  'گشنیز',
+  'آس',
+  'شاه',
+  'بی‌بی',
+  'سرباز',
+  // Shelem's own words (AC-45).
+  'حراج',
+  'زمین',
+  'اعلام‌کننده',
+  'پاس',
+  'رسید',
+  'نرسید',
+]
 
 const help = (page: Page) => page.getByTestId('help')
 
@@ -53,7 +73,7 @@ test('pause → help → back returns to the pause sheet (AC-40, AC-44)', async 
   expect(page.url()).toContain('#/pause')
 })
 
-test('help scrolls to the bottom at 360x640 in en and fa, Shelem marked coming soon (AC-44, AC-42)', async ({
+test('help scrolls to the bottom at 360x640 in en and fa, with no coming-soon badge (AC-43, AC-44)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 })
@@ -71,7 +91,9 @@ test('help scrolls to the bottom at 360x640 in en and fa, Shelem marked coming s
   expect(chrome.sticky, 'index bar stays put while the page scrolls').toBe('sticky')
   expect(chrome.overflow, 'index is a scrollable strip').toBe('auto')
 
-  await expect(page.getByText('Coming soon')).toBeVisible()
+  // AC-43: Shelem is a game the app plays, so the badge and its word are gone.
+  await expect(page.locator('.help__badge')).toHaveCount(0)
+  await expect(page.getByText('Coming soon')).toHaveCount(0)
   await help(page).evaluate((element) => element.scrollTo(0, element.scrollHeight))
   await expect(page.locator('#help-shelem-score')).toBeInViewport()
 
@@ -87,7 +109,7 @@ test('help scrolls to the bottom at 360x640 in en and fa, Shelem marked coming s
 
   expect(await horizontalOverflow(page), 'no sideways scroll in fa').toBeLessThanOrEqual(1)
   await expect(page.locator('#help-deal p')).toContainText('۵۲')
-  await expect(page.getByText('به‌زودی')).toBeVisible()
+  await expect(page.getByText('به‌زودی')).toHaveCount(0)
 
   await help(page).evaluate((element) => element.scrollTo(0, element.scrollHeight))
   await expect(page.locator('#help-shelem-score')).toBeInViewport()
@@ -120,14 +142,68 @@ test('the section index navigates, and Back mirrors with the locale (AC-42, AC-4
   expect(await backSide(page), 'back mirrors to the inline start (right in fa)').toBe('right')
 })
 
-test('the vocabulary table carries the researched terms and four suit glyphs (AC-43, AC-11)', async ({
+test('the vocabulary table carries the researched terms and four suit glyphs (AC-43, AC-45, AC-11)', async ({
   page,
 }) => {
   await openHelpFromMenu(page)
   const table = page.locator('.help__vocab')
-  await expect(table.locator('tbody tr')).toHaveCount(12)
+  await expect(table.locator('tbody tr')).toHaveCount(17)
   await expect(table.locator('svg')).toHaveCount(4)
 
   const text = (await table.textContent()) ?? ''
   for (const term of TERMS) expect(text, term).toContain(term)
+})
+
+/**
+ * AC-43/44: the Shelem bodies are the game this app plays — the bid as a floor, a failed bid worth
+ * nothing, the discard as the first trick, the forced 100, the 330 slam, the fixed 1200 target, and
+ * the doubled variant explicitly not played. Each sentence is asserted by the number or the word
+ * that carries it, in both languages, so a future edit cannot quietly describe another game.
+ */
+/** The three Shelem bodies, in reading order; the heading's id is not their container. */
+const shelemText = (page: Page): Promise<string> =>
+  page.locator('#help-shelem-deal, #help-shelem-bidding, #help-shelem-score').allInnerTexts()
+    .then((parts) => parts.join(' '))
+
+test('the Shelem help describes the rules the app plays, in both languages (AC-43, AC-44)', async ({
+  page,
+}) => {
+  await openHelpFromMenu(page)
+  const english = (await shelemText(page)).replace(/\s+/g, ' ')
+  for (const phrase of ['floor', 'scores nothing', 'first trick', 'must bid 100', '330', '1200', 'not played here']) {
+    expect(english, `en: ${phrase}`).toContain(phrase)
+  }
+  expect(english, 'en: the target is fixed, not configurable').not.toMatch(/configurable|setting/)
+
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'فارسی' }).click()
+  await page.getByRole('button', { name: 'راهنما' }).click()
+  await expect(help(page)).toBeVisible()
+  const persian = (await shelemText(page)).replace(/\s+/g, ' ')
+  for (const phrase of ['کف', 'صفر', 'اولین دست', 'باید ۱۰۰ بگوید', '۳۳۰', '۱۲۰۰', 'بازی نمی‌شود']) {
+    expect(persian, `fa: ${phrase}`).toContain(phrase)
+  }
+
+  // AC-45: each Shelem term sits in the table beside the words the board uses for it.
+  const rows = await page.locator('.help__vocab tbody tr').evaluateAll((trs) =>
+    trs.map((tr) => ({
+      term: (tr.querySelector('.help__term')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      row: (tr.textContent ?? '').replace(/\s+/g, ' '),
+    })),
+  )
+  for (const pair of [
+    ['حراج', 'پیشنهادها'],
+    ['زمین', 'چهار ورق'],
+    ['اعلام‌کننده', 'بالاترین پیشنهاددهنده'],
+    ['پاس', 'انصراف'],
+    ['رسید / نرسید', 'نتیجهٔ قرارداد'],
+  ]) {
+    const found = rows.find((entry) => entry.term.startsWith(pair[0] ?? '\u0000'))
+    expect(found, `a ${pair[0]} row`).toBeDefined()
+    expect(found?.row, `the ${pair[0]} sense`).toContain(pair[1] ?? '')
+  }
+
+  // The panel's own title is the table's word, so one thing has one name (AC-45).
+  await page.getByRole('button', { name: 'بازگشت' }).click()
+  await expect(page.getByTestId('menu')).toBeVisible()
 })
