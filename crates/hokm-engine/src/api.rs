@@ -9,6 +9,7 @@ use crate::core::seat::Team;
 use crate::core::trick::PlayedCard;
 use crate::hokm::GameState;
 use crate::rng::Rng;
+use crate::shelem;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -18,10 +19,20 @@ pub enum Difficulty {
     Hard,
 }
 
+/// Which game a match is playing (plan D2). The view carries it so one board serves both.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Game {
+    Hokm,
+    Shelem,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Phase {
     TrumpCall,
+    Auction,
+    Discard,
     Playing,
     HandComplete,
     MatchComplete,
@@ -36,12 +47,42 @@ pub enum Kot {
 }
 
 /// One action, with the acting seat derived from state (plan D2) — never carried on the wire.
+///
+/// `Discard`'s fixed four-card array is the wire's guarantee that 3 or 5 cards cannot be expressed
+/// at all (plan D2, AC-16).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Action {
     CallTrump { suit: Suit },
+    Bid { amount: u16 },
+    Pass,
+    Discard { cards: [Card; 4] },
     PlayCard { card: Card },
     BeginNextHand,
+}
+
+/// A seat and the value it offered (AC-10): the best bid and its holder in one typed pair.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Bid {
+    pub seat: Seat,
+    pub amount: u16,
+}
+
+/// The public auction, present from the first deal until the hand ends (plan D2).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuctionView {
+    /// The best bid so far, `None` until the first bid: the UI never derives the auction state.
+    pub high: Option<Bid>,
+    /// Each seat's last value offered, indexed by `Seat as usize`.
+    pub bids: [Option<u16>; 4],
+    /// Seats that passed, which is final (AC-10).
+    pub passed: [bool; 4],
+    /// The complete legal set for the seat on turn, exactly (AC-9).
+    pub legal_bids: Vec<u16>,
+    /// False only for the fourth seat when the three before it passed with no bid (AC-12).
+    pub may_pass: bool,
+    /// `None` until the auction closes (AC-13).
+    pub declarer: Option<Seat>,
 }
 
 /// The cards played to one completed trick, in play order, and who took it.
@@ -51,15 +92,31 @@ pub struct CompletedTrick {
     pub winner: Seat,
 }
 
-/// The public result of one hand (AC-19, AC-20). Filled in by scoring (T8).
+/// One Shelem hand's breakdown (AC-25), numbers only (plan D3): no field can hold a card, so the
+/// widow and the discard have nowhere to leak into.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShelemHand {
+    pub declarer: Seat,
+    pub bid: u16,
+    pub card_points: [u16; 2],
+    pub trick_points: [u16; 2],
+    pub made: bool,
+    pub slam: bool,
+}
+
+/// The public result of one hand (AC-19, AC-20, AC-25).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HandSummary {
     pub hand_no: u16,
     pub tricks: [u8; 2],
-    pub points: [u8; 2],
+    pub points: [u16; 2],
+    /// Hokm's kot label; `None` in Shelem, which has no kot.
     pub kot: Option<Kot>,
-    pub next_hakem: Seat,
+    /// Hokm's next caller; `None` in Shelem, which rotates the dealer instead (plan D2).
+    pub next_hakem: Option<Seat>,
     pub next_dealer: Seat,
+    /// Present in Shelem, `None` in Hokm.
+    pub shelem: Option<ShelemHand>,
 }
 
 /// The only game state the frontend ever receives.
@@ -67,12 +124,15 @@ pub struct HandSummary {
 pub struct MatchView {
     pub seq: u32,
     pub phase: Phase,
+    /// Which game this view belongs to: the renderer picks surfaces, never rules (plan D2).
+    pub game: Game,
     pub you: Seat,
     pub difficulty: Difficulty,
-    pub target: u8,
-    pub scores: [u8; 2],
+    pub target: u16,
+    pub scores: [u16; 2],
     pub hand_no: u16,
-    pub hakem: Seat,
+    /// Hokm's hâkem; `None` in Shelem, which has a declarer in `auction` instead.
+    pub hakem: Option<Seat>,
     pub dealer: Seat,
     pub trump: Option<Suit>,
     pub current: Seat,
@@ -86,6 +146,8 @@ pub struct MatchView {
     pub hand_counts: [u8; 4],
     pub tricks_won: [u8; 2],
     pub last_hand: Option<HandSummary>,
+    /// Present for Shelem from the deal until the hand ends; `None` in Hokm (plan D2).
+    pub auction: Option<AuctionView>,
     pub winner: Option<Team>,
 }
 
@@ -98,7 +160,7 @@ pub struct TrickView {
     pub plays: Vec<(Seat, Card)>,
 }
 
-/// A bot's move, ready for the UI to present after `think_ms` (AC-25, AC-30).
+/// A bot's move, ready for the UI to present after `think_ms` (AC-32).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BotTurn {
     pub seat: Seat,
@@ -131,13 +193,17 @@ pub struct BotObservation<'a> {
     pub(crate) trump: Option<Suit>,
     pub(crate) hand_counts: [u8; 4],
     pub(crate) tricks_won: &'a [u8; 2],
-    pub(crate) scores: [u8; 2],
+    pub(crate) scores: [u16; 2],
+    /// The public auction in Shelem, `None` in Hokm. Bidding needs it; the widow stays
+    /// unrepresentable (plan D2, D3). Owned because the auction view is rebuilt per read.
+    pub(crate) auction: Option<AuctionView>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Request {
     StartMatch {
+        game: Game,
         seed: Option<u64>,
         difficulty: Difficulty,
     },
@@ -156,12 +222,49 @@ pub enum EngineError {
     WrongPhase,
     StaleSeq,
     IllegalCard,
+    /// Shelem's auction refused a bid: below the best, a repeat, after passing, or 165 passed
+    /// (AC-9). Typed so the UI can translate it.
+    IllegalBid,
 }
 
 /// Owns the match; `handle` is the only mutation path.
 #[derive(Debug, Default)]
 pub struct Engine {
-    state: Option<GameState>,
+    session: Option<Session>,
+}
+
+/// The two games the engine can hold (plan D1, D2). Each state machine lives in its own module;
+/// this enum is the one dispatch point, so the command surface, the view and the fixture stay one.
+#[derive(Debug)]
+enum Session {
+    Hokm(GameState),
+    Shelem(shelem::GameState),
+}
+
+impl Session {
+    fn view(&self, seat: Seat) -> MatchView {
+        match self {
+            Self::Hokm(state) => state.view(seat),
+            Self::Shelem(state) => state.view(seat),
+        }
+    }
+
+    fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
+        match self {
+            Self::Hokm(state) => state.act(seq, action),
+            Self::Shelem(state) => state.act(seq, action),
+        }
+    }
+
+    /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
+    /// bid or a pass, a discard and a card from its own state (T10). Polling stays the same pure,
+    /// idempotent read in both games.
+    fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+        match self {
+            Self::Hokm(state) => bot_turn(state, seat, level),
+            Self::Shelem(state) => state.bot_turn(seat, level),
+        }
+    }
 }
 
 /// One bot decision for the seat on turn, at the given level.
@@ -184,6 +287,8 @@ pub fn bot_turn(state: &GameState, seat: Seat, level: Difficulty) -> Option<BotT
         Phase::Playing => Action::PlayCard {
             card: policy.choose(&observation, &view.legal, &mut rng),
         },
+        // Hokm never enters the Shelem phases; their decisions belong to `shelem` (T2, T3).
+        Phase::Auction | Phase::Discard => return None,
         Phase::HandComplete | Phase::MatchComplete => return None,
     };
     Some(BotTurn {
@@ -194,7 +299,7 @@ pub fn bot_turn(state: &GameState, seat: Seat, level: Difficulty) -> Option<BotT
     })
 }
 
-/// Presentation time for one decision, in `350..=1500` ms (AC-30, assumption A7).
+/// Presentation time for one decision, in `350..=1500` ms (AC-32, assumption A7).
 ///
 /// Engine-owned so it is testable over 10⁴ samples in Rust, and a pure function of the decision's
 /// address, so a repeated `bot_turn` never changes how long the UI waits.
@@ -212,32 +317,39 @@ impl Engine {
         // UI polls one explicit question and an action never smuggles a second decision along.
         let asked = matches!(request, Request::BotTurn);
         match request {
-            Request::StartMatch { seed, difficulty } => {
-                self.state = Some(GameState::new_match(seed, difficulty));
+            Request::StartMatch {
+                game,
+                seed,
+                difficulty,
+            } => {
+                self.session = Some(match game {
+                    Game::Hokm => Session::Hokm(GameState::new_match(seed, difficulty)),
+                    Game::Shelem => Session::Shelem(shelem::GameState::new_match(seed, difficulty)),
+                });
             }
             Request::Act { seq, action } => {
-                self.state
+                self.session
                     .as_mut()
                     .ok_or(EngineError::NoMatch)?
                     .act(seq, action)?;
             }
             Request::BotTurn | Request::View => {}
         }
-        let state = self.state.as_ref().ok_or(EngineError::NoMatch)?;
+        let session = self.session.as_ref().ok_or(EngineError::NoMatch)?;
         // The local human sits South; East/North/West are bots (plan D7). Nothing is mutated, so
         // polling twice returns the same view and the same move.
         let bot = if asked {
-            let view = state.view(Seat::South);
+            let view = session.view(Seat::South);
             if view.current == Seat::South {
                 None
             } else {
-                bot_turn(state, view.current, view.difficulty)
+                session.bot_turn(view.current, view.difficulty)
             }
         } else {
             None
         };
         Ok(Response {
-            view: state.view(Seat::South),
+            view: session.view(Seat::South),
             bot,
         })
     }
@@ -261,6 +373,7 @@ mod tests {
         assert_eq!(engine.handle(Request::View), Err(EngineError::NoMatch));
 
         let started = match engine.handle(Request::StartMatch {
+            game: Game::Hokm,
             seed: Some(42),
             difficulty: Difficulty::Hard,
         }) {
@@ -269,7 +382,8 @@ mod tests {
         };
         assert_eq!(started.bot, None);
         let view = started.view;
-        assert_eq!(view.target, crate::MATCH_TARGET);
+        assert_eq!(view.game, Game::Hokm);
+        assert_eq!(view.target, u16::from(crate::MATCH_TARGET));
         assert_eq!(view.scores, [0, 0]);
         assert_eq!(view.seq, 0);
         assert_eq!(view.you, Seat::South);
@@ -277,7 +391,8 @@ mod tests {
         assert_eq!(view.difficulty, Difficulty::Hard);
         assert_eq!(view.hand_no, 1);
         assert_eq!(view.hand_counts, [5, 5, 5, 5]);
-        assert_eq!(view.current, view.hakem);
+        assert_eq!(view.current, view.hakem.expect("Hokm has a hâkem"));
+        assert_eq!(view.auction, None);
         assert_eq!(view.trump, None);
         assert_eq!(view.trick, None);
         assert!(view.legal.is_empty());
@@ -294,10 +409,11 @@ mod tests {
     fn wire_shape_matches_the_typescript_mirror() {
         assert_eq!(
             json(&Request::StartMatch {
+                game: Game::Hokm,
                 seed: None,
                 difficulty: Difficulty::Normal,
             }),
-            r#"{"type":"start_match","seed":null,"difficulty":"normal"}"#
+            r#"{"type":"start_match","game":"hokm","seed":null,"difficulty":"normal"}"#
         );
         assert_eq!(json(&Request::View), r#"{"type":"view"}"#);
         assert_eq!(json(&Request::BotTurn), r#"{"type":"bot_turn"}"#);
@@ -309,16 +425,23 @@ mod tests {
             r#"{"type":"act","seq":1,"action":{"type":"call_trump","suit":"hearts"}}"#
         );
         assert_eq!(json(&EngineError::WrongPhase), r#""wrong_phase""#);
+        assert_eq!(json(&EngineError::IllegalBid), r#""illegal_bid""#);
+        assert_eq!(
+            json(&Action::Bid { amount: 100 }),
+            r#"{"type":"bid","amount":100}"#
+        );
+        assert_eq!(json(&Action::Pass), r#"{"type":"pass"}"#);
 
         let view = MatchView {
             seq: 3,
             phase: Phase::Playing,
+            game: Game::Hokm,
             you: Seat::South,
             difficulty: Difficulty::Easy,
             target: 7,
             scores: [2, 1],
             hand_no: 1,
-            hakem: Seat::South,
+            hakem: Some(Seat::South),
             dealer: Seat::North,
             trump: Some(Suit::Hearts),
             current: Seat::East,
@@ -333,19 +456,21 @@ mod tests {
             hand_counts: [13, 12, 13, 13],
             tricks_won: [0, 0],
             last_hand: None,
+            auction: None,
             winner: None,
         };
         assert_eq!(
             json(&Response { view, bot: None }),
             concat!(
-                r#"{"view":{"seq":3,"phase":"playing","you":"south","difficulty":"easy","#,
-                r#""target":7,"scores":[2,1],"hand_no":1,"hakem":"south","dealer":"north","#,
+                r#"{"view":{"seq":3,"phase":"playing","game":"hokm","you":"south","#,
+                r#""difficulty":"easy","target":7,"scores":[2,1],"hand_no":1,"#,
+                r#""hakem":"south","dealer":"north","#,
                 r#""trump":"hearts","current":"east","#,
                 r#""trick":{"led_by":"east","led_suit":"spades","#,
                 r#""plays":[["east",{"rank":"7","suit":"spades"}]]},"#,
                 r#""last_trick":null,"your_hand":[{"rank":"A","suit":"hearts"}],"legal":[],"#,
                 r#""hand_counts":[13,12,13,13],"tricks_won":[0,0],"last_hand":null,"#,
-                r#""winner":null},"bot":null}"#
+                r#""auction":null,"winner":null},"bot":null}"#
             )
         );
     }
@@ -370,6 +495,7 @@ mod tests {
             hand_counts: [1, 1, 0, 0],
             tricks_won: &[0, 0],
             scores: [0, 0],
+            auction: None,
         };
 
         assert_eq!(
@@ -380,8 +506,93 @@ mod tests {
                 r#""trick":{"led_by":"south","led_suit":"spades","#,
                 r#""plays":[["south",{"rank":"7","suit":"spades"}]]},"#,
                 r#""played":[],"trump":"hearts","hand_counts":[1,1,0,0],"tricks_won":[0,0],"#,
-                r#""scores":[0,0]}"#
+                r#""scores":[0,0],"auction":null}"#
             )
+        );
+    }
+
+    #[test]
+    fn start_match_shelem_deals_and_opens_the_auction() {
+        let mut engine = Engine::default();
+        let started = engine
+            .handle(Request::StartMatch {
+                game: Game::Shelem,
+                seed: Some(7),
+                difficulty: Difficulty::Normal,
+            })
+            .expect("start");
+        assert_eq!(
+            started.bot, None,
+            "the auction's first turn owes no bot move yet"
+        );
+        let view = started.view;
+        assert_eq!(view.game, Game::Shelem);
+        assert_eq!(view.phase, Phase::Auction);
+        assert_eq!(view.target, crate::SHELEM_MATCH_TARGET);
+        assert_eq!(view.target, 1200);
+        assert_eq!(view.scores, [0, 0]);
+        assert_eq!(view.seq, 0);
+        assert_eq!(view.hand_no, 1);
+        assert_eq!(view.hakem, None, "Shelem has a declarer, not a hâkem");
+        assert_eq!(
+            view.current,
+            view.dealer.next(),
+            "the dealer's next seat opens"
+        );
+        assert_eq!(view.your_hand.len(), 12, "12 cards each, the widow aside");
+        assert_eq!(view.hand_counts, [12, 12, 12, 12]);
+        assert!(view.legal.is_empty(), "bidding is not card play");
+        assert_eq!(view.trick, None);
+        assert_eq!(view.last_hand, None);
+        assert_eq!(view.winner, None);
+
+        let auction = view
+            .auction
+            .clone()
+            .expect("the auction is present from the deal");
+        assert_eq!(auction.high, None);
+        assert_eq!(auction.bids, [None; 4]);
+        assert_eq!(auction.passed, [false; 4]);
+        assert_eq!(
+            auction.legal_bids,
+            (100..=165).step_by(5).collect::<Vec<u16>>(),
+            "the opening ladder is 100 to 165 in fives"
+        );
+        assert!(auction.may_pass);
+        assert_eq!(auction.declarer, None);
+
+        // The auction works; the exchange and play are T3's and are refused truthfully.
+        let four = [Card::new(Rank::Two, Suit::Clubs); 4];
+        for action in [
+            Action::CallTrump { suit: Suit::Hearts },
+            Action::Discard { cards: four },
+            Action::PlayCard {
+                card: Card::new(Rank::Two, Suit::Clubs),
+            },
+            Action::BeginNextHand,
+        ] {
+            assert_eq!(
+                engine.handle(Request::Act {
+                    seq: view.seq,
+                    action,
+                }),
+                Err(EngineError::WrongPhase),
+                "{action:?}"
+            );
+        }
+        assert_eq!(
+            engine.handle(Request::Act {
+                seq: view.seq,
+                action: Action::Bid { amount: 101 },
+            }),
+            Err(EngineError::IllegalBid)
+        );
+        assert_eq!(
+            engine.handle(Request::Act {
+                seq: view.seq + 1,
+                action: Action::Pass,
+            }),
+            Err(EngineError::StaleSeq)
         );
     }
 }

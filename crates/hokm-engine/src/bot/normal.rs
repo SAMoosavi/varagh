@@ -7,7 +7,9 @@ use crate::core::card::{Card, Suit};
 use crate::rng::Rng;
 
 use super::{
-    any_card, cheapness, current_winner, is_leading, lowest, shortest_suit_highest, suit_lengths,
+    any_card,
+    bid::{aim, cheapest, cover, own, partner_leads},
+    cheapness, current_winner, is_leading, lowest, name_trump, shortest_suit_highest, suit_lengths,
     top_strength, wins_with, BotPolicy,
 };
 
@@ -34,11 +36,36 @@ impl BotPolicy for Normal {
         self.pick(obs, legal)
             .unwrap_or_else(|| any_card(obs, legal))
     }
+
+    /// Sound basics: enter at 100 once the hand alone is worth a little over a team's share, then
+    /// one bid point per estimate point above that (plan D8). The partner's own contract is left
+    /// alone — a raise is the hard level's judgement.
+    fn bid(
+        &self,
+        obs: &BotObservation<'_>,
+        legal: &[u16],
+        may_pass: bool,
+        _rng: &mut Rng,
+    ) -> Option<u16> {
+        // AC-12: the forced opener has no pass to give, whatever its hand says.
+        if !may_pass {
+            return cheapest(legal);
+        }
+        let auction = obs.auction.as_ref()?;
+        if partner_leads(auction, obs.seat) {
+            return None;
+        }
+        aim(own(obs), 42, 1).and_then(|goal| cover(legal, goal))
+    }
 }
 
 impl Normal {
     fn pick(&self, obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
         let trump = obs.trump;
+        // The declarer's opening lead names the trump (AC-19): set it where the side is deepest.
+        if trump.is_none() {
+            return name_trump(obs, legal);
+        }
         if is_leading(obs) {
             return lead(obs, legal, trump);
         }

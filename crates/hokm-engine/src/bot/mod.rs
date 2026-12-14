@@ -11,10 +11,12 @@ use crate::core::seat::Seat;
 use crate::core::trick::Trick;
 use crate::rng::Rng;
 
+mod bid;
 mod easy;
 mod hard;
 mod normal;
 mod search;
+mod strength;
 
 pub use easy::Easy;
 pub(crate) use hard::Counter;
@@ -24,6 +26,16 @@ pub use search::Hard;
 pub trait BotPolicy {
     fn call_trump(&self, obs: &BotObservation<'_>, rng: &mut Rng) -> Suit;
     fn choose(&self, obs: &BotObservation<'_>, legal: &[Card], rng: &mut Rng) -> Card;
+    /// The bid this hand is worth, or `None` to pass (AC-29). `legal` is the engine's complete
+    /// offer and `may_pass` its ruling, so a level chooses among offered values and never derives
+    /// one (AC-9, AC-12).
+    fn bid(
+        &self,
+        obs: &BotObservation<'_>,
+        legal: &[u16],
+        may_pass: bool,
+        rng: &mut Rng,
+    ) -> Option<u16>;
 }
 
 /// The policy a difficulty is played by. `Difficulty` lives in the match, so the label on screen
@@ -115,6 +127,20 @@ pub(crate) fn shortest_suit_highest(obs: &BotObservation<'_>, candidates: &[Card
         .iter()
         .copied()
         .min_by_key(|card| (lengths[card.suit as usize], u8::MAX - strength(*card)))
+}
+
+/// The card that names the trump. In Shelem no trump exists until the declarer's first lead, so that
+/// lead *is* the contract's suit: the top card of the side's longest and strongest suit. Hokm never
+/// reaches this (its trump is called before a card is played).
+pub(crate) fn name_trump(obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
+    let lengths = suit_lengths(obs.hand);
+    legal.iter().copied().max_by_key(|card| {
+        (
+            lengths[card.suit as usize],
+            top_strength(obs.hand, card.suit),
+            strength(*card),
+        )
+    })
 }
 
 /// Last resort so no policy has a panicking path: a seat on turn always holds a legal card

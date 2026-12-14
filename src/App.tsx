@@ -9,7 +9,7 @@ import { useLocale } from './i18n/useLocale'
 import { CardsGallery } from './screens/CardsGallery'
 import { Help } from './screens/Help'
 import { Match } from './screens/Match'
-import { Menu } from './screens/Menu'
+import { Menu, rememberGame } from './screens/Menu'
 
 const sampleSeats = (): Record<SeatPosition, SeatInfo> => ({
   south: {
@@ -104,8 +104,9 @@ export function App() {
         <Menu
           live={match.view !== null && match.view.phase !== 'match_complete'}
           onResume={() => navigate('#/match')}
-          onPlay={(difficulty) => {
-            match.start(difficulty)
+          onPlay={(game, difficulty) => {
+            rememberGame(game)
+            match.start(game, difficulty)
             navigate('#/match')
           }}
           onHelp={() => navigate('#/help?from=menu')}

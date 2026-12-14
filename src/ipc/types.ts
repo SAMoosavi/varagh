@@ -6,7 +6,8 @@ import type { Card, Suit } from '../cards/types'
 export type Seat = 'south' | 'east' | 'north' | 'west'
 export type Team = 'a' | 'b'
 export type Difficulty = 'easy' | 'normal' | 'hard'
-export type Phase = 'trump_call' | 'playing' | 'hand_complete' | 'match_complete'
+export type Game = 'hokm' | 'shelem'
+export type Phase = 'trump_call' | 'auction' | 'discard' | 'playing' | 'hand_complete' | 'match_complete'
 export type Kot = 'kot' | 'hakem_koti'
 
 /** One seat's card inside a trick, in play order: the wire's `(Seat, Card)` tuple. */
@@ -25,25 +26,63 @@ export interface CompletedTrick {
   winner: Seat
 }
 
-/** One hand's public result (AC-19, AC-20); arrays are `[teamA, teamB]`. */
+/** A seat and the value it offered: the best bid and its holder in one typed pair (AC-10). */
+export interface Bid {
+  seat: Seat
+  amount: number
+}
+
+/** The public auction, present for Shelem from the first deal until the hand ends. */
+export interface AuctionView {
+  /** The best bid so far; `null` until the first bid. Never re-derived by the UI. */
+  high: Bid | null
+  /** Each seat's last value offered, in wire order: south, east, north, west. */
+  bids: [number | null, number | null, number | null, number | null]
+  /** Seats that passed, which is final (AC-10). */
+  passed: [boolean, boolean, boolean, boolean]
+  /** The complete legal set for the seat on turn, exactly (AC-9). */
+  legal_bids: number[]
+  /** False only for the fourth seat when the three before it passed with no bid (AC-12). */
+  may_pass: boolean
+  declarer: Seat | null
+}
+
+/** One Shelem hand's breakdown (AC-25): numbers only, so no card can leak here. */
+export interface ShelemHand {
+  declarer: Seat
+  bid: number
+  card_points: [number, number]
+  trick_points: [number, number]
+  made: boolean
+  slam: boolean
+}
+
+/** One hand's public result (AC-19, AC-20, AC-25); arrays are `[teamA, teamB]`. */
 export interface HandSummary {
   hand_no: number
   tricks: [number, number]
   points: [number, number]
+  /** Hokm's kot label; `null` in Shelem. */
   kot: Kot | null
-  next_hakem: Seat
+  /** Hokm's next caller; `null` in Shelem, which rotates the dealer instead. */
+  next_hakem: Seat | null
   next_dealer: Seat
+  /** Present in Shelem, `null` in Hokm. */
+  shelem: ShelemHand | null
 }
 
 export interface MatchView {
   seq: number
   phase: Phase
+  /** Which game this view belongs to: the renderer picks surfaces, never rules. */
+  game: Game
   you: Seat
   difficulty: Difficulty
   target: number
   scores: [number, number]
   hand_no: number
-  hakem: Seat
+  /** Hokm's hâkem; `null` in Shelem, which has a declarer in `auction` instead. */
+  hakem: Seat | null
   dealer: Seat
   trump: Suit | null
   current: Seat
@@ -56,6 +95,8 @@ export interface MatchView {
   hand_counts: [number, number, number, number]
   tricks_won: [number, number]
   last_hand: HandSummary | null
+  /** Present for Shelem from the deal until the hand ends; `null` in Hokm. */
+  auction: AuctionView | null
   winner: Team | null
 }
 
@@ -74,18 +115,26 @@ export interface Response {
 
 export type Action =
   | { type: 'call_trump'; suit: Suit }
+  | { type: 'bid'; amount: number }
+  | { type: 'pass' }
+  | { type: 'discard'; cards: [Card, Card, Card, Card] }
   | { type: 'play_card'; card: Card }
   | { type: 'begin_next_hand' }
 
 /** The actor is never on the wire: the engine derives it from state (plan D2, AC-23). */
 export type Request =
   /** `seed` is a u64 on the wire: JS loses precision above 2^53, so only null (clock seed) is used. */
-  | { type: 'start_match'; seed: number | null; difficulty: Difficulty }
+  | { type: 'start_match'; game: Game; seed: number | null; difficulty: Difficulty }
   | { type: 'act'; seq: number; action: Action }
   | { type: 'bot_turn' }
   | { type: 'view' }
 
-export type EngineError = 'no_match' | 'wrong_phase' | 'stale_seq' | 'illegal_card'
+export type EngineError =
+  | 'no_match'
+  | 'wrong_phase'
+  | 'stale_seq'
+  | 'illegal_card'
+  | 'illegal_bid'
 export const REQUESTS = [
   'start_match',
   'act',
@@ -94,8 +143,11 @@ export const REQUESTS = [
 ] as const satisfies readonly Request['type'][]
 
 // Runtime domain lists, so the contract test can reject a wire value this file does not model.
+export const GAMES = ['hokm', 'shelem'] as const satisfies readonly Game[]
 export const PHASES = [
   'trump_call',
+  'auction',
+  'discard',
   'playing',
   'hand_complete',
   'match_complete',
@@ -106,6 +158,9 @@ export const KOTS = ['kot', 'hakem_koti'] as const satisfies readonly Kot[]
 export const DIFFICULTIES = ['easy', 'normal', 'hard'] as const satisfies readonly Difficulty[]
 export const ACTIONS = [
   'call_trump',
+  'bid',
+  'pass',
+  'discard',
   'play_card',
   'begin_next_hand',
 ] as const satisfies readonly Action['type'][]
@@ -114,4 +169,5 @@ export const ENGINE_ERRORS = [
   'wrong_phase',
   'stale_seq',
   'illegal_card',
+  'illegal_bid',
 ] as const satisfies readonly EngineError[]

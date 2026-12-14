@@ -10,8 +10,8 @@
 use std::fs;
 use std::path::PathBuf;
 
-use hokm_engine::api::{Action, Difficulty, Engine, Phase, Request, Response};
-use hokm_engine::core::card::Suit;
+use hokm_engine::api::{Action, Difficulty, Engine, Game, Phase, Request, Response};
+use hokm_engine::core::card::{Card, Suit};
 use serde::{Deserialize, Serialize};
 
 /// One exchange, in file order. Both sides derive `Deserialize`, so the file this test writes is
@@ -45,6 +45,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut steps,
         &mut engine,
         Request::StartMatch {
+            game: Game::Hokm,
             seed: Some(42),
             difficulty: Difficulty::Normal,
         },
@@ -64,6 +65,8 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 Phase::Playing => Action::PlayCard {
                     card: view.legal[0],
                 },
+                // Hokm never emits the Shelem phases (T5 scripts those).
+                Phase::Auction | Phase::Discard => break,
                 Phase::HandComplete | Phase::MatchComplete => break,
             }
         } else {
@@ -117,6 +120,223 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     // One `view` request, so the plain variant is in the file too.
     step(&mut steps, &mut engine, Request::View);
 
+    // The Shelem session (plan D5): the opening state, an auction with a bid and an overcall that
+    // the humans wins, the discard, the lead that sets trump, a whole hand to its summary, and the
+    // forced opener in the next hand.
+    let mut shelem = step(
+        &mut steps,
+        &mut engine,
+        Request::StartMatch {
+            game: Game::Shelem,
+            seed: Some(7),
+            difficulty: Difficulty::Normal,
+        },
+    )
+    .view;
+    assert_eq!(shelem.game, Game::Shelem);
+    assert_eq!(shelem.phase, Phase::Auction);
+    assert_eq!(shelem.target, hokm_engine::SHELEM_MATCH_TARGET);
+    assert_eq!(shelem.target, 1200);
+    assert_eq!(shelem.scores, [0, 0]);
+    assert_eq!(shelem.hakem, None);
+    assert_eq!(shelem.current, shelem.dealer.next());
+    assert_eq!(shelem.your_hand.len(), 12, "the deal gives twelve cards");
+    assert_eq!(shelem.hand_counts, [12, 12, 12, 12]);
+    let auction = shelem.auction.as_ref().expect("Shelem shows an auction");
+    assert_eq!(auction.high, None);
+    assert_eq!(auction.bids, [None; 4]);
+    assert_eq!(auction.passed, [false; 4]);
+    assert_eq!(auction.legal_bids.first(), Some(&100));
+    assert_eq!(auction.legal_bids.last(), Some(&165));
+    assert!(auction.may_pass);
+    assert_eq!(auction.declarer, None);
+
+    // --- the auction: 100, an overcall at 105, then the human raises until it holds the best bid
+    // and the bots pass. Every branch below is deterministic for this seed, so the script is too.
+    let you = shelem.you;
+    let mut turns = 0;
+    while shelem.phase == Phase::Auction {
+        let auction = shelem
+            .auction
+            .as_ref()
+            .expect("a Shelem view has an auction");
+        // Two forced opening bids, then the human raises whenever it does not hold the best bid.
+        let must_bid = !auction.may_pass
+            || turns < 2
+            || (shelem.current == you && auction.high.map(|bid| bid.seat) != Some(you));
+        let action = if must_bid {
+            Action::Bid {
+                amount: auction.legal_bids[0],
+            }
+        } else {
+            Action::Pass
+        };
+        turns += 1;
+        assert!(turns <= 16, "the scripted auction closes");
+        shelem = step(
+            &mut steps,
+            &mut engine,
+            Request::Act {
+                seq: shelem.seq,
+                action,
+            },
+        )
+        .view;
+    }
+    let auction = shelem.auction.as_ref().expect("auction");
+    assert_eq!(auction.declarer, Some(you), "the human holds the contract");
+    assert!(auction.high.is_some());
+    assert!(
+        auction.legal_bids.is_empty(),
+        "no bids are legal after the close"
+    );
+    assert!(!auction.may_pass);
+    assert_eq!(shelem.phase, Phase::Discard);
+    assert_eq!(shelem.current, you);
+    assert_eq!(shelem.trump, None, "trump is not known before the lead");
+    assert_eq!(shelem.your_hand.len(), 16, "the declarer took the widow");
+    assert_eq!(shelem.legal.len(), 16);
+
+    // --- the discard: exactly four held cards, whose JSON array length is part of the pin
+    let discard: [Card; 4] = shelem.your_hand[..4]
+        .try_into()
+        .expect("four cards from a sixteen-card hand");
+    shelem = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: shelem.seq,
+            action: Action::Discard { cards: discard },
+        },
+    )
+    .view;
+    assert_eq!(shelem.phase, Phase::Playing);
+    assert_eq!(
+        shelem.tricks_won[you.team().index()],
+        1,
+        "the discard is a trick"
+    );
+    assert_eq!(shelem.your_hand.len(), 12);
+
+    // --- the lead sets trump for the hand
+    let lead = shelem.legal[0];
+    shelem = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: shelem.seq,
+            action: Action::PlayCard { card: lead },
+        },
+    )
+    .view;
+    assert_eq!(shelem.trump, Some(lead.suit));
+
+    // --- the rest of the hand: the human plays its first legal card, the bots go through
+    // `bot_turn`, exactly the path the UI takes. Bounded so a rules regression fails here.
+    for _ in 0..200 {
+        if shelem.phase != Phase::Playing {
+            break;
+        }
+        if shelem.current == you {
+            shelem = step(
+                &mut steps,
+                &mut engine,
+                Request::Act {
+                    seq: shelem.seq,
+                    action: Action::PlayCard {
+                        card: shelem.legal[0],
+                    },
+                },
+            )
+            .view;
+        } else {
+            let asked = step(&mut steps, &mut engine, Request::BotTurn);
+            let bot = asked
+                .bot
+                .expect("a seat on turn that is not the human is a bot");
+            shelem = step(
+                &mut steps,
+                &mut engine,
+                Request::Act {
+                    seq: shelem.seq,
+                    action: bot.action,
+                },
+            )
+            .view;
+        }
+    }
+    assert_eq!(shelem.phase, Phase::HandComplete, "the hand ends");
+    let summary = shelem
+        .last_hand
+        .as_ref()
+        .expect("the summary is on the wire");
+    let row = summary
+        .shelem
+        .as_ref()
+        .expect("Shelem fills the shelem row");
+    assert_eq!(
+        summary
+            .tricks
+            .iter()
+            .map(|won| u16::from(*won))
+            .sum::<u16>(),
+        13
+    );
+    assert_eq!(row.declarer, you);
+    assert!(row.bid >= 100 && row.bid <= 165);
+    assert_eq!(summary.next_hakem, None, "Shelem rotates the dealer");
+
+    // --- the next hand: three passes, then the fourth seat's forced opening bid
+    shelem = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: shelem.seq,
+            action: Action::BeginNextHand,
+        },
+    )
+    .view;
+    assert_eq!(shelem.phase, Phase::Auction);
+    assert_eq!(shelem.hand_no, 2);
+    for _ in 0..3 {
+        assert!(
+            shelem.auction.as_ref().expect("auction").may_pass,
+            "each of the first three may pass"
+        );
+        shelem = step(
+            &mut steps,
+            &mut engine,
+            Request::Act {
+                seq: shelem.seq,
+                action: Action::Pass,
+            },
+        )
+        .view;
+    }
+    let forced = shelem.auction.as_ref().expect("auction");
+    assert!(!forced.may_pass, "the fourth seat may not pass");
+    assert_eq!(forced.legal_bids.first(), Some(&100));
+    let opener = shelem.current;
+    shelem = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: shelem.seq,
+            action: Action::Bid { amount: 100 },
+        },
+    )
+    .view;
+    assert_eq!(
+        shelem.auction.as_ref().expect("auction").declarer,
+        Some(opener)
+    );
+    assert_eq!(
+        shelem.phase,
+        Phase::Discard,
+        "the forced bid is uncontested"
+    );
+    step(&mut steps, &mut engine, Request::View);
+
     let json = format!(
         "{}\n",
         serde_json::to_string_pretty(&steps).expect("the fixture serialises")
@@ -164,5 +384,55 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             }
         )),
         "the fixture carries the between-hands action"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Shelem),
+        "the fixture carries a Shelem session"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: Action::Bid { .. },
+                ..
+            }
+        )) && reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: Action::Pass,
+                ..
+            }
+        )),
+        "the fixture carries a Shelem bid and a Shelem pass"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: Action::Discard { .. },
+                ..
+            }
+        )),
+        "the fixture carries a Shelem discard"
+    );
+    assert!(
+        reread.iter().any(|step| step
+            .response
+            .view
+            .auction
+            .as_ref()
+            .is_some_and(|auction| !auction.may_pass)),
+        "the fixture carries the forced opener"
+    );
+    assert!(
+        reread.iter().any(|step| step
+            .response
+            .view
+            .last_hand
+            .as_ref()
+            .is_some_and(|hand| hand.shelem.is_some())),
+        "the fixture carries a Shelem hand summary"
     );
 }

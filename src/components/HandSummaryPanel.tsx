@@ -1,7 +1,7 @@
-import { formatScore } from '../i18n/format'
+import { formatNumber, formatScore } from '../i18n/format'
 import { t } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
-import { ofTeam, otherTeam } from '../game/seats'
+import { NAME_OF, ofTeam, otherTeam } from '../game/seats'
 import type { HandSummary, Team } from '../ipc/types'
 
 export interface HandSummaryPanelProps {
@@ -10,14 +10,25 @@ export interface HandSummaryPanelProps {
   myTeam: Team
 }
 
-/** Tricks, points and the kot label of one finished hand (AC-19, AC-20). */
+/** One hand's arithmetic (AC-19, AC-20 for Hokm; AC-25 for Shelem). */
 export function HandSummaryPanel({ hand, myTeam }: HandSummaryPanelProps) {
   const locale = useLocale()
   const theirs = otherTeam(myTeam)
-  const rows = [
-    { label: t('summary.tricks'), pair: hand.tricks },
-    { label: t('summary.points'), pair: hand.points },
-  ]
+  const shelem = hand.shelem
+  // Shelem breaks the award into the two halves a player can check: card points and trick points,
+  // and then the hand score the scoreboard actually gained (AC-25).
+  const rows =
+    shelem === null
+      ? [
+          { label: t('summary.tricks'), pair: hand.tricks },
+          { label: t('summary.points'), pair: hand.points },
+        ]
+      : [
+          { label: t('summary.tricks'), pair: hand.tricks },
+          { label: t('summary.shelem.cardPoints'), pair: shelem.card_points },
+          { label: t('summary.shelem.trickPoints'), pair: shelem.trick_points },
+          { label: t('summary.shelem.score'), pair: hand.points },
+        ]
 
   return (
     <div className="hand-summary" data-testid="hand-summary-rows">
@@ -36,6 +47,21 @@ export function HandSummaryPanel({ hand, myTeam }: HandSummaryPanelProps) {
           {hand.kot === 'kot' ? t('score.kot') : t('score.hakemKoti')}
         </p>
       )}
+      {shelem === null ? null : (
+        <p className="hand-summary__contract" data-testid="summary-contract">
+          <span>
+            {t('summary.shelem.bid')} <span dir="ltr">{formatNumber(shelem.bid, locale)}</span> ·{' '}
+            {t(NAME_OF[shelem.declarer])}
+          </span>
+          {/* A word, never a colour: the contract's result is readable in greyscale (AC-42). */}
+          <span data-made={shelem.made}>
+            {shelem.made ? t('summary.shelem.made') : t('summary.shelem.failed')}
+          </span>
+        </p>
+      )}
+      {shelem?.slam === true ? (
+        <p className="hand-summary__kot">{t('summary.shelem.slam')}</p>
+      ) : null}
     </div>
   )
 }

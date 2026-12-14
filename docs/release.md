@@ -65,7 +65,9 @@ emulator -avd varagh -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indir
 ## What the gate runs
 
 `verify`: `pnpm lint`, `pnpm build`, `pnpm test`, `cargo test --workspace`,
-`cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`.
+`cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all --check`. The Rust half
+builds `src-tauri`, so the job installs Tauri's Linux system libraries first (glib, webkit2gtk,
+gtk3 and friends) — without them `cargo test` fails on `glib-2.0` before running a test.
 
 `apk`: installs JDK 21, Android SDK 37, build-tools 37.0.0 and NDK 27.2.12479018, builds with
 `pnpm tauri android build --apk --target aarch64`, then zipaligns and signs with `apksigner` — the

@@ -11,6 +11,8 @@ export interface CardButtonProps {
   legal?: boolean
   /** The dimmed illegal treatment; defaults to the playing-phase rule (`!legal`). */
   dim?: boolean
+  /** Widow exchange only: chosen for the discard, announced as a pressed toggle (AC-16). */
+  selected?: boolean | undefined
   size?: number
   onPlay?: (card: Card) => void
 }
@@ -19,7 +21,14 @@ export interface CardButtonProps {
  * A hand card. Cards that are not playable stay focusable and announce `aria-disabled` (never
  * `disabled`), so keyboard and screen-reader players can still reach them.
  */
-export function CardButton({ card, legal = true, dim = !legal, size = 64, onPlay }: CardButtonProps) {
+export function CardButton({
+  card,
+  legal = true,
+  dim = !legal,
+  selected,
+  size = 64,
+  onPlay,
+}: CardButtonProps) {
   const locale = useLocale()
 
   return (
@@ -28,11 +37,14 @@ export function CardButton({ card, legal = true, dim = !legal, size = 64, onPlay
       className="card-button"
       data-testid="card-button"
       aria-label={cardName(card, locale)}
+      aria-pressed={selected}
+      data-selected={selected}
       {...cardAttrs(card, legal, dim, onPlay)}
     >
       <CardFrame size={size}>
         <CardFace card={card} />
       </CardFrame>
+      {selected === true ? <span className="card-button__check" aria-hidden="true" /> : null}
     </button>
   )
 }

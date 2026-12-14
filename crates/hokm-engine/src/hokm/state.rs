@@ -89,6 +89,10 @@ impl GameState {
             Action::CallTrump { suit } => self.call_trump(suit)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
+            // Shelem-only actions: Hokm has no auction and no discard, so they never apply here.
+            Action::Bid { .. } | Action::Pass | Action::Discard { .. } => {
+                return Err(EngineError::WrongPhase)
+            }
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -189,10 +193,11 @@ impl GameState {
         self.last_hand = Some(HandSummary {
             hand_no: self.hand_no,
             tricks: self.tricks_won,
-            points: score.points,
+            points: score.points.map(u16::from),
             kot: score.kot,
-            next_hakem,
+            next_hakem: Some(next_hakem),
             next_dealer,
+            shelem: None,
         });
 
         self.phase = match self.scores.iter().position(|points| *points >= self.target) {

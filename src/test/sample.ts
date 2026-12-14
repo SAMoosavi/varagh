@@ -8,6 +8,7 @@ export const SAMPLE_RESPONSE: Response = {
   view: {
     seq: 3,
     phase: 'playing',
+    game: 'hokm',
     you: 'south',
     difficulty: 'normal',
     target: 7,
@@ -39,6 +40,7 @@ export const SAMPLE_RESPONSE: Response = {
     hand_counts: [11, 12, 12, 12],
     tricks_won: [1, 0],
     last_hand: null,
+    auction: null,
     winner: null,
   },
   bot: null,

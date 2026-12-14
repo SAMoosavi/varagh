@@ -6,7 +6,7 @@ import { Seat, type SeatInfo, type SeatPosition } from './Seat'
 import { TrickArea, type TrickAreaProps } from './TrickArea'
 
 export interface TableProps {
-  title: string
+  title: ReactNode
   seats: Record<SeatPosition, SeatInfo>
   score: { yourTeam: number; theirTeam: number }
   /** Header start slot: the pause control. */
@@ -21,15 +21,40 @@ export interface TableProps {
   hand?: HandRailProps['hand'] | undefined
   /** Test hook, not content: the view's `seq`, so a spec can prove a refused tap changed nothing. */
   seq?: number | undefined
+  /** Test hook: the view's `phase`, so a spec can tell the auction from the discard. */
+  phase?: string | undefined
+  /** Which game is on the table, so the renderer's own surfaces can key off it. */
+  game?: string | undefined
   /** AC-51: while the pause sheet is over the board, the board and its header are inert. */
   inert?: boolean
 }
 
-export function Table({ title, seats, score, back, pill, trick, winner, prompt, hand, seq, inert }: TableProps) {
+export function Table({
+  title,
+  seats,
+  score,
+  back,
+  pill,
+  trick,
+  winner,
+  prompt,
+  hand,
+  seq,
+  phase,
+  game,
+  inert,
+}: TableProps) {
   const yourTeam = seats.south.team
 
   return (
-    <div className="table" data-testid="table" data-seq={seq} inert={inert}>
+    <div
+      className="table"
+      data-testid="table"
+      data-seq={seq}
+      data-phase={phase}
+      data-game={game}
+      inert={inert}
+    >
       <Header
         back={back}
         title={title}

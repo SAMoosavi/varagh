@@ -9,6 +9,7 @@ const { announcementOf } = await import('../game/announce')
 const view = (over: Partial<MatchView> = {}): MatchView => ({
   seq: 1,
   phase: 'playing',
+  game: 'hokm',
   you: 'south',
   difficulty: 'easy',
   target: 7,
@@ -25,9 +26,27 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   hand_counts: [13, 13, 13, 13],
   tricks_won: [0, 0],
   last_hand: null,
+  auction: null,
   winner: null,
   ...over,
 })
+
+/** A Shelem view: an auction exists from the deal, and trump is unset until the first lead (A8). */
+const shelem = (over: Partial<MatchView> = {}): MatchView =>
+  view({
+    game: 'shelem',
+    hakem: null,
+    trump: null,
+    auction: {
+      high: null,
+      bids: [null, null, null, null],
+      passed: [false, false, false, false],
+      legal_bids: [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165],
+      may_pass: true,
+      declarer: null,
+    },
+    ...over,
+  })
 
 describe('live announcements (AC-48)', () => {
   it('says the trump once, in the current language', () => {
@@ -67,6 +86,7 @@ describe('live announcements (AC-48)', () => {
       kot: null,
       next_hakem: 'south' as const,
       next_dealer: 'south' as const,
+      shelem: null,
     }
     const ended = view({ phase: 'hand_complete', last_hand: hand, scores: [1, 0] })
     expect(announcementOf(view(), ended, 'en')).toBe(
@@ -77,6 +97,52 @@ describe('live announcements (AC-48)', () => {
     expect(announcementOf(ended, over, 'en')).toBe('Match over: you won, 7 to 3.')
     expect(announcementOf(ended, view({ phase: 'match_complete', winner: 'b', scores: [3, 7] }), 'en')).toBe(
       'Match over: the opponents won, 7 to 3.',
+    )
+  })
+
+  it("reports a Shelem contract's result, not its tricks (AC-41)", () => {
+    const hand = (over: Partial<NonNullable<MatchView['last_hand']>> = {}) => ({
+      hand_no: 1,
+      tricks: [8, 5] as [number, number],
+      points: [105, 60] as [number, number],
+      kot: null,
+      next_hakem: null,
+      next_dealer: 'east' as const,
+      shelem: {
+        declarer: 'south' as const,
+        bid: 100,
+        card_points: [65, 35] as [number, number],
+        trick_points: [40, 25] as [number, number],
+        made: true,
+        slam: false,
+      },
+      ...over,
+    })
+    const before = shelem({ phase: 'playing' })
+    const made = shelem({ phase: 'hand_complete', last_hand: hand(), scores: [105, 60] })
+    expect(announcementOf(before, made, 'en')).toBe(
+      'You made the bid of 100. Hand points 105 to 60.',
+    )
+
+    const failed = shelem({
+      phase: 'hand_complete',
+      last_hand: hand({
+        points: [0, 85],
+        shelem: { ...hand().shelem!, bid: 150, made: false },
+      }),
+      scores: [0, 85],
+    })
+    expect(announcementOf(before, failed, 'en')).toBe(
+      'You failed the bid of 150. Hand points 0 to 85.',
+    )
+
+    const slam = shelem({
+      phase: 'hand_complete',
+      last_hand: hand({ tricks: [13, 0], points: [330, 0], shelem: { ...hand().shelem!, slam: true } }),
+      scores: [330, 0],
+    })
+    expect(announcementOf(before, slam, 'en')).toBe(
+      'Slam. You made the bid of 100. Hand points 330 to 0.',
     )
   })
 
@@ -115,10 +181,63 @@ describe('live announcements (AC-48)', () => {
       kot: null,
       next_hakem: 'south' as const,
       next_dealer: 'south' as const,
+      shelem: null,
     }
     const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })
     expect(announcementOf(played, ended, 'en')).toContain('Hand over')
+  })
+
+  it('announces the auction in words a player can act on (AC-41)', () => {
+    const auction = shelem().auction
+    if (auction === null) throw new Error('the helper has an auction')
+
+    // Our turn, with the bids the engine offered, and the forced opening said out loud.
+    const before = shelem({ current: 'east' })
+    expect(announcementOf(before, shelem({ current: 'south' }), 'en')).toBe('Your turn to bid.')
+    const forced = shelem({
+      current: 'south',
+      auction: { ...auction, may_pass: false },
+    })
+    expect(announcementOf(before, forced, 'en')).toBe(
+      'Everyone passed: you must open at 100.',
+    )
+
+    // A bid that did not hand us the turn is named with its value.
+    const bid = shelem({
+      current: 'west',
+      auction: { ...auction, bids: [null, 100, null, null], high: { seat: 'east', amount: 100 } },
+    })
+    expect(announcementOf(shelem({ current: 'east' }), bid, 'en')).toBe('Parisa bid 100.')
+
+    // The contract names the declarer, the value, the exchange and the fact trump is still unset.
+    const closed = shelem({
+      phase: 'discard',
+      current: 'east',
+      auction: {
+        ...auction,
+        bids: [null, 100, null, null],
+        high: { seat: 'east', amount: 100 },
+        declarer: 'east',
+      },
+    })
+    const open = shelem({
+      current: 'west',
+      auction: {
+        ...auction,
+        bids: [null, 100, null, null],
+        high: { seat: 'east', amount: 100 },
+      },
+    })
+    expect(announcementOf(open, closed, 'en')).toBe(
+      'Parisa won the auction at 100 and discards four cards. Trump is not set until the first lead.',
+    )
+
+    // The discard done, still without a trump and without naming a card.
+    const playing = shelem({ phase: 'playing', current: 'east', hand_counts: [12, 15, 12, 12] })
+    expect(announcementOf(closed, playing, 'en')).toBe(
+      'Discard done. Trump is not set until the first lead.',
+    )
   })
 
   it('stays silent when nothing worth saying changed', () => {

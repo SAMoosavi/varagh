@@ -1,0 +1,12 @@
+//! Shelem rules on top of `core` (plan D1, D4).
+//!
+//! T4 completes the game: scoring (the bid is a floor, a slam pays 330), the full hand summary,
+//! dealer rotation and the 1200-point match (AC-21…AC-28). T10 adds the bidding bots.
+
+pub mod deal;
+pub mod scoring;
+pub mod state;
+pub mod view;
+
+pub use state::GameState;
+pub(crate) use state::AUCTION_MIN;

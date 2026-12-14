@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { engineRequest } from '../ipc/client'
-import type { Action, CompletedTrick, Difficulty, MatchView, Phase, Request } from '../ipc/types'
+import type {
+  Action,
+  CompletedTrick,
+  Difficulty,
+  Game,
+  MatchView,
+  Phase,
+  Request,
+} from '../ipc/types'
 import { thinkDelay } from './think'
 
 /** The one owner of a live match on the UI side: the engine holds the rules, this holds the view. */
@@ -15,7 +23,7 @@ export interface Match {
   /** The pause sheet is up: the bots and the hold wait until Resume (AC-52). */
   paused: boolean
   setPaused: (paused: boolean) => void
-  start: (difficulty: Difficulty) => void
+  start: (game: Game, difficulty: Difficulty) => void
   act: (action: Action) => void
 }
 
@@ -23,7 +31,10 @@ export interface Match {
  *  included: the fourth card fades in for 140 ms, so 600 ms of *legible* hold needs the extra beat. */
 const HOLD_MS = 740
 
-const isTurnPhase = (phase: Phase): boolean => phase === 'trump_call' || phase === 'playing'
+// A phase in which a seat is on turn and a decision is owed: Shelem's own two included, so a bot
+// bids, passes and discards through the same loop it plays with (plan D7, AC-19).
+const isTurnPhase = (phase: Phase): boolean =>
+  phase === 'trump_call' || phase === 'playing' || phase === 'auction' || phase === 'discard'
 
 const messageOf = (reason: unknown): string =>
   reason instanceof Error ? reason.message : String(reason)
@@ -50,13 +61,20 @@ export function useMatch(active: boolean): Match {
   const [error, setError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [hold, setHold] = useState<CompletedTrick | null>(null)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPausedState] = useState(false)
   const generation = useRef(0)
   const holdTimer = useRef(0)
   /** `adopt` and the pause effect must not re-run on every render, so `paused`/`hold` reach them
    *  through mirrors that are always current (AC-52). */
   const pausedRef = useRef(paused)
   const holdRef = useRef(hold)
+
+  /** AC-52: the ref flips with the tap, not with the next render, so a bot move already on its way
+   *  cannot land between the pause and the effect that would have stopped it. */
+  const setPaused = useCallback((next: boolean): void => {
+    pausedRef.current = next
+    setPausedState(next)
+  }, [])
   /** Which completed trick has already had its hold. `last_trick` stays in every view until the
    *  next hand deals, so identity has to be the trick's content: re-holding on every reply would
    *  gate the bot loop for ever, one hold at a time. */
@@ -67,10 +85,14 @@ export function useMatch(active: boolean): Match {
     setHold(null)
   }, [])
 
-  /** Every view the engine hands back lands here, so the hold is decided once per engine state. */
-  const adopt = useCallback((next: MatchView): void => {
+  /** Every view the engine hands back lands here, so the hold is decided once per engine state.
+   *  `force` is for `start_match`: two matches dealt back to back both open on `seq: 0`, so only
+   *  the new one's generation can tell them apart. */
+  const adopt = useCallback((next: MatchView, force = false): void => {
     // Same `seq` is the same state: keeping the object stops the bot effect re-running forever.
-    setView((previous) => (previous !== null && previous.seq === next.seq ? previous : next))
+    setView((previous) =>
+      !force && previous !== null && previous.seq === next.seq ? previous : next,
+    )
     // The engine clears `trick` the instant the fourth card lands and reports the trick in
     // `last_trick`, so the board would otherwise lose it before anyone saw the winner. Keep that
     // frame for the hold; the next request waits for it (the bot loop reads `hold`).
@@ -124,16 +146,16 @@ export function useMatch(active: boolean): Match {
     [adopt, resync],
   )
 
-  const start = useCallback((difficulty: Difficulty): void => {
+  const start = useCallback((game: Game, difficulty: Difficulty): void => {
     generation.current += 1
     const mine = generation.current
     setError(null)
     setStarting(true)
     void (async () => {
       try {
-        const next = await engineRequest({ type: 'start_match', seed: null, difficulty })
+        const next = await engineRequest({ type: 'start_match', game, seed: null, difficulty })
         if (generation.current !== mine) return
-        adopt(next.view)
+        adopt(next.view, true)
       } catch (reason) {
         if (generation.current !== mine) return
         setError(messageOf(reason))
@@ -205,10 +227,14 @@ export function useMatch(active: boolean): Match {
         await thinkDelay(bot.think_ms, abort.signal)
         // Deactivated mid-think: the player left, so this move must not be played behind them.
         if (abort.signal.aborted || generation.current !== mine) return
+        // Paused mid-think: the board must not move after the pause (AC-52).
+        if (pausedRef.current) return
         const next = await engineRequest({ type: 'act', seq: view.seq, action: bot.action })
         // No abort check here: the engine has applied the move, so the UI must learn it even if the
         // player left in the meantime (and a new match, guarded by `generation`, is never clobbered).
-        if (generation.current !== mine) return
+        // A pause pressed while this request was in flight is the one exception: the board stays
+        // exactly as it was, and the next bot turn re-reads a view the engine has already moved on.
+        if (generation.current !== mine || pausedRef.current) return
         adopt(next.view)
         setError(null)
       } catch (reason) {

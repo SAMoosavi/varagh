@@ -8,7 +8,8 @@ import react from '@vitejs/plugin-react'
  * `apply: 'serve'` keeps it out of the production build.
  *
  * Each call owns one engine, so a second path (`/__engine2`) gives `e2e/wake.spec.ts` a match of
- * its own instead of resetting `e2e/match.spec.ts`'s match mid-hand.
+ * its own instead of resetting `e2e/match.spec.ts`'s match mid-hand; `/__engine3` does the same for
+ * `e2e/shelem.spec.ts`.
  */
 function devBridge(path = '/__engine'): Plugin {
   const queue: { body: string; reply: (json: string) => void }[] = []
@@ -86,7 +87,7 @@ function devBridge(path = '/__engine'): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), devBridge(), devBridge('/__engine2')],
+  plugins: [react(), devBridge(), devBridge('/__engine2'), devBridge('/__engine3')],
   clearScreen: false,
   server: { port: 1420, strictPort: true, host: '127.0.0.1' },
   build: { target: 'es2022' },

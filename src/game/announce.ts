@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { DICTS, type Key, type Locale } from '../i18n'
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
-import type { MatchView } from '../ipc/types'
+import { SEATS, type MatchView } from '../ipc/types'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from './seats'
 
 /** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
@@ -34,12 +34,72 @@ export function announcementOf(
   if (next.phase === 'hand_complete' && previous.phase !== 'hand_complete') {
     const hand = next.last_hand
     if (hand === null) return null
+    // Shelem's hand is a contract, so its result is the news: made, failed, and a slam if it was
+    // one (AC-41). No card is ever named.
+    if (hand.shelem !== null) {
+      const { declarer, bid, made, slam } = hand.shelem
+      const result = fill(
+        made ? 'announce.shelemMade' : 'announce.shelemFailed',
+        {
+          name: say(NAME_OF[declarer]),
+          value: formatNumber(bid, locale),
+          ours: formatNumber(ofTeam(hand.points, myTeam), locale),
+          theirs: formatNumber(ofTeam(hand.points, otherTeam(myTeam)), locale),
+        },
+        locale,
+      )
+      return slam ? `${say('announce.slam')} ${result}` : result
+    }
     return fill('announce.hand', {
       ours: formatNumber(ofTeam(hand.tricks, myTeam), locale),
       theirs: formatNumber(ofTeam(hand.tricks, otherTeam(myTeam)), locale),
       ourScore: formatNumber(ofTeam(next.scores, myTeam), locale),
       theirScore: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
     }, locale)
+  }
+
+  // The auction: our own turn first (focus is already in the bid grid, AC-14), the forced opening
+  // said out loud, then one sentence per bid or pass and the contract when it closes (AC-41).
+  if (next.auction !== null && previous.auction !== null) {
+    if (next.current === next.you && previous.current !== next.you) {
+      const opening = next.auction.legal_bids[0]
+      if (!next.auction.may_pass && opening !== undefined) {
+        return fill('announce.forced', { value: formatNumber(opening, locale) }, locale)
+      }
+      return say('announce.auctionTurn')
+    }
+    const closed = previous.auction.declarer === null && next.auction.declarer !== null
+    if (closed && next.auction.high !== null) {
+      return fill(
+        'announce.contract',
+        {
+          name: say(NAME_OF[next.auction.declarer ?? next.auction.high.seat]),
+          value: formatNumber(next.auction.high.amount, locale),
+        },
+        locale,
+      )
+    }
+    for (let index = 0; index < SEATS.length; index += 1) {
+      const seat = SEATS[index]
+      const was = previous.auction.bids[index]
+      const now = next.auction.bids[index]
+      if (seat === undefined || now === undefined) continue
+      if (now !== null && now !== was) {
+        return fill(
+          'announce.bid',
+          { name: say(NAME_OF[seat]), value: formatNumber(now, locale) },
+          locale,
+        )
+      }
+      if (next.auction.passed[index] === true && previous.auction.passed[index] !== true) {
+        return fill('announce.pass', { name: say(NAME_OF[seat]) }, locale)
+      }
+    }
+  }
+
+  // The exchange is over: the discard never named a card, and trump is still unset (AC-41).
+  if (previous.phase === 'discard' && next.phase === 'playing') {
+    return say('announce.discardDone')
   }
 
   if (previous.trump === null && next.trump !== null) {
@@ -87,9 +147,10 @@ export function useAnnouncement(view: MatchView | null): string {
 
   if (view !== seen) {
     setSeen(view)
-    // A new match after a finished one is a fresh board, not a transition to narrate.
+    // A new match after a finished one is a fresh board, not a transition to narrate. Hand 1 with
+    // no action taken yet says that in both games, without naming either game's opening phase.
     if (view !== null && seen !== null) {
-      if (view.phase === 'trump_call' && view.hand_no === 1 && view.seq === 0) setLast(null)
+      if (view.hand_no === 1 && view.seq === 0) setLast(null)
       else if (announcementOf(seen, view, locale) !== null) setLast({ before: seen, after: view })
     }
   }
