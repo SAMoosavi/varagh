@@ -87,9 +87,21 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # The runner image already ships the Android SDK and its cmdline-tools, so this resolves what
+      # is installed instead of installing an SDK on top. `android-actions/setup-android` is gone on
+      # purpose: it runs `sdkmanager tools`, and Google removed the `tools` package, which failed
+      # every release on main before a single APK was built.
       - name: Android SDK, build-tools and NDK
-        run: sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          TOOLS="$(find "$SDK/cmdline-tools" -maxdepth 3 -name sdkmanager -type f | sort | tail -1)"
+          test -x "$TOOLS"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$(dirname "$TOOLS")" >> "$GITHUB_PATH"
+          yes | "$TOOLS" --licenses >/dev/null || true
+          "$TOOLS" --install "platform-tools" "platforms;android-37.0" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
       - name: Point Tauri at the NDK
         run: echo "NDK_HOME=${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
 
