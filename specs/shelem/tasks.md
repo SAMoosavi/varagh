@@ -273,25 +273,36 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
 
 ## Phase 4 — Quality
 
-- [ ] **T11 · Language, RTL, accessibility, keyboard, axe for every Shelem phase** — depends on
-  T7, T8, T9.
+- [x] **T11 · Language, RTL, accessibility, keyboard, axe for every Shelem phase** — done
+  2026-12-14, depends on T7, T8, T9.
+  Gate: `pnpm e2e` 59/59, `pnpm lint`, `pnpm build`, `pnpm test` 67, `cargo test --workspace` 110,
+  clippy/fmt clean.
   Goal: the shipped a11y and i18n bar holds on auction, exchange, play, summary and end screen, in
   both languages, by keyboard alone.
   Files: `e2e/a11y.spec.ts`, `e2e/shelem.spec.ts`, `e2e/i18n.spec.ts`, `src/i18n/{en,fa}.ts`
   (audit), `src/components/**`, `src/styles/components.css`, `playwright.config.ts`.
   ACs: AC-35, AC-36, AC-37, AC-38, AC-39, AC-40, AC-41, AC-42.
   Verify: `pnpm e2e -- a11y shelem`; `pnpm lint && pnpm build && pnpm test`; `pnpm e2e`.
-  Done: axe reports 0 WCAG 2.2 A/AA violations on auction, exchange, playing, summary and end
-  screen in en and fa, with no rule disabled beyond the shipped card-button exclusion, and the
-  card-button exception is asserted directly (name, disabled state, focus, size); every new
-  non-card control is ≥44×44 from rendered rects and the 16-card grid keeps its measured ≥24 px
-  strip; a keyboard-only Shelem match runs from deal to match end including pause/resume, with the
-  shipped focus ring visible (probed against the token, not `outline:none`); Persian digits appear
-  on bids, 165, trick counts, totals and summary points while card ranks stay Latin and the score
-  stays an LTR bidi island; switching locale mid-auction and mid-summary re-labels everything in
-  ≤1 s without leaving the match; grayscale screenshots prove declarer, best-bid holder, passed
-  seats, "trump not set" and made/failed each carry text or a shape (gold never the only cue).
-  Green: the full block.
+  Done: axe reports 0 WCAG 2.2 A/AA violations on auction, exchange, playing, summary, pause and
+  end screen in en and fa (`e2e/a11y.spec.ts`), with no rule disabled beyond the shipped
+  card-button subtree exclusion (and that exception is asserted directly by the name/target/focus
+  checks and by the exchange's measured strip); every non-card control is ≥44×44 from its rendered
+  rects; a keyboard-only 1200 match runs from the menu's Play and game picker through bid, pass,
+  the four discards and Confirm, every card, Next hand and the end screen, with one Pause/Resume
+  that proves the modal keeps focus for six Tabs (`AC-40`); Persian digits appear on the whole
+  ladder, the exchange count, the header's bid and trick pair, the summary's four rows (equal to the
+  engine's own halves) and the match score, while card ranks stay Latin and the score stays a
+  `dir=ltr` / `unicode-bidi:isolate` island; switching back mid-summary re-labels the finished hand
+  inside 1 s with the same hand number and scores; greyscale screenshots prove the passed seat's
+  word, the best-bid holder's name, the declarer on the header, "Trump not set" with its shape, and
+  Made/Failed with `data-made` — none of them colour-only. Announcements are covered by the
+  `announce.ts` unit tests (your turn, forced opening, bid, pass, contract, discard confirmed,
+  made/failed, slam) over the shipped live region.
+  Three harness facts this task turned up: the forced opening can resolve the human's 100 without
+  ever rendering the ladder (so a test that needs a human turn must retry a match); a pass by the
+  last seat closes the auction in the same answer (the greyscale pass runs at real pacing); and
+  every action must wait for the engine's answer before the panel is read or pressed again.
+  Green: the full block, plus `pnpm e2e` 59/59 twice.
 
 - [ ] **T12 · Help rewrite in both languages** — depends on T9 (and reads T11's final strings).
   Goal: the Shelem Help section describes the game the app now plays, in en and fa, and every new

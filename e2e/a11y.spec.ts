@@ -92,11 +92,43 @@ async function boardState(page: Page): Promise<Board> {
   return 'idle'
 }
 
-/** One move dispatched on the DOM: the board re-renders faster than Playwright's stability wait. */
+/**
+ * One move dispatched on the DOM: the board re-renders faster than Playwright's stability wait. It
+ * covers all three games' phases — Hokm's trump call, Shelem's auction and exchange, then a card.
+ * It never begins the next hand: that is the loop's own step, on a state it has just observed.
+ */
 async function playOneMove(page: Page): Promise<void> {
   await page.evaluate(() => {
     const button = (selector: string): HTMLButtonElement | null =>
       document.querySelector<HTMLButtonElement>(selector)
+    const pass = button('[data-testid="auction-pass"]')
+    if (pass !== null && !pass.disabled) {
+      pass.click()
+      return
+    }
+    const bid = button('[data-testid="auction-bid"]:not([disabled])')
+    if (bid !== null) {
+      bid.click()
+      return
+    }
+    const confirm = button('[data-testid="discard-confirm"]')
+    if (confirm !== null) {
+      if (!confirm.disabled) {
+        confirm.click()
+        return
+      }
+      const cards = (selector: string): HTMLButtonElement[] => [
+        ...document.querySelectorAll<HTMLButtonElement>(selector),
+      ]
+      const chosen = cards('[data-testid="hand-rail"] .card-button[aria-pressed="true"]').length
+      for (const card of cards('[data-testid="hand-rail"] .card-button[aria-pressed="false"]').slice(
+        0,
+        4 - chosen,
+      )) {
+        card.click()
+      }
+      return
+    }
     const move =
       button('[data-testid="trump-choose"] button') ??
       [...document.querySelectorAll<HTMLButtonElement>('[data-testid="card-button"][data-legal="true"]')].at(-1) ??
@@ -336,4 +368,286 @@ test('a match starts and a card is played from the keyboard alone, with a visibl
     .poll(async () => Number(await page.getByTestId('table').getAttribute('data-seq')), { timeout: 10_000 })
     .toBeGreaterThan(before)
   console.log(`keyboard play: seq ${before} -> ${await page.getByTestId('table').getAttribute('data-seq')}`)
+})
+
+/** The menu, with Shelem chosen: this sweep is about Shelem's own surfaces, not the picker. */
+async function startShelem(page: Page, locale: 'en' | 'fa'): Promise<void> {
+  const fa = locale === 'fa'
+  // Reduced motion clears each finished trick at once: this sweep is about violations, not the
+  // 740 ms hold (which `match.spec.ts` covers), and sixteen hands of holds would cost minutes.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?think=0#/menu')
+  if (fa) await page.getByRole('button', { name: 'فارسی' }).click()
+  await page.getByRole('button', { name: fa ? 'شلم' : 'Shelem', exact: true }).click()
+  await page.getByRole('button', { name: fa ? 'بازی' : 'Play', exact: true }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+}
+
+/**
+ * AC-46 for the game Shelem added: every phase of its board is scanned in both locales with the
+ * same rule set and the same card-button exclusion as the Hokm sweep, and every control on the new
+ * surfaces — the auction ladder, the exchange's two actions, Next hand — is measured from its
+ * rendered rects. The exchange's cards are the measured 41 px exception (asserted in
+ * `shelem.spec.ts` from their strips), which is why card buttons are excluded here as they are
+ * everywhere else.
+ */
+for (const locale of ['en', 'fa'] as const) {
+  test(`every Shelem phase has zero axe violations and full-size controls in ${locale} (AC-46)`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000)
+    await startShelem(page, locale)
+
+    // The auction: whose turn, the best bid, every seat and the exact ladder.
+    await expect(page.getByTestId('auction')).toBeVisible()
+    await scan(page, `shelem auction (${locale})`)
+    await expectTapTargets(page, `shelem auction (${locale})`)
+    await expect(page.getByTestId('auction')).toBeInViewport()
+
+    // Bid the top: the bots cannot overbid it, so the exchange opens on us.
+    const bid = page.locator('[data-testid="auction-bid"]:not([disabled])').last()
+    await expect(bid).toBeVisible({ timeout: 30_000 })
+    await bid.click()
+    await expect(page.getByTestId('discard')).toBeVisible()
+    await scan(page, `shelem exchange (${locale})`)
+    await expectTapTargets(page, `shelem exchange (${locale})`)
+
+    for (const index of [0, 1, 2, 3]) {
+      await page.getByTestId('hand-rail').locator('.card-button').nth(index).click()
+    }
+    await page.getByTestId('discard-confirm').click()
+    await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'playing')
+    await scan(page, `shelem playing (${locale})`)
+    await expectTapTargets(page, `shelem playing (${locale})`)
+
+    // The hand's summary: its four rows and the contract line under them.
+    expect(await playUntil(page, 'hand_complete', 120_000), 'the hand reaches its summary').toBe(true)
+    await scan(page, `shelem summary (${locale})`)
+    await expectTapTargets(page, `shelem summary (${locale})`)
+
+    // The pause sheet over a Shelem match, then the rest of the match to its end screen.
+    await page.getByTestId('pause').click()
+    await expect(page.getByTestId('pause-sheet')).toBeVisible()
+    await scan(page, `shelem pause (${locale})`)
+    await expectTapTargets(page, `shelem pause (${locale})`)
+    await page.getByRole('button', { name: locale === 'fa' ? 'ادامه' : 'Resume' }).click()
+    await expect(page.getByTestId('pause-sheet')).toBeHidden()
+
+    expect(await playUntil(page, 'match_complete', 180_000), 'the match reaches its end screen').toBe(
+      true,
+    )
+    await expect(page.getByTestId('match-end')).toBeVisible()
+    await scan(page, `shelem match end (${locale})`)
+    await expectTapTargets(page, `shelem match end (${locale})`)
+  })
+}
+
+/**
+ * AC-40: a whole Shelem match with no pointer at all — the menu's Play and the game picker, the
+ * auction's bid and pass, the four discards and Confirm, every card, the summary's Next hand, and
+ * one Pause/Resume round trip inside the modal. The board is played at ?think=0 with reduced
+ * motion, so the 740 ms trick holds and the bot pacing do not turn this into a ten-minute walk.
+ */
+test('a Shelem match runs from deal to match end on the keyboard alone, pause included (AC-40)', async ({
+  page,
+}) => {
+  test.setTimeout(600_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?think=0#/menu')
+  await expect(page.getByTestId('menu')).toBeVisible()
+
+  // The menu: Play is the first Tab stop, the game picker two stops below it.
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Shelem', exact: true })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('table')).toBeVisible()
+
+  const tabTo = async (selector: string, presses = 90): Promise<boolean> => {
+    for (let press = 0; press < presses; press += 1) {
+      await page.keyboard.press('Tab')
+      if (await page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector)) return true
+    }
+    return false
+  }
+  // A DOM query, not a locator: after the last card the board itself is gone, and a locator would
+  // wait out its own timeout instead of reporting that.
+  const seq = async (): Promise<number> =>
+    page.evaluate(() =>
+      Number(document.querySelector('[data-testid="table"]')?.getAttribute('data-seq') ?? -1),
+    )
+  /**
+   * Enter on the focused control, then wait for the engine's answer. The panel stays up until the
+   * answer arrives, so a second act on the stale view is refused; waiting for the sequence number
+   * is what keeps a slow answer from being pressed twice.
+   */
+  const act = async (): Promise<void> => {
+    const before = await seq()
+    await page.keyboard.press('Enter')
+    // A changed sequence is the engine's answer; the last card of the last hand removes the board
+    // itself, which reads as -1 and is just as final.
+    if (before !== -1) {
+      await expect.poll(async () => (await seq()) !== before, { timeout: 10_000 }).toBe(true)
+    }
+  }
+  /** Whose turn the engine says it is, read through the same bridge the board posts to. */
+  const turn = async (): Promise<string> =>
+    page.evaluate(async () => {
+      const response = await fetch('/__engine', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type: 'view' }),
+      })
+      const body = (await response.json()) as { view: { current: string } }
+      return body.view.current
+    })
+
+  let bid = false
+  let passed = false
+  let discarded = false
+  let paused = false
+  const deadline = Date.now() + 540_000
+
+  while (Date.now() < deadline) {
+    const state = await page.evaluate(() => ({
+      end: document.querySelector('[data-testid="match-end"]') !== null,
+      summary: document.querySelector('[data-testid="hand-summary"]') !== null,
+      discard: document.querySelector('[data-testid="discard"]') !== null,
+      auction: document.querySelector('[data-testid="auction"]') !== null,
+      legal: document.querySelector('[data-testid="card-button"][data-legal="true"]') !== null,
+    }))
+    if (state.end) break
+
+    if (state.summary) {
+      if (!paused) {
+        paused = true
+        expect(await tabTo('[data-testid="pause"]'), 'Pause is a Tab stop').toBe(true)
+        await page.keyboard.press('Enter')
+        await expect(page.getByTestId('pause-sheet')).toBeVisible()
+        // The modal keeps focus: six Tabs never leave the sheet.
+        for (let press = 0; press < 6; press += 1) {
+          await page.keyboard.press('Tab')
+          expect(
+            await page.evaluate(
+              () =>
+                document
+                  .querySelector('[data-testid="pause-sheet"]')
+                  ?.contains(document.activeElement) ?? false,
+            ),
+            'focus stays inside the pause sheet',
+          ).toBe(true)
+        }
+        await page.keyboard.press('Escape')
+        await expect(page.getByTestId('pause-sheet')).toBeHidden()
+        continue
+      }
+      expect(await tabTo('[data-testid="begin-next-hand"]'), 'Next hand is a Tab stop').toBe(true)
+      await act()
+      await expect(page.getByTestId('hand-summary')).toBeHidden({ timeout: 10_000 })
+      continue
+    }
+
+    if (state.discard) {
+      const chosen = await page
+        .locator('[data-testid="hand-rail"] .card-button[aria-pressed="true"]')
+        .count()
+      if (chosen < 4) {
+        expect(
+          await tabTo('[data-testid="hand-rail"] .card-button[aria-pressed="false"]'),
+          'a card to discard is a Tab stop',
+        ).toBe(true)
+        await page.keyboard.press('Enter')
+      } else {
+        expect(await tabTo('[data-testid="discard-confirm"]'), 'Confirm is a Tab stop').toBe(true)
+        await act()
+        await expect(page.getByTestId('discard')).toBeHidden({ timeout: 10_000 })
+        discarded = true
+      }
+      continue
+    }
+
+    if (state.auction) {
+      // Read the engine's answer, not the snapshot: a pass can close the auction between the state
+      // read above and this line, and a poll for a bid that is gone would sit out its timeout.
+      const ready = await page.evaluate(() => {
+        const pass = document.querySelector<HTMLButtonElement>('[data-testid="auction-pass"]')
+        return {
+          pass: pass !== null && !pass.disabled,
+          bid:
+            document.querySelector<HTMLButtonElement>('[data-testid="auction-bid"]:not([disabled])') !==
+            null,
+        }
+      })
+      if (!ready.pass && !ready.bid) {
+        // A bot's turn: the ladder is disabled until the engine hands it back.
+        await page.waitForTimeout(25)
+        continue
+      }
+      if (!bid && ready.bid) {
+        // Win the first auction at the top: the exchange is part of the keyboard claim, and no
+        // later bid can overbid 165. The panel focused the first rung, so the top is a Tab away.
+        if (!(await tabTo('[data-testid="auction-bid"]:last-child', 40))) {
+          if ((await turn()) === 'south') throw new Error('the top bid is not a Tab stop')
+          continue
+        }
+        await act()
+        bid = true
+        continue
+      }
+      if (ready.pass) {
+        // Pass is the one control the panel does not focus for us.
+        if (!(await tabTo('[data-testid="auction-pass"]', 30))) {
+          if ((await turn()) === 'south') throw new Error('Pass is not a Tab stop')
+          continue
+        }
+        const live = await page.evaluate(() => {
+          const pass = document.querySelector<HTMLButtonElement>('[data-testid="auction-pass"]')
+          return pass !== null && !pass.disabled && document.activeElement === pass
+        })
+        if (!live) continue
+        await act()
+        passed = true
+        continue
+      }
+      // Our turn with Pass forbidden (the forced opening): the panel has focused the first bid.
+      const focused = await page.evaluate(
+        () => document.activeElement?.matches('[data-testid="auction-bid"]') ?? false,
+      )
+      if (!focused) {
+        await page.waitForTimeout(25)
+        continue
+      }
+      await act()
+      bid = true
+      continue
+    }
+
+    if (state.legal) {
+      // The trick can end mid-Tab (the fourth bot card clears it), which is a state change, not a
+      // missing Tab stop: only a legal card on our own turn is a failure.
+      if (!(await tabTo('[data-testid="card-button"][data-legal="true"]'))) {
+        if ((await turn()) === 'south') throw new Error('a legal card is not a Tab stop')
+        continue
+      }
+      await act()
+      continue
+    }
+
+    await page.waitForTimeout(25)
+  }
+
+  await expect(page.getByTestId('match-end')).toBeVisible({ timeout: 20_000 })
+  expect({ bid, passed, discarded, paused }, 'every new phase was driven by keys').toEqual({
+    bid: true,
+    passed: true,
+    discarded: true,
+    paused: true,
+  })
+  expect(await tabTo('[data-testid="play-again"]', 60), 'the end screen is a keyboard stop').toBe(true)
 })

@@ -927,3 +927,240 @@ test('a full match reaches 1200 and ends on Play again and Menu (AC-26, AC-28)',
   await expect(page.getByTestId('hand-summary')).toHaveCount(0)
   await expect(page.getByTestId('contract-line')).toHaveCount(0)
 })
+
+// --- T11: digits, the language switch mid-summary, and greyscale cues ----------------------
+
+const PERSIAN = '۰۱۲۳۴۵۶۷۸۹'
+const latinDigits = (text: string): string =>
+  text.replace(/[۰-۹]/g, (digit) => String(PERSIAN.indexOf(digit)))
+const numbersIn = (text: string): number[] => (latinDigits(text).match(/\d+/g) ?? []).map(Number)
+
+/** The pause sheet, one language, and back to the board: the same match, re-labelled. */
+async function switchLanguage(
+  page: Page,
+  target: 'فارسی' | 'English',
+  resume: 'Resume' | 'ادامه',
+): Promise<void> {
+  await page.getByTestId('pause').click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('button', { name: target }).click()
+  await sheet.getByRole('button', { name: resume }).click()
+  await expect(sheet).toBeHidden()
+}
+
+/** A fresh match from the menu, whether the engine still holds a live one or a finished one. */
+async function restartMatch(page: Page, url = MENU): Promise<void> {
+  await page.goto(url)
+  await page.getByRole('button', { name: 'Shelem', exact: true }).click()
+  const next = page.locator('.menu__secondary')
+  if ((await next.count()) > 0) await next.click()
+  else await playButton(page).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+}
+
+/**
+ * The human's own auction turn, or false when the auction resolved without one: three passes before
+ * the last seat force that seat's 100, which can be ours before we ever see the ladder.
+ */
+async function humanAuctionTurn(page: Page): Promise<boolean> {
+  const deadline = Date.now() + 25_000
+  while (Date.now() < deadline) {
+    const view = await engineView(page)
+    if (view.phase === 'auction' && view.current === 'south') return true
+    if (view.phase !== 'auction') return false
+    await page.waitForTimeout(50)
+  }
+  return false
+}
+
+test('Persian digits reach every new number and the score stays a bidi island (AC-38, AC-37)', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(MENU)
+  await startMatch(page, 'Shelem')
+  const opened = await ourAuctionTurn(page)
+
+  await switchLanguage(page, 'فارسی', 'ادامه')
+  await expect(page.getByTestId('auction')).toContainText('مزایده')
+
+  // Every rung of the ladder is Persian, over the engine's own amounts.
+  const ladder = await page.getByTestId('auction-bid').allTextContents()
+  expect(ladder.length).toBeGreaterThan(0)
+  for (const rung of ladder) expect(rung, 'a Persian bid value').toMatch(/^[۰-۹]+$/)
+  expect(Number(latinDigits(ladder[0] ?? '')), "the first rung is the engine's").toBe(
+    opened.auction?.legal_bids[0],
+  )
+
+  // Bid the top: the exchange is ours, and its count is Persian before a card is chosen.
+  await page.getByTestId('auction-bid').last().click()
+  await expect(page.getByTestId('discard')).toBeVisible()
+  const count = page.getByTestId('discard-count')
+  await expect(count).toContainText('۰ از ۴')
+  expect(await count.innerText(), 'the count is Persian throughout').not.toMatch(/[0-9]/)
+  for (const index of [0, 1, 2, 3]) {
+    await page.getByTestId('hand-rail').locator('.card-button').nth(index).click()
+  }
+  await page.getByTestId('discard-confirm').click()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'playing')
+
+  // The header: the declarer, the bid and the trick pair in Persian; card ranks stay Latin.
+  const contract = (await page.getByTestId('contract-line').innerText()).replace(/\s+/g, ' ')
+  expect(contract, 'the declarer in fa').toContain('شما')
+  expect(contract, 'a Persian bid and tricks').toMatch(/[۰-۹]/)
+  expect(contract, 'no Latin digits left').not.toMatch(/[0-9]/)
+  const ranks = await page.locator('.card-face__rank').allTextContents()
+  expect(ranks.length, 'the hand is dealt').toBeGreaterThan(0)
+  for (const rank of ranks) expect(rank, 'a Latin card rank').toMatch(/^(10|[2-9JQKA])$/)
+
+  const bidi = await page.getByTestId('scoreboard').evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      direction: style.direction,
+      unicodeBidi: style.unicodeBidi,
+      dir: element.getAttribute('dir'),
+    }
+  })
+  expect(bidi, 'the score is an LTR island').toEqual({
+    direction: 'ltr',
+    unicodeBidi: 'isolate',
+    dir: 'ltr',
+  })
+
+  // The summary's numbers are Persian and still the engine's own halves.
+  const ended = await playOneHand(page)
+  const hand = ended.last_hand
+  if (hand === null || hand.shelem === null) throw new Error('a Shelem hand summary')
+  const shelem = hand.shelem
+  const rows = await page.getByTestId('hand-summary-rows').locator('dd').allTextContents()
+  expect(rows, 'four rows').toHaveLength(4)
+  for (const row of rows) expect(row, 'a Persian summary value').toMatch(/^[۰-۹\u2009\u2013 ]+$/)
+  expect(rows.map(numbersIn), 'the same numbers, in Persian').toEqual([
+    hand.tricks,
+    shelem.card_points,
+    shelem.trick_points,
+    hand.points,
+  ])
+  expect(numbersIn(await page.getByTestId('scoreboard').innerText()), 'the score, in Persian').toEqual(
+    ended.scores,
+  )
+  expect(await page.getByTestId('summary-contract').innerText(), 'the bid is Persian').toMatch(/[۰-۹]/)
+  await page.screenshot({ path: 'e2e/__screenshots__/shelem-summary-fa.png' })
+
+  // And back to en on the same finished hand, inside the second AC-37 allows.
+  await switchLanguage(page, 'English', 'Resume')
+  await expect(page.getByTestId('hand-summary')).toContainText('Card points', { timeout: 1000 })
+  await expect(page.getByTestId('summary-contract')).toContainText(/Made|Failed/, { timeout: 1000 })
+  const after = await engineView(page)
+  expect({ phase: after.phase, hand: after.hand_no, scores: after.scores }).toEqual({
+    phase: 'hand_complete',
+    hand: ended.hand_no,
+    scores: ended.scores,
+  })
+  for (const row of await page.getByTestId('hand-summary-rows').locator('dd').allTextContents()) {
+    expect(row, 'back to Latin digits').toMatch(/^[0-9\u2009\u2013 ]+$/)
+  }
+})
+
+/**
+ * AC-42: every cue Shelem adds is a word or a shape, never a colour on its own. The page is greyed
+ * before each screenshot, so the picture is what a colour-blind player gets, and each cue's word is
+ * asserted beside it. The first auction runs at real bot pacing, because the passed seat's word
+ * lives only while the auction is still open.
+ */
+test('the auction, exchange, header and summary keep their cues in greyscale (AC-42)', async ({
+  page,
+}) => {
+  test.setTimeout(150_000)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const grey = (): Promise<void> =>
+    page.evaluate(() => {
+      document.documentElement.style.filter = 'grayscale(1)'
+    })
+
+  // Stage one, at real pacing: a passed seat and the bid holder's name, in greyscale.
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'Shelem', exact: true }).click()
+  const next = page.locator('.menu__secondary')
+  if ((await next.count()) > 0) await next.click()
+  else await playButton(page).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+  const passButton = page.getByTestId('auction-pass')
+  let passedSeen = false
+  for (let attempt = 0; attempt < 3 && !passedSeen; attempt += 1) {
+    // Real pacing stays: the passed seat's word lives only while the auction is open.
+    if (attempt > 0) await restartMatch(page, '/#/menu')
+    if (!(await humanAuctionTurn(page))) continue
+    // The bid holder's name is the other auction cue, and it is on screen before our pass.
+    await expect(page.getByTestId('auction-best')).toContainText(
+      /(You|Partner|Parisa|Arash|No bid|هنوز)/,
+    )
+    if (!(await passButton.isEnabled())) {
+      // The forced opening bid, then Pass on the next turn.
+      await page.getByTestId('auction-bid').first().click()
+      if (!(await humanAuctionTurn(page))) continue
+    }
+    await passButton.click()
+    // The pass is on the board for the length of the bots' own beats (0.35–1.5 s each).
+    const south = page.locator('[data-testid="auction-seats"] [data-seat="south"]')
+    try {
+      await expect(south).toContainText('Passed', { timeout: 3000 })
+      await expect(page.getByTestId('auction'), 'the auction is still open').toBeVisible({
+        timeout: 1000,
+      })
+    } catch {
+      continue
+    }
+    passedSeen = true
+  }
+  expect(passedSeen, 'a passed seat is on the board').toBe(true)
+  await grey()
+  await page.screenshot({ path: 'e2e/__screenshots__/shelem-grey-auction.png' })
+
+  // Stage two, at ?think=0: win at the top, so the exchange, the header and the summary are ours.
+  await page.goto(MENU)
+  await restartMatch(page)
+  let declared = false
+  for (let attempt = 0; attempt < 4 && !declared; attempt += 1) {
+    if (attempt > 0) await restartMatch(page)
+    if (!(await humanAuctionTurn(page))) continue
+    const view = await engineView(page)
+    if ((view.auction?.legal_bids.length ?? 0) === 0) continue
+    await page.getByTestId('auction-bid').last().click()
+    // Read the close from the engine: 165 cannot be outbid, but a bot may have bid it first.
+    let winner: string | null = null
+    const closed = Date.now() + 15_000
+    while (Date.now() < closed && winner === null) {
+      const now = await engineView(page)
+      if (now.phase !== 'auction') winner = now.auction?.declarer ?? 'none'
+      else await page.waitForTimeout(25)
+    }
+    declared = winner === 'south'
+  }
+  expect(declared, 'the human declares at the top bid').toBe(true)
+  await expect(page.getByTestId('discard')).toBeVisible({ timeout: 5000 })
+  const unset = page.getByTestId('trump-pill')
+  await expect(unset, 'trump is unset in words').toHaveText('Trump not set')
+  await expect(unset.locator('.trump-pill__shape'), 'and in a shape').toHaveCount(1)
+  await expect(page.getByTestId('contract-line'), 'the declarer is named').toContainText('You')
+  await grey()
+  await page.screenshot({ path: 'e2e/__screenshots__/shelem-grey-exchange.png' })
+
+  for (const index of [0, 1, 2, 3]) {
+    await page.getByTestId('hand-rail').locator('.card-button').nth(index).click()
+  }
+  await page.getByTestId('discard-confirm').click()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'playing')
+  await expect(page.getByTestId('contract-line')).toContainText('You')
+  await page.screenshot({ path: 'e2e/__screenshots__/shelem-grey-header.png' })
+
+  const ended = await playOneHand(page)
+  const made = ended.last_hand?.shelem?.made ?? false
+  const result = page.getByTestId('summary-contract').locator('[data-made]')
+  await expect(result, 'the result is a word').toHaveText(made ? 'Made' : 'Failed')
+  await expect(result, 'and the attribute agrees').toHaveAttribute('data-made', String(made))
+  await page.screenshot({ path: 'e2e/__screenshots__/shelem-grey-summary.png' })
+})
