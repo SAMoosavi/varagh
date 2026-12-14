@@ -31,6 +31,23 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   ...over,
 })
 
+/** A Shelem view: an auction exists from the deal, and trump is unset until the first lead (A8). */
+const shelem = (over: Partial<MatchView> = {}): MatchView =>
+  view({
+    game: 'shelem',
+    hakem: null,
+    trump: null,
+    auction: {
+      high: null,
+      bids: [null, null, null, null],
+      passed: [false, false, false, false],
+      legal_bids: [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165],
+      may_pass: true,
+      declarer: null,
+    },
+    ...over,
+  })
+
 describe('live announcements (AC-48)', () => {
   it('says the trump once, in the current language', () => {
     expect(announcementOf(view({ trump: null }), view({ trump: 'hearts' }), 'en')).toBe(
@@ -123,6 +140,58 @@ describe('live announcements (AC-48)', () => {
     const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })
     expect(announcementOf(played, ended, 'en')).toContain('Hand over')
+  })
+
+  it('announces the auction in words a player can act on (AC-41)', () => {
+    const auction = shelem().auction
+    if (auction === null) throw new Error('the helper has an auction')
+
+    // Our turn, with the bids the engine offered, and the forced opening said out loud.
+    const before = shelem({ current: 'east' })
+    expect(announcementOf(before, shelem({ current: 'south' }), 'en')).toBe('Your turn to bid.')
+    const forced = shelem({
+      current: 'south',
+      auction: { ...auction, may_pass: false },
+    })
+    expect(announcementOf(before, forced, 'en')).toBe(
+      'Everyone passed: you must open at 100.',
+    )
+
+    // A bid that did not hand us the turn is named with its value.
+    const bid = shelem({
+      current: 'west',
+      auction: { ...auction, bids: [null, 100, null, null], high: { seat: 'east', amount: 100 } },
+    })
+    expect(announcementOf(shelem({ current: 'east' }), bid, 'en')).toBe('Parisa bid 100.')
+
+    // The contract names the declarer, the value, the exchange and the fact trump is still unset.
+    const closed = shelem({
+      phase: 'discard',
+      current: 'east',
+      auction: {
+        ...auction,
+        bids: [null, 100, null, null],
+        high: { seat: 'east', amount: 100 },
+        declarer: 'east',
+      },
+    })
+    const open = shelem({
+      current: 'west',
+      auction: {
+        ...auction,
+        bids: [null, 100, null, null],
+        high: { seat: 'east', amount: 100 },
+      },
+    })
+    expect(announcementOf(open, closed, 'en')).toBe(
+      'Parisa won the auction at 100 and discards four cards. Trump is not set until the first lead.',
+    )
+
+    // The discard done, still without a trump and without naming a card.
+    const playing = shelem({ phase: 'playing', current: 'east', hand_counts: [12, 15, 12, 12] })
+    expect(announcementOf(closed, playing, 'en')).toBe(
+      'Discard done. Trump is not set until the first lead.',
+    )
   })
 
   it('stays silent when nothing worth saying changed', () => {

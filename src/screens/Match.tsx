@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
-import { SuitGlyph, SUITS, type Card } from '../cards'
+import { useEffect, useRef, useState } from 'react'
+import { cardKey, SuitGlyph, SUITS, type Card } from '../cards'
 import { AuctionPanel } from '../components/AuctionPanel'
+import { DiscardPanel } from '../components/DiscardPanel'
 import { HandSummaryPanel } from '../components/HandSummaryPanel'
 import { PauseSheet } from '../components/PauseSheet'
 import type { SeatInfo, SeatPosition } from '../components/Seat'
@@ -22,7 +23,11 @@ export interface MatchProps {
 
 /** The board for one seat: seats, trick, score, trump and hand all come from the view (plan D2). */
 function seatsOf(view: MatchView): Record<SeatPosition, SeatInfo> {
-  const onTurn = view.phase === 'trump_call' || view.phase === 'playing'
+  const onTurn =
+    view.phase === 'trump_call' ||
+    view.phase === 'playing' ||
+    view.phase === 'auction' ||
+    view.phase === 'discard'
   const seat = (position: SeatPosition): SeatInfo => ({
     name: t(NAME_OF[position]),
     team: TEAM_OF[position],
@@ -58,6 +63,16 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   // AC-48: one sentence per transition, rendered in the single polite status region below. The hook
   // runs before the early returns so the final result is announced on the MatchEnd surface too.
   const announcement = useAnnouncement(view)
+
+  // The exchange's selection (AC-16): four of sixteen, held here because the hand shows it and the
+  // panel counts it. The hand number is the selection's owner, so a new exchange starts empty
+  // without an effect resetting it.
+  const exchange = view !== null && view.phase === 'discard' ? view.hand_no : null
+  const [choice, setChoice] = useState<{ hand: number | null; cards: Card[] }>({
+    hand: null,
+    cards: [],
+  })
+  const chosen = choice.hand === exchange ? choice.cards : []
 
   // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
   if (view === null && match.starting) {
@@ -98,14 +113,20 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   // are not playable and must not sit under the summary as a lone dimmed face.
   const cards = view.phase === 'hand_complete' ? [] : view.your_hand
 
-  // No pill before the call (there is no trump yet) and none under the hand summary.
+  // No pill under the hand summary. Hokm has none before its call; Shelem says out loud that trump
+  // is not set until the declarer leads (AC-18), with a shape as well as the words.
   const trump =
-    view.trump === null || view.phase === 'hand_complete' ? null : (
+    view.phase === 'hand_complete' ? null : view.trump !== null ? (
       <p className="trump-pill" data-testid="trump-pill">
         <SuitGlyph suit={view.trump} size={16} />
         <span>{t(`suit.${view.trump}`)}</span>
       </p>
-    )
+    ) : view.game === 'shelem' ? (
+      <p className="trump-pill trump-pill--unset" data-testid="trump-pill">
+        <span className="trump-pill__shape" aria-hidden="true" />
+        <span>{t('trump.unset')}</span>
+      </p>
+    ) : null
 
   const auction =
     view.phase === 'auction' ? (
@@ -113,6 +134,31 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         view={view}
         onBid={(amount) => match.act({ type: 'bid', amount })}
         onPass={() => match.act({ type: 'pass' })}
+      />
+    ) : null
+
+  const discarding = view.phase === 'discard' && view.current === view.you
+  const toggle = (card: Card): void =>
+    setChoice((previous) => {
+      const cards = previous.hand === exchange ? previous.cards : []
+      const holds = cards.some((held) => cardKey(held) === cardKey(card))
+      return {
+        hand: exchange,
+        cards: holds ? cards.filter((held) => cardKey(held) !== cardKey(card)) : [...cards, card],
+      }
+    })
+  const discard =
+    discarding ? (
+      <DiscardPanel
+        chosen={chosen}
+        onUndo={() => setChoice({ hand: exchange, cards: [] })}
+        onConfirm={() => {
+          const [first, second, third, fourth] = chosen
+          if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
+            return
+          }
+          match.act({ type: 'discard', cards: [first, second, third, fourth] })
+        }}
       />
     ) : null
 
@@ -208,17 +254,19 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         prompt={
           <>
             {error}
-            {auction ?? trumpChooser ?? handDone}
+            {auction ?? discard ?? trumpChooser ?? handDone}
           </>
         }
         seq={view.seq}
         phase={view.phase}
+        game={view.game}
         hand={{
           cards,
           legal: view.legal,
           onPlay: (card: Card) => match.act({ type: 'play_card', card }),
           // Only a live trick dims an unplayable card; the trump call must stay fully legible.
           dimUnplayable: view.phase === 'playing',
+          select: discarding ? { chosen, onToggle: toggle } : undefined,
         }}
       />
 

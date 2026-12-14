@@ -27,6 +27,11 @@ export const fa: Dict = {
   'auction.pass': 'گذشت',
   'auction.forced': 'همه گذشتند — نفر آخر باید با ۱۰۰ شروع کند.',
 
+  'discard.title': 'چهار ورق دور بریزید',
+  'discard.count': '{count} از ۴ انتخاب شده',
+  'discard.undo': 'واگرد',
+  'discard.confirm': 'دور ریختن',
+
   'seat.you': 'شما',
   'seat.partner': 'هم‌تیمی',
   'seat.opponentLeft': 'آرش',
@@ -109,12 +114,17 @@ export const fa: Dict = {
   'match.dealing': 'در حال پخش…',
   'match.error': 'آن حرکت پذیرفته نشد؛ دوباره تلاش کنید.',
   'trump.title': 'انتخاب حکم',
+  'trump.unset': 'خال تعیین نشده',
 
   'announce.trump': 'حکم {suit} است.',
   'announce.yourTurn': 'نوبت شماست.',
   'announce.bid': '{name} {value} اعلام کرد.',
   'announce.pass': '{name} گذشت.',
-  'announce.contract': '{name} با {value} برندهٔ مزایده شد.',
+  'announce.contract':
+    '{name} با {value} برندهٔ مزایده شد و چهار ورق دور می‌ریزد. خال تا اولین ورقِ بازی تعیین نمی‌شود.',
+  'announce.auctionTurn': 'نوبت شما برای اعلام است.',
+  'announce.forced': 'همه گذشتند: باید با {value} شروع کنید.',
+  'announce.discardDone': 'دور ریختن انجام شد. خال تا اولین ورقِ بازی تعیین نمی‌شود.',
   'announce.trick': '{seat} دست را برای {team} برد. دست‌ها: {tricks}.',
   'announce.teamYou': 'تیم شما',
   'announce.teamThem': 'تیم مقابل',

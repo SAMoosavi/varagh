@@ -42,8 +42,27 @@ export function announcementOf(
     }, locale)
   }
 
-  // The auction: one sentence per bid or pass, and the contract itself when it closes (AC-41).
+  // The auction: our own turn first (focus is already in the bid grid, AC-14), the forced opening
+  // said out loud, then one sentence per bid or pass and the contract when it closes (AC-41).
   if (next.auction !== null && previous.auction !== null) {
+    if (next.current === next.you && previous.current !== next.you) {
+      const opening = next.auction.legal_bids[0]
+      if (!next.auction.may_pass && opening !== undefined) {
+        return fill('announce.forced', { value: formatNumber(opening, locale) }, locale)
+      }
+      return say('announce.auctionTurn')
+    }
+    const closed = previous.auction.declarer === null && next.auction.declarer !== null
+    if (closed && next.auction.high !== null) {
+      return fill(
+        'announce.contract',
+        {
+          name: say(NAME_OF[next.auction.declarer ?? next.auction.high.seat]),
+          value: formatNumber(next.auction.high.amount, locale),
+        },
+        locale,
+      )
+    }
     for (let index = 0; index < SEATS.length; index += 1) {
       const seat = SEATS[index]
       const was = previous.auction.bids[index]
@@ -60,17 +79,11 @@ export function announcementOf(
         return fill('announce.pass', { name: say(NAME_OF[seat]) }, locale)
       }
     }
-    const closed = previous.auction.declarer === null && next.auction.declarer !== null
-    if (closed && next.auction.high !== null) {
-      return fill(
-        'announce.contract',
-        {
-          name: say(NAME_OF[next.auction.declarer ?? next.auction.high.seat]),
-          value: formatNumber(next.auction.high.amount, locale),
-        },
-        locale,
-      )
-    }
+  }
+
+  // The exchange is over: the discard never named a card, and trump is still unset (AC-41).
+  if (previous.phase === 'discard' && next.phase === 'playing') {
+    return say('announce.discardDone')
   }
 
   if (previous.trump === null && next.trump !== null) {

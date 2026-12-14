@@ -23,6 +23,8 @@ export interface TableProps {
   seq?: number | undefined
   /** Test hook: the view's `phase`, so a spec can tell the auction from the discard. */
   phase?: string | undefined
+  /** Which game is on the table, so the renderer's own surfaces can key off it. */
+  game?: string | undefined
   /** AC-51: while the pause sheet is over the board, the board and its header are inert. */
   inert?: boolean
 }
@@ -39,12 +41,20 @@ export function Table({
   hand,
   seq,
   phase,
+  game,
   inert,
 }: TableProps) {
   const yourTeam = seats.south.team
 
   return (
-    <div className="table" data-testid="table" data-seq={seq} data-phase={phase} inert={inert}>
+    <div
+      className="table"
+      data-testid="table"
+      data-seq={seq}
+      data-phase={phase}
+      data-game={game}
+      inert={inert}
+    >
       <Header
         back={back}
         title={title}

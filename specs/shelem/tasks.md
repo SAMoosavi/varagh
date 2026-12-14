@@ -190,7 +190,11 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   every label and keeps the engine state.
   Green: all commands; the Hokm trump call still behaves as shipped.
 
-- [ ] **T8 · Widow exchange, discard and trump surfaces** — depends on T7.
+- [x] **T8 · Widow exchange, discard and trump surfaces** — done 2026-12-14 (commit `T8`),
+  depends on T7. Gate: `shelem` 18/18 at 360×640 — 8+8 rows fully exposed and in bounds, 3/4/5
+  selection states with Undo, discarded labels absent from DOM and AT tree, trick count 1 and
+  "Trump not set" before the lead then the gold pill, a bot declarer exchanging itself with no tap,
+  axe 0 in en+fa, CLS 0 by the metric (0.23 reflow after the tap, same as the shipped sheets).
   Goal: the declarer selects exactly four of 16 cards (select/undo/confirm), the discard is visibly
   the team's first trick, "trump not set" becomes the trump pill on the first lead, and a bot
   declarer's exchange runs itself at bot pacing.

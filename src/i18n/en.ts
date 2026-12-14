@@ -26,6 +26,11 @@ export const en = {
   'auction.pass': 'Pass',
   'auction.forced': 'Everyone passed — the last seat must open at 100.',
 
+  'discard.title': 'Discard four cards',
+  'discard.count': '{count} of 4 selected',
+  'discard.undo': 'Undo',
+  'discard.confirm': 'Discard',
+
   'seat.you': 'You',
   'seat.partner': 'Partner',
   // Sample opponents. Seats mirror in RTL, so no seat label may encode a direction (design brief).
@@ -114,6 +119,7 @@ export const en = {
   'match.dealing': 'Dealing…',
   'match.error': 'That move was refused. Try again.',
   'trump.title': 'Choose trump',
+  'trump.unset': 'Trump not set',
 
   // AC-48: one spoken sentence per view transition; `{…}` names are filled by
   // src/game/announce.ts, so the whole sentence still lives in the dictionary.
@@ -121,7 +127,11 @@ export const en = {
   'announce.yourTurn': 'Your turn.',
   'announce.bid': '{name} bid {value}.',
   'announce.pass': '{name} passed.',
-  'announce.contract': '{name} won the auction at {value}.',
+  'announce.contract':
+    '{name} won the auction at {value} and discards four cards. Trump is not set until the first lead.',
+  'announce.auctionTurn': 'Your turn to bid.',
+  'announce.forced': 'Everyone passed: you must open at {value}.',
+  'announce.discardDone': 'Discard done. Trump is not set until the first lead.',
   'announce.trick': '{seat} won the trick for {team}. Tricks: {tricks}.',
   'announce.teamYou': 'your team',
   'announce.teamThem': 'the opponents',
