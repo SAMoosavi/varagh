@@ -61,6 +61,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -132,6 +133,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -248,6 +250,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -351,6 +354,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -485,6 +489,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -600,6 +605,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -741,6 +747,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -863,6 +870,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1032,6 +1040,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1171,6 +1180,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1302,6 +1312,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1464,6 +1475,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1607,6 +1619,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1776,6 +1789,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -1926,6 +1940,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -2119,6 +2134,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -2254,6 +2270,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -2381,6 +2398,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -2552,6 +2570,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -2702,6 +2721,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -2844,6 +2864,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3012,6 +3033,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3161,6 +3183,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3303,6 +3326,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3426,6 +3450,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3580,6 +3605,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3715,6 +3741,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -3889,6 +3916,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4042,6 +4070,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4187,6 +4216,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4362,6 +4392,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4497,6 +4528,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4624,6 +4656,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4777,6 +4810,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -4911,6 +4945,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5071,6 +5106,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5212,6 +5248,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5346,6 +5383,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5461,6 +5499,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5616,6 +5655,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5754,6 +5794,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -5884,6 +5925,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6040,6 +6082,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6177,6 +6220,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6307,6 +6351,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6418,6 +6463,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6560,6 +6606,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6683,6 +6730,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6841,6 +6889,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -6982,6 +7031,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7115,6 +7165,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7266,6 +7317,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7389,6 +7441,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7504,6 +7557,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7645,6 +7699,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7767,6 +7822,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -7915,6 +7971,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8044,6 +8101,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8166,6 +8224,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8269,6 +8328,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8408,6 +8468,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8534,6 +8595,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8652,6 +8714,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8796,6 +8859,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -8921,6 +8985,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9039,6 +9104,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9138,6 +9204,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9268,6 +9335,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9379,6 +9447,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9516,6 +9585,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9634,6 +9704,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9783,6 +9854,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9886,6 +9958,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -9981,6 +10054,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10116,6 +10190,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10234,6 +10309,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10344,6 +10420,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10480,6 +10557,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10597,6 +10675,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10717,10 +10796,12 @@
           "kot": null,
           "next_hakem": "east",
           "next_dealer": "east",
-          "shelem": null
+          "shelem": null,
+          "bidel": null
         },
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10806,10 +10887,12 @@
           "kot": null,
           "next_hakem": "east",
           "next_dealer": "east",
-          "shelem": null
+          "shelem": null,
+          "bidel": null
         },
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -10891,10 +10974,12 @@
           "kot": null,
           "next_hakem": "east",
           "next_dealer": "east",
-          "shelem": null
+          "shelem": null,
+          "bidel": null
         },
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11029,6 +11114,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11167,6 +11253,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11304,6 +11391,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11440,6 +11528,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11576,6 +11665,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11712,6 +11802,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -11916,6 +12007,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12106,6 +12198,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12241,6 +12334,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12368,6 +12462,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12521,6 +12616,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12655,6 +12751,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12815,6 +12912,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -12956,6 +13054,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -13122,6 +13221,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -13269,6 +13369,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -13447,6 +13548,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -13606,6 +13708,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -13791,6 +13894,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -13957,6 +14061,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -14154,6 +14259,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -14305,6 +14411,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -14448,6 +14555,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -14622,6 +14730,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -14777,6 +14886,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -14979,6 +15089,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -15152,6 +15263,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -15317,6 +15429,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -15475,6 +15588,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -15614,6 +15728,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -15784,6 +15899,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -15935,6 +16051,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -16112,6 +16229,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -16270,6 +16388,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -16491,6 +16610,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -16667,6 +16787,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -16818,6 +16939,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -16961,6 +17083,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -17130,6 +17253,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -17280,6 +17404,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -17456,6 +17581,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -17613,6 +17739,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -17792,6 +17919,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -17939,6 +18067,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18078,6 +18207,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18243,6 +18373,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18389,6 +18520,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18561,6 +18693,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18714,6 +18847,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18860,6 +18994,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -18987,6 +19122,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -19145,6 +19281,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -19284,6 +19421,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -19454,6 +19592,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -19611,6 +19750,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -19760,6 +19900,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -19902,6 +20043,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20025,6 +20167,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20179,6 +20322,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20314,6 +20458,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20496,6 +20641,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20649,6 +20795,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20794,6 +20941,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -20949,6 +21097,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21084,6 +21233,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21211,6 +21361,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21364,6 +21515,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21498,6 +21650,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21658,6 +21811,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21799,6 +21953,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -21933,6 +22088,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22048,6 +22204,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22207,6 +22364,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22345,6 +22503,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22475,6 +22634,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22631,6 +22791,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22768,6 +22929,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -22898,6 +23060,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23009,6 +23172,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23160,6 +23324,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23294,6 +23459,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23420,6 +23586,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23572,6 +23739,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23705,6 +23873,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23831,6 +24000,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -23938,6 +24108,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24076,6 +24247,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24195,6 +24367,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24345,6 +24518,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24481,6 +24655,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24609,6 +24784,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24733,7 +24909,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": {
@@ -24757,6 +24934,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -24883,7 +25061,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": null,
@@ -24919,6 +25098,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -25045,7 +25225,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": null,
@@ -25081,6 +25262,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -25207,7 +25389,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": null,
@@ -25243,6 +25426,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -25369,7 +25553,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": null,
@@ -25405,6 +25590,7 @@
           "declarer": null
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -25613,7 +25799,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": {
@@ -25637,6 +25824,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -25840,7 +26028,8 @@
             ],
             "made": false,
             "slam": false
-          }
+          },
+          "bidel": null
         },
         "auction": {
           "high": {
@@ -25864,6 +26053,7 @@
           "declarer": "south"
         },
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26023,6 +26213,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26144,6 +26335,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26247,6 +26439,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26389,6 +26582,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26492,6 +26686,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26634,6 +26829,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26737,6 +26933,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -26884,6 +27081,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27003,6 +27201,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27114,6 +27313,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27251,6 +27451,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27369,6 +27570,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27513,6 +27715,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27638,6 +27841,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27788,6 +27992,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -27919,6 +28124,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28098,6 +28304,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28252,6 +28459,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28398,6 +28606,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28570,6 +28779,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28723,6 +28933,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28869,6 +29080,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -28996,6 +29208,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -29154,6 +29367,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -29293,6 +29507,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -29458,6 +29673,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -29604,6 +29820,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -29821,6 +30038,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -29952,6 +30170,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -30075,6 +30294,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -30229,6 +30449,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -30364,6 +30585,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -30566,6 +30788,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -30719,6 +30942,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -30864,6 +31088,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31002,6 +31227,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31121,6 +31347,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31271,6 +31498,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31402,6 +31630,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31559,6 +31788,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31697,6 +31927,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -31898,6 +32129,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,
@@ -32080,6 +32312,7 @@
         "last_hand": null,
         "auction": null,
         "winner": null,
+        "bidel_winner": null,
         "penalties": [
           0,
           0,

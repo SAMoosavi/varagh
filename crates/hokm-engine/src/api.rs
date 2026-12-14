@@ -109,6 +109,15 @@ pub struct ShelemHand {
     pub slam: bool,
 }
 
+/// One Bidel hand's breakdown (plan D2, AC-10, AC-11): four seats and the moon, numbers only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BidelHand {
+    /// Penalty points this hand, indexed by `Seat as usize`; the moon rule replaces them.
+    pub penalty: [u16; 4],
+    /// The seat that took all 26, if one did (AC-11).
+    pub moon: Option<Seat>,
+}
+
 /// The public result of one hand (AC-19, AC-20, AC-25).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HandSummary {
@@ -122,6 +131,8 @@ pub struct HandSummary {
     pub next_dealer: Seat,
     /// Present in Shelem, `None` in Hokm.
     pub shelem: Option<ShelemHand>,
+    /// Present in Bidel, `None` in the team games (plan D2).
+    pub bidel: Option<BidelHand>,
 }
 
 /// The only game state the frontend ever receives.
@@ -156,6 +167,10 @@ pub struct MatchView {
     /// Present for Shelem from the deal until the hand ends; `None` in Hokm (plan D2).
     pub auction: Option<AuctionView>,
     pub winner: Option<Team>,
+    /// Bidel's match winner by seat: the fewest penalties, or `None` at `MatchComplete` when the
+    /// final-hand tie-break cannot separate two seats — a drawn match (AC-13). Always `None` in
+    /// Hokm and Shelem, whose winner is `winner` (teams), and while a Bidel match is running.
+    pub bidel_winner: Option<Seat>,
     /// Bidel's penalty totals, indexed by `Seat as usize`: four seats, not two teams. Zeros in
     /// Hokm and Shelem, whose score is `scores` (plan D2).
     pub penalties: [u16; 4],
@@ -490,6 +505,7 @@ mod tests {
             last_hand: None,
             auction: None,
             winner: None,
+            bidel_winner: None,
             penalties: [0; 4],
             hearts_broken: false,
             first_trick: false,
@@ -505,7 +521,7 @@ mod tests {
                 r#""plays":[["east",{"rank":"7","suit":"spades"}]]},"#,
                 r#""last_trick":null,"your_hand":[{"rank":"A","suit":"hearts"}],"legal":[],"#,
                 r#""hand_counts":[13,12,13,13],"tricks_won":[0,0],"last_hand":null,"#,
-                r#""auction":null,"winner":null,"penalties":[0,0,0,0],"#,
+                r#""auction":null,"winner":null,"bidel_winner":null,"penalties":[0,0,0,0],"#,
                 r#""hearts_broken":false,"first_trick":false},"bot":null}"#
             )
         );

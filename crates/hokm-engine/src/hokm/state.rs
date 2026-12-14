@@ -199,6 +199,7 @@ impl GameState {
             next_hakem: Some(next_hakem),
             next_dealer,
             shelem: None,
+            bidel: None,
         });
 
         self.phase = match self.scores.iter().position(|points| *points >= self.target) {

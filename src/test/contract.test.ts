@@ -126,6 +126,7 @@ describe('engine contract fixture', () => {
         'last_hand',
         'auction',
         'winner',
+        'bidel_winner',
         'penalties',
         'hearts_broken',
         'first_trick',
@@ -134,7 +135,7 @@ describe('engine contract fixture', () => {
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
     expect(keysOf(present('last_trick'))).toEqual(sorted('plays', 'winner'))
     expect(keysOf(present('last_hand'))).toEqual(
-      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer', 'shelem'),
+      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer', 'shelem', 'bidel'),
     )
     expect(keysOf(present('auction'))).toEqual(
       sorted('high', 'bids', 'passed', 'legal_bids', 'may_pass', 'declarer'),

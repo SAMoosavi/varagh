@@ -36,6 +36,7 @@ describe('engine wire shape', () => {
   it('has exactly the MatchView keys the Rust struct serialises', () => {
     expect(Object.keys(response.view).sort()).toEqual([
       'auction',
+      'bidel_winner',
       'current',
       'dealer',
       'difficulty',

@@ -1,11 +1,12 @@
 //! Bidel rules on top of `core` (plan D1): four seats playing for themselves, no teams, no trump.
 //!
 //! T1 builds the module, the deal and the atomic four-way pass (AC-2…AC-4); T2 the card play and the
-//! trick (AC-5…AC-9); scoring and the 100-point match are T3.
+//! trick (AC-5…AC-9); T3 the scoring and the 100-point match (AC-10…AC-13).
 
 pub mod deal;
 pub mod passing;
 pub mod play;
+pub mod scoring;
 pub mod state;
 pub mod view;
 

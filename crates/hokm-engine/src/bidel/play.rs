@@ -314,6 +314,20 @@ mod tests {
             "all 52 cards, each once"
         );
         assert!(state.hands.iter().all(Vec::is_empty), "no card is left");
-        assert_eq!(state.penalties, [0; 4], "T3 scores the hand, not play");
+        let row = state
+            .last_hand
+            .as_ref()
+            .and_then(|hand| hand.bidel)
+            .expect("the finished hand is scored (AC-10)");
+        assert_eq!(
+            row.penalty.iter().sum::<u16>(),
+            26,
+            "the hand puts all 26 penalties on the table"
+        );
+        assert_eq!(
+            state.penalties, row.penalty,
+            "the first hand is the match total so far (AC-12)"
+        );
+        assert_eq!(row.moon, None, "first-legal play does not shoot the moon");
     }
 }

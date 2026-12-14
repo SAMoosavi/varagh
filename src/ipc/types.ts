@@ -64,6 +64,14 @@ export interface ShelemHand {
   slam: boolean
 }
 
+/** One Bidel hand's breakdown: four seats and the moon, numbers only (AC-10, AC-11). */
+export interface BidelHand {
+  /** Penalty points this hand, one per seat in wire order; the moon rule replaces them. */
+  penalty: [number, number, number, number]
+  /** The seat that took all 26, or `null`. */
+  moon: Seat | null
+}
+
 /** One hand's public result (AC-19, AC-20, AC-25); arrays are `[teamA, teamB]`. */
 export interface HandSummary {
   hand_no: number
@@ -76,6 +84,8 @@ export interface HandSummary {
   next_dealer: Seat
   /** Present in Shelem, `null` in Hokm. */
   shelem: ShelemHand | null
+  /** Present in Bidel, `null` in the team games. */
+  bidel: BidelHand | null
 }
 
 export interface MatchView {
@@ -106,6 +116,8 @@ export interface MatchView {
   /** Present for Shelem from the deal until the hand ends; `null` in Hokm. */
   auction: AuctionView | null
   winner: Team | null
+  /** Bidel's match winner by seat; `null` in Hokm/Shelem and at a drawn Bidel match. */
+  bidel_winner: Seat | null
   /** Bidel's penalty totals, one per seat in wire order. Zeros in Hokm and Shelem. */
   penalties: [number, number, number, number]
   /** Bidel: a heart has gone off-suit, so a heart may be led (AC-8). Always false in Hokm/Shelem. */

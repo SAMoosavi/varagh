@@ -1,14 +1,18 @@
-//! Bidel state machine (plan D1, D3): the deal, the atomic four-way pass and the hand's play.
+//! Bidel state machine (plan D1, D3, D5): the deal, the atomic four-way pass, the hand's play, and
+//! the scoring that ends a hand and a match.
 //!
-//! T2 ends the hand at `HandComplete` with nothing scored: the scores, the moon and the 100-point
-//! match are T3. `MatchComplete` stays unreachable until then.
+//! At the thirteenth trick the hand is scored into the four per-seat totals, its summary is filled,
+//! and the match ends in the same answer when a total reaches the target (AC-10…AC-13).
 
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::api::{Action, BotTurn, CompletedTrick, Difficulty, EngineError, Phase, TrickView};
+use crate::api::{
+    Action, BidelHand, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase,
+    TrickView,
+};
 use crate::bidel::deal::{self, Hands};
-use crate::bidel::{passing, play};
+use crate::bidel::{passing, play, scoring};
 use crate::core::card::{Card, Rank, Suit};
 use crate::core::seat::{Seat, SEATS};
 use crate::core::trick::Trick;
@@ -33,16 +37,21 @@ pub struct GameState {
     /// Each seat's three cards this hand, `None` until it chooses. Nothing moves until all four are
     /// filled, which is what makes the exchange atomic (AC-4).
     pub(super) passes: [Option<[Card; 3]>; SEATS],
-    /// Penalty points per seat, indexed by `Seat as usize`. Zero until scoring exists (T3).
+    /// Penalty points per seat, indexed by `Seat as usize`: cumulative over the match (AC-12).
     pub(super) penalties: [u16; SEATS],
     /// The four cards on the table, in play order; `core::trick` owns the format and the winner.
     pub(super) trick: Trick,
-    /// Every completed trick of this hand, in play order — what T3 scores and what the board shows as
-    /// the last trick. Public information, so a view may carry it.
+    /// Every completed trick of this hand, in play order — what scoring reads and what the board
+    /// shows as the last trick. Public information, so a view may carry it.
     pub(super) tricks: Vec<CompletedTrick>,
     /// True once a heart has left a hand on a trick led in another suit; until then a heart may not
     /// be led (AC-8).
     pub(super) hearts_broken: bool,
+    /// The finished hand's row once `HandComplete` (AC-10, AC-11); `None` while a hand is live.
+    pub(super) last_hand: Option<HandSummary>,
+    /// The match winner by seat once `MatchComplete`; `None` while the match runs or when the
+    /// final-hand tie-break cannot separate two seats — a drawn match (AC-13).
+    pub(super) winner: Option<Seat>,
 }
 
 impl GameState {
@@ -73,6 +82,8 @@ impl GameState {
             trick: Trick::new(),
             tricks: Vec::new(),
             hearts_broken: false,
+            last_hand: None,
+            winner: None,
         };
         if phase == Phase::Playing {
             state.current = state.leader();
@@ -94,12 +105,12 @@ impl GameState {
         match action {
             Action::PassCards { cards } => self.pass_cards(cards)?,
             Action::PlayCard { card } => self.play_card(card)?,
-            // Hokm's call, Shelem's auction and the between-hands action belong to the other games.
+            Action::BeginNextHand => self.begin_next_hand()?,
+            // Hokm's call, Shelem's auction and pass belong to the other games.
             Action::CallTrump { .. }
             | Action::Bid { .. }
             | Action::Pass
-            | Action::Discard { .. }
-            | Action::BeginNextHand => return Err(EngineError::WrongPhase),
+            | Action::Discard { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -245,10 +256,69 @@ impl GameState {
         self.current = winner;
 
         if self.tricks.len() == TRICKS_IN_HAND {
-            // T3 scores the hand from `tricks` here and applies the four penalties; this task ends
-            // the hand with the ledger untouched, so nothing is scored twice.
-            self.phase = Phase::HandComplete;
+            self.finish_hand();
         }
+    }
+
+    /// Scores the finished hand into the four totals, fills its summary and ends the match when a
+    /// total has reached the target (AC-10…AC-13, plan D5). The dealer rotates one seat whatever the
+    /// result, so `last_hand.next_dealer` can name who deals next even when the match is over.
+    fn finish_hand(&mut self) {
+        let (hand, moon) = scoring::score(&self.tricks);
+        for (total, gained) in self.penalties.iter_mut().zip(hand) {
+            *total = total.saturating_add(gained);
+        }
+        self.last_hand = Some(HandSummary {
+            hand_no: self.hand_no,
+            // No teams and no tricks to divide: Bidel's row is `bidel` (plan D2).
+            tricks: [0, 0],
+            points: [0, 0],
+            kot: None,
+            next_hakem: None,
+            next_dealer: self.dealer.next(),
+            shelem: None,
+            bidel: Some(BidelHand {
+                penalty: hand,
+                moon,
+            }),
+        });
+        self.winner = scoring::match_winner(self.penalties, hand, crate::BIDEL_MATCH_TARGET);
+        self.phase = if self
+            .penalties
+            .iter()
+            .any(|points| *points >= crate::BIDEL_MATCH_TARGET)
+        {
+            Phase::MatchComplete
+        } else {
+            Phase::HandComplete
+        };
+    }
+
+    /// Deals the next hand from the same match seed with the dealer one seat on (plan D5): a passing
+    /// hand opens in `Passing` at the lowest seat, a no-pass hand in `Playing` with 2♣ on lead
+    /// (AC-3, AC-5). The four totals carry over; the hand's tables reset.
+    fn begin_next_hand(&mut self) -> Result<(), EngineError> {
+        if self.phase != Phase::HandComplete {
+            return Err(EngineError::WrongPhase);
+        }
+        self.dealer = self.dealer.next();
+        self.hand_no = self.hand_no.saturating_add(1);
+        self.hands = deal::deal(self.seed, self.hand_no, self.dealer);
+        self.passes = [None; SEATS];
+        self.trick = Trick::new();
+        self.tricks.clear();
+        self.hearts_broken = false;
+        self.phase = if passing::direction(self.hand_no).is_some() {
+            Phase::Passing
+        } else {
+            Phase::Playing
+        };
+        self.current = if self.phase == Phase::Passing {
+            Seat::ALL[0]
+        } else {
+            self.leader()
+        };
+        Ok(())
     }
 
     /// The first trick, for as long as none has been completed: where AC-5's forced lead and AC-7's
@@ -625,5 +695,303 @@ mod tests {
         let last = view.last_trick.expect("the completed trick is kept");
         assert_eq!(last.plays.len(), SEATS);
         assert!(!view.first_trick, "the ban is over after the first trick");
+    }
+
+    /// Plays the rest of the hand out through `bot_turn`, the same path the board uses.
+    fn play_hand(state: &mut GameState) {
+        while matches!(state.phase, Phase::Passing | Phase::Playing) {
+            let turn = state
+                .bot_turn(state.current, Difficulty::Normal)
+                .expect("every seat has a legal action");
+            state.act(state.seq, turn.action).expect("a legal action");
+        }
+    }
+
+    fn begin_next(state: &mut GameState) {
+        state
+            .act(state.seq, Action::BeginNextHand)
+            .expect("the next hand starts");
+    }
+
+    /// A set of completed tricks from `(winner, cards)` rows; who played a card is irrelevant to
+    /// scoring, so the plays name South. Empty tricks can be omitted: scoring only reads the cards.
+    fn tricks(rows: &[(Seat, &[Card])]) -> Vec<CompletedTrick> {
+        rows.iter()
+            .map(|(winner, cards)| CompletedTrick {
+                plays: cards.iter().map(|card| (Seat::South, *card)).collect(),
+                winner: *winner,
+            })
+            .collect()
+    }
+
+    fn hearts() -> Vec<Card> {
+        Rank::ALL
+            .iter()
+            .map(|rank| Card::new(*rank, Suit::Hearts))
+            .collect()
+    }
+
+    #[test]
+    fn ac10_a_hands_four_scores_sum_to_26_over_fifty_seeds() {
+        for seed in 0..50u64 {
+            let mut state = GameState::new_match(Some(seed), Difficulty::Normal);
+            play_hand(&mut state);
+            assert_eq!(state.phase, Phase::HandComplete, "seed {seed}: 26 < 100");
+            let row = state
+                .last_hand
+                .as_ref()
+                .and_then(|hand| hand.bidel)
+                .expect("the hand is scored");
+            let total: u16 = state.penalties.iter().sum();
+            assert_eq!(total, 26, "seed {seed}: thirteen hearts and Q♠");
+            assert_eq!(state.penalties, row.penalty, "seed {seed}");
+            assert_eq!(row.moon, None, "seed {seed}: first-legal play never shoots");
+        }
+    }
+
+    #[test]
+    fn ac11_the_moon_gives_the_three_others_26_and_the_summary_names_the_shooter() {
+        let all_hearts = hearts();
+        let queen = Card::new(Rank::Queen, Suit::Spades);
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        state.tricks = tricks(&[
+            (Seat::West, &all_hearts[..12]),
+            (Seat::West, &[all_hearts[12], queen]),
+        ]);
+        state.finish_hand();
+
+        assert_eq!(
+            state.penalties,
+            [26, 26, 26, 0],
+            "the shooter scores 0 and every other seat 26 (AC-11)"
+        );
+        let row = state
+            .last_hand
+            .as_ref()
+            .and_then(|hand| hand.bidel)
+            .expect("the hand is scored");
+        assert_eq!(row.moon, Some(Seat::West), "the summary names the shooter");
+        assert_eq!(row.penalty, [26, 26, 26, 0]);
+        assert_eq!(state.phase, Phase::HandComplete);
+    }
+
+    #[test]
+    fn ac13_a_total_of_exactly_100_ends_the_match_in_the_same_answer() {
+        let all_hearts = hearts();
+        let queen = Card::new(Rank::Queen, Suit::Spades);
+        // The final hand is [1, 12, 13, 0]: South stops exactly on the target.
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        state.penalties = [99, 70, 80, 85];
+        state.tricks = tricks(&[
+            (Seat::South, &all_hearts[..1]),
+            (Seat::East, &all_hearts[1..13]),
+            (Seat::North, &[queen]),
+        ]);
+        state.finish_hand();
+        assert_eq!(state.penalties, [100, 82, 93, 85]);
+        assert_eq!(
+            state.phase,
+            Phase::MatchComplete,
+            "reaching 100 ends the match; it need not pass it (AC-13)"
+        );
+        assert_eq!(state.winner, Some(Seat::East), "the fewest still wins");
+    }
+
+    #[test]
+    fn ac12_totals_accumulate_across_two_hands() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        play_hand(&mut state);
+        let first = state.penalties;
+        begin_next(&mut state);
+        play_hand(&mut state);
+        let second = state
+            .last_hand
+            .as_ref()
+            .and_then(|hand| hand.bidel)
+            .expect("the second hand is scored")
+            .penalty;
+        assert_eq!(
+            state.penalties,
+            std::array::from_fn(|seat| first[seat] + second[seat]),
+            "the four totals carry the first hand (AC-12)"
+        );
+        assert_eq!(state.phase, Phase::HandComplete);
+    }
+
+    #[test]
+    fn ac13_the_match_ends_exactly_on_the_hand_that_reaches_100() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        let mut hands = 0;
+        loop {
+            hands += 1;
+            assert!(hands < 40, "the target is reached");
+            assert!(
+                state
+                    .penalties
+                    .iter()
+                    .all(|points| *points < crate::BIDEL_MATCH_TARGET),
+                "no hand starts once a total has reached the target"
+            );
+            play_hand(&mut state);
+            let reached = state
+                .penalties
+                .iter()
+                .any(|points| *points >= crate::BIDEL_MATCH_TARGET);
+            assert_eq!(
+                state.phase,
+                if reached {
+                    Phase::MatchComplete
+                } else {
+                    Phase::HandComplete
+                },
+                "the match ends in the same answer as the hand that reaches 100"
+            );
+            assert_eq!(
+                state.last_hand.as_ref().map(|hand| hand.hand_no),
+                Some(hands)
+            );
+            if reached {
+                break;
+            }
+            begin_next(&mut state);
+        }
+
+        assert_eq!(
+            state.act(state.seq, Action::BeginNextHand),
+            Err(EngineError::WrongPhase),
+            "no further hand starts (AC-13)"
+        );
+        let view = state.view(Seat::South);
+        assert_eq!(
+            view.penalties, state.penalties,
+            "the end screen shows four totals"
+        );
+        assert_eq!(view.bidel_winner, state.winner);
+        let lowest = *state.penalties.iter().min().expect("four totals");
+        match state.winner {
+            Some(winner) => {
+                assert_eq!(state.penalties[winner as usize], lowest, "fewest wins");
+            }
+            None => {
+                let tied = state
+                    .penalties
+                    .iter()
+                    .filter(|points| **points == lowest)
+                    .count();
+                assert!(tied > 1, "a draw needs the lowest total shared");
+            }
+        }
+    }
+
+    #[test]
+    fn ac13_a_tied_total_is_broken_by_the_final_hand() {
+        let all_hearts = hearts();
+        let queen = Card::new(Rank::Queen, Suit::Spades);
+        // South 5 hearts, East Q♠ + 8 hearts: the final hand is [5, 21, 0, 0].
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        state.penalties = [95, 79, 120, 130];
+        state.tricks = tricks(&[
+            (Seat::South, &all_hearts[..5]),
+            (Seat::East, &all_hearts[5..13]),
+            (Seat::East, &[queen]),
+        ]);
+        state.finish_hand();
+        assert_eq!(state.penalties, [100, 100, 120, 130]);
+        assert_eq!(state.phase, Phase::MatchComplete);
+        assert_eq!(
+            state.winner,
+            Some(Seat::South),
+            "the final hand's fewer penalties break a tie on the total"
+        );
+    }
+
+    #[test]
+    fn ac13_a_true_tie_on_total_and_final_hand_is_a_draw() {
+        let all_hearts = hearts();
+        let queen = Card::new(Rank::Queen, Suit::Spades);
+        // South 5 hearts, East 5 hearts, North the rest: the final hand is [5, 5, 16, 0].
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        state.penalties = [95, 95, 120, 130];
+        state.tricks = tricks(&[
+            (Seat::South, &all_hearts[..5]),
+            (Seat::East, &all_hearts[5..10]),
+            (Seat::North, &all_hearts[10..13]),
+            (Seat::North, &[queen]),
+        ]);
+        state.finish_hand();
+        assert_eq!(state.penalties, [100, 100, 136, 130]);
+        assert_eq!(
+            state.winner, None,
+            "equal totals and equal final-hand points: a draw (AC-13)"
+        );
+        assert_eq!(state.phase, Phase::MatchComplete);
+        assert_eq!(
+            state.view(Seat::South).bidel_winner,
+            None,
+            "the end screen can tell a draw from an unfinished match by the phase"
+        );
+    }
+
+    #[test]
+    fn ac3_begin_next_hand_rotates_the_dealer_and_hand_two_passes_left() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        let dealer = state.dealer;
+        play_hand(&mut state);
+        assert_eq!(state.phase, Phase::HandComplete);
+        begin_next(&mut state);
+
+        assert_eq!(state.phase, Phase::Passing);
+        assert_eq!(state.hand_no, 2);
+        assert_eq!(state.dealer, dealer.next(), "the deal rotates one seat");
+        assert_eq!(passing::direction(2), Some(passing::Passing::Left));
+        assert_eq!(state.current, Seat::ALL[0], "the lowest seat passes first");
+
+        let given = pass_all(&mut state);
+        for (giver, cards) in given.iter().enumerate() {
+            let seat = Seat::ALL[giver];
+            let receiver = passing::Passing::Left.target(seat);
+            for card in cards {
+                assert!(
+                    state.hands[receiver as usize].contains(card),
+                    "{}'s {card} went to the seat on its left",
+                    seat
+                );
+                assert!(!state.hands[seat as usize].contains(card));
+            }
+        }
+        assert_eq!(state.phase, Phase::Playing);
+    }
+
+    #[test]
+    fn ac4_hand_four_has_no_pass_and_opens_in_play_with_two_of_clubs_on_lead() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        for _ in 0..3 {
+            play_hand(&mut state);
+            assert_eq!(
+                state.phase,
+                Phase::HandComplete,
+                "three hands fit under 100"
+            );
+            begin_next(&mut state);
+        }
+        assert_eq!(state.hand_no, 4);
+        assert_eq!(passing::direction(4), None, "hand 4 passes nothing (AC-3)");
+        assert_eq!(state.phase, Phase::Playing);
+        assert!(state.passes.iter().all(Option::is_none));
+        let two_of_clubs = Card::new(Rank::Two, Suit::Clubs);
+        assert!(state.hands[state.current as usize].contains(&two_of_clubs));
+        assert_eq!(play::legal(&state, state.current), [two_of_clubs]);
+    }
+
+    #[test]
+    fn the_view_carries_the_finished_hands_summary_and_the_four_totals() {
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        play_hand(&mut state);
+        let view = state.view(Seat::South);
+        assert_eq!(view.phase, Phase::HandComplete);
+        assert_eq!(view.penalties, state.penalties);
+        assert_eq!(view.last_hand, state.last_hand);
+        assert_eq!(view.bidel_winner, None, "the match still runs");
+        assert_eq!(view.winner, None, "the team field stays empty in Bidel");
     }
 }

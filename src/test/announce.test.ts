@@ -28,6 +28,7 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   last_hand: null,
   auction: null,
   winner: null,
+  bidel_winner: null,
   penalties: [0, 0, 0, 0],
   hearts_broken: false,
   first_trick: false,
@@ -90,6 +91,7 @@ describe('live announcements (AC-48)', () => {
       next_hakem: 'south' as const,
       next_dealer: 'south' as const,
       shelem: null,
+      bidel: null,
     }
     const ended = view({ phase: 'hand_complete', last_hand: hand, scores: [1, 0] })
     expect(announcementOf(view(), ended, 'en')).toBe(
@@ -119,6 +121,7 @@ describe('live announcements (AC-48)', () => {
         made: true,
         slam: false,
       },
+      bidel: null,
       ...over,
     })
     const before = shelem({ phase: 'playing' })
@@ -185,6 +188,7 @@ describe('live announcements (AC-48)', () => {
       next_hakem: 'south' as const,
       next_dealer: 'south' as const,
       shelem: null,
+      bidel: null,
     }
     const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })

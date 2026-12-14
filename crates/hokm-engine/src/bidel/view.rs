@@ -29,12 +29,16 @@ impl GameState {
             your_hand: self.hands[seat as usize].clone(),
             legal: self.legal_cards(seat),
             hand_counts: std::array::from_fn(|index| self.hands[index].len() as u8),
-            // No teams in Bidel: tricks are never a score here, and nothing counts them yet (T3).
+            // No teams in Bidel: tricks are never a score here; the hand's row is `last_hand.bidel`.
             tricks_won: [0, 0],
-            last_hand: None,
+            last_hand: self.last_hand.clone(),
             auction: None,
+            // The team winner stays empty; Bidel's match end names a seat in `bidel_winner` (below).
             winner: None,
             penalties: self.penalties,
+            // The fewest penalties once the match is over, or `None` while it runs or when the
+            // final-hand tie-break cannot separate two seats — a drawn match (AC-13).
+            bidel_winner: self.winner,
             // Both flags let the board say the rules in words instead of dimming a card and hoping
             // the player guesses why (AC-7, AC-8, AC-16).
             hearts_broken: self.hearts_broken,

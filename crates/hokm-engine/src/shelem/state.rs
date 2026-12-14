@@ -343,6 +343,7 @@ impl GameState {
                 made: hand.made,
                 slam: hand.slam,
             }),
+            bidel: None,
         });
         self.phase = match scoring::match_winner(self.scores, hand.points, self.target) {
             Some(winner) => {
