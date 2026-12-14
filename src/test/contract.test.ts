@@ -133,6 +133,23 @@ describe('engine contract fixture', () => {
     expect(keysOf(present('last_hand'))).toEqual(
       sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer', 'shelem'),
     )
+    expect(keysOf(present('auction'))).toEqual(
+      sorted('high', 'bids', 'passed', 'legal_bids', 'may_pass', 'declarer'),
+    )
+    const auctions = wire.flatMap((step) =>
+      isObject(step.response.view.auction) ? [step.response.view.auction] : [],
+    )
+    expect(keysOf(auctions.map((auction) => auction.high).find(isObject))).toEqual(
+      sorted('seat', 'amount'),
+    )
+    const shelemRows = wire.flatMap((step) =>
+      isObject(step.response.view.last_hand) && isObject(step.response.view.last_hand.shelem)
+        ? [step.response.view.last_hand.shelem]
+        : [],
+    )
+    expect(keysOf(shelemRows[0])).toEqual(
+      sorted('declarer', 'bid', 'card_points', 'trick_points', 'made', 'slam'),
+    )
     expect(keysOf(wire.find((step) => step.response.bot !== null)?.response.bot)).toEqual(
       sorted('seat', 'action', 'think_ms', 'level'),
     )
@@ -147,10 +164,13 @@ describe('engine contract fixture', () => {
     expect(keysOf(ofType('call_trump'))).toEqual(sorted('type', 'suit'))
     expect(keysOf(ofType('play_card'))).toEqual(sorted('type', 'card'))
     expect(keysOf(ofType('begin_next_hand'))).toEqual(sorted('type'))
-    // Shelem's actions do not appear in the fixture until T5 scripts a whole Shelem hand, so their
-    // shapes are pinned here by construction; the fixture may only use modelled action types.
-    expect(keysOf({ type: 'bid', amount: 100 } satisfies Action)).toEqual(sorted('type', 'amount'))
-    expect(keysOf({ type: 'pass' } satisfies Action)).toEqual(sorted('type'))
+    // The Shelem actions come from the fixture, so their wire shape is pinned by the binary, not by
+    // a literal this file could drift from.
+    expect(keysOf(ofType('bid'))).toEqual(sorted('type', 'amount'))
+    expect(keysOf(ofType('pass'))).toEqual(sorted('type'))
+    expect(keysOf(ofType('discard'))).toEqual(sorted('type', 'cards'))
+    const discarded = actions.find((action) => action.type === 'discard')?.cards
+    expect(Array.isArray(discarded) ? discarded.length : 0).toBe(4)
     expect(keysOf({ type: 'discard', cards: [card, card, card, card] } satisfies Action)).toEqual(
       sorted('type', 'cards'),
     )
@@ -161,9 +181,17 @@ describe('engine contract fixture', () => {
     expect(keysOf(Array.isArray(hand) ? hand[0] : undefined)).toEqual(sorted('rank', 'suit'))
   })
 
-  it('covers every phase and both trick shapes', () => {
+  it('covers every phase, both trick shapes and both games', () => {
     const phases = new Set(steps.map((step) => step.response.view.phase))
-    expect([...phases].sort()).toEqual(['auction', 'hand_complete', 'playing', 'trump_call'])
+    expect([...phases].sort()).toEqual([
+      'auction',
+      'discard',
+      'hand_complete',
+      'playing',
+      'trump_call',
+    ])
+    const games = new Set(steps.map((step) => step.response.view.game))
+    expect([...games].sort()).toEqual([...GAMES].sort())
     expect(steps.some((step) => step.response.view.trick !== null)).toBe(true)
     expect(steps.some((step) => step.response.view.last_trick !== null)).toBe(true)
     expect(steps.some((step) => step.response.view.last_hand !== null)).toBe(true)
