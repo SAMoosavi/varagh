@@ -40,6 +40,28 @@ the browser when Android asks. Later releases install over the old one without u
 provided they are signed with the same key. If Android says "App not installed", the installed copy
 was signed with another key: uninstall it once, then install from the release.
 
+## Opening it on an emulator
+
+The published APK is arm64-only. An x86_64 emulator runs it through `libndk_translation`: the
+process starts, the Rust library loads, but the WebView stays blank. That is the translation layer,
+not the release — it says nothing about the phone. Build the emulator's own ABI instead:
+
+```bash
+export ANDROID_HOME=~/Android/Sdk NDK_HOME=~/Android/Sdk/ndk/27.2.12479018
+pnpm tauri android build --apk --target x86_64
+# zipalign + apksigner with the UAT keystore, as the gate does, then:
+adb install -r varagh-0.1.0-emulator-x86_64.apk
+```
+
+AVD `varagh` (Pixel 6, API 36):
+
+```bash
+emulator -avd varagh -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect
+```
+
+`-gpu swiftshader_indirect` is required on this machine: there is no DRM render node, so
+`-gpu auto` logs `MESA: Failed to open rendernode` and paints nothing.
+
 ## What the gate runs
 
 `verify`: `pnpm lint`, `pnpm build`, `pnpm test`, `cargo test --workspace`,
