@@ -215,7 +215,9 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   exchange ≤ 0.01 (measured, not logged).
   Green: all commands.
 
-- [ ] **T9 · Shelem header, hand summary, match end and rematch** — depends on T8.
+- [x] **T9 · Shelem header, hand summary, match end and rematch** — done 2026-12-14, depends on T8.
+  Gate: `pnpm lint`, `pnpm build`, `pnpm test` 67, `pnpm e2e` 54/54 twice, `cargo test --workspace`
+  110, clippy/fmt clean.
   Goal: the contract is readable all hand (declarer, bid, both teams' tricks), the summary's rows
   add up to the scoreboard change, and a real 1200 match ends with Play again / Menu.
   Files: `src/screens/Match.tsx` (header second line), `src/components/Header.tsx` (node title),
@@ -225,14 +227,24 @@ T1 lands the shape, T5 lands the full Shelem coverage once every phase exists.
   serialized summary), `e2e/shelem.spec.ts`.
   ACs: AC-24, AC-25, AC-26 (UI half), AC-27 (constant surfaced nowhere as a setting), AC-28, AC-36.
   Verify: `pnpm e2e -- shelem` (full match); `pnpm test`.
-  Done: at 0 tricks and late in a hand the header names the declarer and the bid and both teams'
-  trick counts; the summary shows, for both teams, tricks, card points, trick points and hand score,
-  plus bid, declarer and the made/failed line, and the on-screen rows are added by the test and
-  compared with the scoreboard delta (both a made and a failed hand); a slam hand names the slam
-  and shows 330; a full 1200 match reaches `match-end` within the 240 s spec budget at `?think=0`;
-  Play again starts 0–0, hand 1, no leftover summary; Menu returns with no live match and no
-  Resume offered.
-  Green: all commands; `pnpm e2e` (all projects) green.
+  Done: the header carries a second line naming the declarer, the bid and both teams' running
+  tricks from the moment the auction closes, never before, and it still reads the same late in the
+  hand (checked at 6 tricks against the engine's own counts, 360 px wide, no document overflow); the
+  summary shows, for both teams, tricks, card points, trick points and hand score, plus the bid,
+  the declarer and made/failed in words (`data-made`, no colour alone); the unit test proves the
+  arithmetic from a serialized summary for a made, a failed and a slam hand, and the e2e proves the
+  wired one — every hand of a whole match is compared with the engine's own halves (card + 5×tricks
+  = the raw, 100 card points in the deck, 165 in the hand unless a slam pays 330) and with the
+  scoreboard delta; a full 1200 match ends in 15–16 hands inside the 240 s budget at `?think=0` with
+  reduced motion; Play again deals 0–0 hand 1 with no summary and no contract line; Menu from the
+  end screen offers Play, no Resume and no New match.
+  Deviations: the sentences are `announce.shelemMade`/`announce.shelemFailed`/`announce.slam` (the
+  plan's `announce.made`/`failed` would collide with nothing but read less clearly in the file).
+  Two harness fixes found by this task: `HandRail` measures the board with `clientWidth` (a
+  transient scrollbar made sixteen cards wrap into three rows), and `reachTrumpSheet` in
+  `e2e/match.spec.ts` waits for a different deal before reading the sheet (the previous match's
+  sheet is briefly on screen while the new one starts — a flake that predates this task).
+  Green: all commands; `pnpm e2e` (all projects) green twice in a row.
 
 ## Phase 3 — Bots and the strength gate
 

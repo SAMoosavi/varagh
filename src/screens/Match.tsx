@@ -10,7 +10,7 @@ import { useAnnouncement } from '../game/announce'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../game/seats'
 import type { Match } from '../game/useMatch'
 import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
+import { formatNumber, formatScore } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
 import type { MatchView } from '../ipc/types'
 import { MatchEnd } from './MatchEnd'
@@ -108,6 +108,30 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   }
 
   const myTeam = TEAM_OF[view.you]
+  // AC-24: the contract is on the header for the whole hand — declarer, bid and both teams' running
+  // tricks — beside the match score, never instead of it.
+  const contractAuction = view.auction
+  const declarer = contractAuction?.declarer ?? null
+  const contract =
+    view.game !== 'shelem' || declarer === null || contractAuction?.high == null ? null : (
+      <span className="header__contract" data-testid="contract-line">
+        <span>{t(NAME_OF[declarer])}</span>
+        <span>
+          {t('summary.shelem.bid')}{' '}
+          <span dir="ltr">{formatNumber(contractAuction.high.amount, locale)}</span>
+        </span>
+        <span>
+          {t('summary.tricks')}{' '}
+          <span dir="ltr">
+            {formatScore(
+              ofTeam(view.tricks_won, myTeam),
+              ofTeam(view.tricks_won, otherTeam(myTeam)),
+              locale,
+            )}
+          </span>
+        </span>
+      </span>
+    )
   const summary = view.phase === 'hand_complete' ? view.last_hand : null
   // The hand ends as soon as one team takes seven tricks, so the loser may still hold cards: they
   // are not playable and must not sit under the summary as a lone dimmed face.
@@ -230,7 +254,14 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
         {announcement}
       </p>
       <Table
-        title={`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+        title={
+          <span className="header__stack">
+            <span className="header__line">
+              {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+            </span>
+            {contract}
+          </span>
+        }
         inert={match.paused}
         seats={seatsOf(view)}
         score={{

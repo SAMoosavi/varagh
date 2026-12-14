@@ -394,7 +394,20 @@ async function recordAnnouncements(page: Page): Promise<void> {
 
 /** Starts a match and plays until the hākem's trump sheet is on screen; hākem is random. */
 async function reachTrumpSheet(page: Page): Promise<boolean> {
+  // The deal, or 'no-board' off the board. A new match reaches the board a frame after the route
+  // changes, so the previous match's trump sheet is briefly on screen: comparing the deal is what
+  // tells the stale view from the fresh one.
+  const deal = (): Promise<string> =>
+    page.evaluate(() => {
+      const rail = document.querySelector('[data-testid="hand-rail"]')
+      if (rail === null) return 'no-board'
+      return [...rail.querySelectorAll('[data-testid="card-button"]')]
+        .map((card) => card.getAttribute('aria-label'))
+        .join(',')
+    })
+
   for (let attempt = 0; attempt < 40; attempt += 1) {
+    const previous = await deal()
     await page.evaluate(() => {
       window.location.hash = '#/menu'
     })
@@ -403,7 +416,13 @@ async function reachTrumpSheet(page: Page): Promise<boolean> {
     if ((await fresh.count()) > 0) await fresh.click()
     else await page.getByRole('button', { name: /^(Play|بازی)$/ }).click()
     try {
-      await expect(page.getByTestId('trump-choose')).toBeVisible({ timeout: 2500 })
+      await expect
+        .poll(async () => {
+          const current = await deal()
+          return current === 'no-board' || current === previous ? 'stale' : 'fresh'
+        }, { timeout: 2500 })
+        .toBe('fresh')
+      await expect(page.getByTestId('trump-choose')).toBeVisible({ timeout: 1000 })
       return true
     } catch {
       // Not this deal's hākem: start another one.

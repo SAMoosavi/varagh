@@ -42,6 +42,27 @@
   justify-content: flex-end;
 }
 
+.header__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.1;
+}
+
+/* The contract line: declarer, bid and both teams' tricks, tabular and muted under the title. */
+.header__contract {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .header__title {
   text-align: center;
   font-size: var(--text-base);
@@ -1186,6 +1207,22 @@
   color: var(--text-on-felt);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* The contract line under the pairs: the bid and its holder, then the result as a word. */
+.hand-summary__contract {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.hand-summary__contract [data-made] {
+  color: var(--text-on-felt);
   font-weight: 700;
 }
 

@@ -129,6 +129,9 @@ export const fa: Dict = {
   'announce.teamYou': 'تیم شما',
   'announce.teamThem': 'تیم مقابل',
   'announce.hand': 'دور تمام شد: {ours} دست به {theirs}. امتیاز بازی {ourScore} به {theirScore}.',
+  'announce.shelemMade': '{name} با اعلام {value} دست را برد. امتیاز دست {ours} به {theirs}.',
+  'announce.shelemFailed': '{name} با اعلام {value} دست را باخت. امتیاز دست {ours} به {theirs}.',
+  'announce.slam': 'شلم.',
   'announce.matchWon': 'بازی تمام شد: شما بردید، {ours} به {theirs}.',
   'announce.matchLost': 'بازی تمام شد: تیم مقابل برد، {theirs} به {ours}.',
 
@@ -136,6 +139,13 @@ export const fa: Dict = {
   'summary.tricks': 'دست‌ها',
   'summary.points': 'امتیاز',
   'summary.nextHakem': 'حاکم بعدی',
+  'summary.shelem.cardPoints': 'امتیاز ورق‌ها',
+  'summary.shelem.trickPoints': 'امتیاز دست‌ها',
+  'summary.shelem.score': 'امتیاز این دست',
+  'summary.shelem.bid': 'اعلام',
+  'summary.shelem.made': 'رسید',
+  'summary.shelem.failed': 'نرسید',
+  'summary.shelem.slam': 'شلم — همهٔ سیزده دست',
   'summary.next': 'دور بعد',
 
   'matchend.title': 'پایان بازی',

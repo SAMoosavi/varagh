@@ -100,6 +100,52 @@ describe('live announcements (AC-48)', () => {
     )
   })
 
+  it("reports a Shelem contract's result, not its tricks (AC-41)", () => {
+    const hand = (over: Partial<NonNullable<MatchView['last_hand']>> = {}) => ({
+      hand_no: 1,
+      tricks: [8, 5] as [number, number],
+      points: [105, 60] as [number, number],
+      kot: null,
+      next_hakem: null,
+      next_dealer: 'east' as const,
+      shelem: {
+        declarer: 'south' as const,
+        bid: 100,
+        card_points: [65, 35] as [number, number],
+        trick_points: [40, 25] as [number, number],
+        made: true,
+        slam: false,
+      },
+      ...over,
+    })
+    const before = shelem({ phase: 'playing' })
+    const made = shelem({ phase: 'hand_complete', last_hand: hand(), scores: [105, 60] })
+    expect(announcementOf(before, made, 'en')).toBe(
+      'You made the bid of 100. Hand points 105 to 60.',
+    )
+
+    const failed = shelem({
+      phase: 'hand_complete',
+      last_hand: hand({
+        points: [0, 85],
+        shelem: { ...hand().shelem!, bid: 150, made: false },
+      }),
+      scores: [0, 85],
+    })
+    expect(announcementOf(before, failed, 'en')).toBe(
+      'You failed the bid of 150. Hand points 0 to 85.',
+    )
+
+    const slam = shelem({
+      phase: 'hand_complete',
+      last_hand: hand({ tricks: [13, 0], points: [330, 0], shelem: { ...hand().shelem!, slam: true } }),
+      scores: [330, 0],
+    })
+    expect(announcementOf(before, slam, 'en')).toBe(
+      'Slam. You made the bid of 100. Hand points 330 to 0.',
+    )
+  })
+
   it('speaks the same event in Persian, with Persian names and digits', () => {
     const before = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const after = view({

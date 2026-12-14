@@ -44,13 +44,32 @@ interface WireAuction {
   declarer: string | null
 }
 
+interface WireShelemHand {
+  declarer: string
+  bid: number
+  card_points: number[]
+  trick_points: number[]
+  made: boolean
+  slam: boolean
+}
+
 interface WireView {
   seq: number
   phase: string
   current: string
+  target: number
+  scores: number[]
+  hand_no: number
+  tricks_won: number[]
+  winner: string | null
   auction: WireAuction | null
   your_hand: unknown[]
   hand_counts: number[]
+  last_hand: {
+    tricks: number[]
+    points: number[]
+    shelem: WireShelemHand | null
+  } | null
 }
 
 /** The engine's own view of the match, read through the same bridge the app posts to. */
@@ -282,26 +301,44 @@ test('bidding the top closes the auction on the human and opens the discard', as
 })
 
 test('a bot bid arrives after the engine think time, never instantly (AC-32)', async ({ page }) => {
+  test.setTimeout(120_000)
   // Real pacing: this is the one test that must not use ?think=0.
-  await page.goto('/#/menu')
-  await startMatch(page, 'Shelem')
-  const before = await ourAuctionTurn(page)
-  const bid = page.getByTestId('auction-bid').first()
-  await expect(bid).toBeFocused()
+  let elapsed: number | null = null
+  for (let attempt = 0; attempt < 6 && elapsed === null; attempt += 1) {
+    // The engine keeps a match across reloads, so a retry starts a new one from the secondary slot.
+    await page.goto('/#/menu')
+    await page.getByRole('button', { name: 'Shelem', exact: true }).click()
+    const next = page.locator('.menu__secondary')
+    if ((await next.count()) > 0) await next.click()
+    else await playButton(page).click()
+    await expect(page.getByTestId('table')).toBeVisible()
+    const before = await ourAuctionTurn(page)
+    // The forced opening (three passes before us) is the one bid that closes the auction at once,
+    // so there is no bot move to time; a free turn always leaves three seats to answer.
+    if (before.auction?.may_pass !== true) continue
+    const bid = page.getByTestId('auction-bid').first()
+    await expect(bid).toBeFocused()
 
-  const started = Date.now()
-  await bid.click()
-  // Our own bid is the first step; the bot's answer is the next one, and that is what the engine's
-  // think time paces.
-  await expect
-    .poll(async () => (await engineView(page)).seq, { timeout: 20_000 })
-    .toBeGreaterThan(before.seq + 1)
-  const elapsed = Date.now() - started
-  console.log('a bot answered a bid after', elapsed, 'ms')
-  expect(elapsed, 'the bot does not move instantly').toBeGreaterThanOrEqual(300)
+    const started = Date.now()
+    await bid.click()
+    // Our own bid is the first step; the bot's answer is the next one, and that is what the engine's
+    // think time paces.
+    while (Date.now() - started < 10_000) {
+      const view = await engineView(page)
+      if (view.phase !== 'auction') break
+      if (view.seq > before.seq + 1) {
+        elapsed = Date.now() - started
+        break
+      }
+      await page.waitForTimeout(25)
+    }
+  }
+
+  expect(elapsed, 'a bot answered one of the auctions').not.toBeNull()
+  expect(elapsed ?? 0, 'the bot does not move instantly').toBeGreaterThanOrEqual(300)
   // The engine's own beat is 0.35–1.5 s; the wider bound holds on a loaded CI box while still
   // failing a stalled auction.
-  expect(elapsed, 'the bot does not stall the auction').toBeLessThan(6_000)
+  expect(elapsed ?? 0, 'the bot does not stall the auction').toBeLessThan(6_000)
 })
 
 test('the auction fits a 360×640 phone with the cards, the seats and the score (AC-36)', async ({
@@ -442,8 +479,9 @@ test('the exchange shows sixteen cards in two fully exposed rows of eight (AC-7,
   await page.setViewportSize({ width: 360, height: 640 })
   await startExchange(page)
 
-  // Out of the way: a hovered card lifts 4 px, which would read as a third row.
+  // Out of the way, and past the 120 ms hover transition: a card still lifting reads as a third row.
   await page.mouse.move(0, 0)
+  await page.waitForTimeout(200)
   const boxes = await cardBoxes(page)
   expect(boxes.length, 'the declarer holds the widow as well').toBe(16)
 
@@ -631,4 +669,261 @@ test('the exchange shifts the layout by less than 0.01 (AC-7)', async ({ page })
   const raw = await page.evaluate(() => (window as Window & { __raw?: number }).__raw ?? 0)
   console.log('layout shift across the exchange:', cls, '| reflow after the confirm tap:', raw)
   expect(cls, 'sixteen cards become twelve without moving the board').toBeLessThanOrEqual(0.01)
+})
+
+/** The header's contract line as a player reads it, whitespace collapsed for comparison. */
+async function contractLine(page: Page): Promise<string> {
+  return (await page.getByTestId('contract-line').innerText()).replace(/\s+/g, ' ').trim()
+}
+
+/** The two numbers a bidi-island pair renders: "8 – 5" in either locale. */
+async function pairOf(page: Page, testId: string): Promise<number[]> {
+  const text = await page.getByTestId(testId).innerText()
+  return (text.match(/\d+/g) ?? []).map(Number)
+}
+
+/**
+ * One move of a Shelem hand on the DOM, in the order the phases appear: the auction's pass or bid,
+ * the exchange's four cards and confirm, the next hand, then a legal card. The board re-renders
+ * faster than Playwright's stability wait, which is why the match walk cannot use `.click()`.
+ */
+async function playShelemMove(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const find = (selector: string): HTMLButtonElement | null =>
+      document.querySelector<HTMLButtonElement>(selector)
+    const pass = find('[data-testid="auction-pass"]')
+    if (pass !== null && !pass.disabled) {
+      pass.click()
+      return
+    }
+    const bid = find('[data-testid="auction-bid"]:not([disabled])')
+    if (bid !== null) {
+      bid.click()
+      return
+    }
+    const confirm = find('[data-testid="discard-confirm"]')
+    if (confirm !== null) {
+      if (!confirm.disabled) {
+        confirm.click()
+        return
+      }
+      const cards = (selector: string): HTMLButtonElement[] => [
+        ...document.querySelectorAll<HTMLButtonElement>(selector),
+      ]
+      const chosen = cards('[data-testid="hand-rail"] .card-button[aria-pressed="true"]').length
+      for (const card of cards('[data-testid="hand-rail"] .card-button[aria-pressed="false"]').slice(
+        0,
+        4 - chosen,
+      )) {
+        card.click()
+      }
+      return
+    }
+    ;[...document.querySelectorAll<HTMLButtonElement>('[data-testid="card-button"][data-legal="true"]')]
+      .at(-1)
+      ?.click()
+  })
+}
+
+/**
+ * One finished hand's numbers, checked against the view that produced them (AC-25): the rows are
+ * the engine's own halves, five a trick and a hundred card points add up to 165, the award follows
+ * the contract (a made bid scores what it made, a failed one nothing, a slam 330), and the scoreboard
+ * gained exactly the award.
+ */
+async function expectSummary(page: Page, view: WireView, previous: number[]): Promise<void> {
+  const hand = view.last_hand
+  if (hand === null || hand.shelem === null) throw new Error('a Shelem hand summary')
+  const shelem = hand.shelem
+
+  const rows = await page
+    .getByTestId('hand-summary-rows')
+    .locator('dd')
+    .evaluateAll((cells) => cells.map((cell) => ((cell.textContent ?? '').match(/\d+/g) ?? []).map(Number)))
+  expect(rows, 'tricks, card points, trick points, hand score').toEqual([
+    hand.tricks,
+    shelem.card_points,
+    shelem.trick_points,
+    hand.points,
+  ])
+
+  const tricks = rows[0] as number[]
+  const cards = rows[1] as number[]
+  const trickPoints = rows[2] as number[]
+  for (const team of [0, 1]) {
+    expect(trickPoints[team], 'five points a trick, the discard included').toBe(5 * (tricks[team] ?? 0))
+  }
+  expect((cards[0] ?? 0) + (cards[1] ?? 0), 'a hundred card points in the deck').toBe(100)
+  const raw = [0, 1].map((team) => (cards[team] ?? 0) + (trickPoints[team] ?? 0))
+  const declarerTeam = shelem.declarer === 'south' || shelem.declarer === 'north' ? 0 : 1
+
+  if (shelem.slam) {
+    expect(hand.points, 'a slam pays 330–0 (AC-23)').toEqual(declarerTeam === 0 ? [330, 0] : [0, 330])
+  } else {
+    expect((raw[0] ?? 0) + (raw[1] ?? 0), 'the hand is 165 points').toBe(165)
+    expect(hand.points[1 - declarerTeam], 'the opponents keep their raw').toBe(raw[1 - declarerTeam])
+    expect(
+      hand.points[declarerTeam],
+      shelem.made ? 'a made bid scores what it made' : 'a failed bid scores nothing',
+    ).toBe(shelem.made ? raw[declarerTeam] : 0)
+    expect(shelem.made, 'the bid is a floor, never a bonus').toBe((raw[declarerTeam] ?? 0) >= shelem.bid)
+  }
+
+  const contract = await page.getByTestId('summary-contract').innerText()
+  expect(contract, 'the summary names the contract').toContain(String(shelem.bid))
+  expect(contract, 'and its result in words, never a colour').toContain(shelem.made ? 'Made' : 'Failed')
+  const names: Record<string, string> = {
+    south: 'You',
+    north: 'Partner',
+    east: 'Parisa',
+    west: 'Arash',
+  }
+  expect(contract, 'and names the declarer').toContain(names[shelem.declarer] ?? shelem.declarer)
+
+  expect(await pairOf(page, 'scoreboard'), 'the scoreboard already holds the award').toEqual(view.scores)
+  expect(
+    view.scores.map((score, team) => score - (previous[team] ?? 0)),
+    'the scoreboard gained the hand score',
+  ).toEqual(hand.points)
+}
+
+/** Plays the current hand to its summary. */
+async function playOneHand(page: Page): Promise<WireView> {
+  const deadline = Date.now() + 90_000
+  while (Date.now() < deadline) {
+    const view = await engineView(page)
+    if (view.phase === 'hand_complete') {
+      await expect(page.getByTestId('hand-summary')).toBeVisible({ timeout: 10_000 })
+      return view
+    }
+    if (view.phase === 'match_complete') return view
+    await playShelemMove(page)
+    await page.waitForTimeout(15)
+  }
+  throw new Error('the hand did not end within 90 s')
+}
+
+async function nextHand(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('[data-testid="begin-next-hand"]')?.click()
+  })
+  // One click, never two: the summary is gone before the next call can tap it again.
+  await expect.poll(async () => (await engineView(page)).phase, { timeout: 10_000 }).not.toBe('hand_complete')
+}
+
+test('the header names the contract for the whole hand (AC-24)', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(MENU)
+  await startMatch(page, 'Shelem')
+  await ourAuctionTurn(page)
+
+  // Before the auction closes there is no contract to name, and the header does not invent one.
+  await expect(page.getByTestId('contract-line')).toHaveCount(0)
+
+  await page.getByTestId('auction-bid').last().click()
+  await expect(page.getByTestId('discard')).toBeVisible()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'discard')
+  const view = await engineView(page)
+  for (const index of [0, 1, 2, 3]) {
+    await page.getByTestId('hand-rail').locator('.card-button').nth(index).click()
+  }
+  await page.getByTestId('discard-confirm').click()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'playing')
+
+  const bid = view.auction?.high?.amount ?? 0
+  // `contractLine` collapses whitespace, thin spaces included, so the pair reads with plain ones.
+  const pair = (values: number[]): string => `${values[0]} – ${values[1]}`
+  expect(await contractLine(page), 'declarer, bid and the tricks').toBe(
+    `You Bid ${bid} Tricks ${pair([1, 0])}`,
+  )
+
+  // Late in the hand the contract is still on the header, with the running tricks beside it.
+  const tricksPlayed = (view: WireView): number => view.tricks_won.reduce((a, b) => a + b, 0)
+  const deadline = Date.now() + 60_000
+  let late = await engineView(page)
+  while (Date.now() < deadline && tricksPlayed(late) < 6) {
+    await playShelemMove(page)
+    await page.waitForTimeout(15)
+    late = await engineView(page)
+  }
+  expect(tricksPlayed(late), 'six tricks played').toBeGreaterThanOrEqual(6)
+  expect(await contractLine(page), 'the same contract, later').toBe(
+    `You Bid ${bid} Tricks ${pair(late.tricks_won)}`,
+  )
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    'the second header line fits a 360 phone',
+  ).toBeLessThanOrEqual(1)
+  await page.screenshot({ path: 'e2e/__screenshots__/shelem-contract-header.png' })
+})
+
+test('the hand summary adds up and the scoreboard gained it (AC-25)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(MENU)
+  await startMatch(page, 'Shelem')
+
+  const before = (await engineView(page)).scores
+  const ended = await playOneHand(page)
+  expect(ended.last_hand, 'the wire carries the hand').not.toBeNull()
+  await expectSummary(page, ended, before)
+})
+
+test('a full match reaches 1200 and ends on Play again and Menu (AC-26, AC-28)', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(MENU)
+  await startMatch(page, 'Shelem')
+
+  expect((await engineView(page)).target, 'the target is the one constant (AC-27)').toBe(1200)
+
+  let previous = [0, 0]
+  let hands = 0
+  const deadline = Date.now() + 200_000
+  for (;;) {
+    if (Date.now() > deadline) throw new Error(`the match did not end: ${hands} hands played`)
+    const view = await engineView(page)
+    if (view.phase === 'match_complete') break
+    if (view.phase !== 'hand_complete') {
+      await playShelemMove(page)
+      await page.waitForTimeout(15)
+      continue
+    }
+    await expect(page.getByTestId('hand-summary')).toBeVisible({ timeout: 10_000 })
+    await expectSummary(page, view, previous)
+    previous = view.scores
+    hands += 1
+    await nextHand(page)
+  }
+
+  const ended = await engineView(page)
+  await expect(page.getByTestId('match-end')).toBeVisible({ timeout: 20_000 })
+  expect(hands, 'a 1200 match is several hands').toBeGreaterThan(2)
+  const winner = ended.winner === 'a' ? 0 : 1
+  const scores = ended.scores
+  expect(scores[winner], 'the winner is at the target').toBeGreaterThanOrEqual(1200)
+  expect(scores[winner], 'and the winner is the higher score').toBe(Math.max(...scores))
+  await expect(page.locator('.match-end__winner')).toHaveAttribute(
+    'data-won',
+    winner === 0 ? 'true' : 'false',
+  )
+  console.log(`match: ${hands} hands, ${scores[0]} to ${scores[1]}`)
+
+  // Menu: the finished match is not live any more, so it offers a fresh Play, not a resume.
+  await page.locator('.match-end__menu').click()
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(resumeButton(page)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'New match' })).toHaveCount(0)
+
+  // Back to the end screen, then Play again: a fresh 0–0 match at hand 1, no leftover summary.
+  await page.goBack()
+  await expect(page.getByTestId('match-end')).toBeVisible()
+  await page.getByTestId('play-again').click()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'auction')
+  const fresh = await engineView(page)
+  expect(fresh.scores).toEqual([0, 0])
+  expect(fresh.hand_no).toBe(1)
+  await expect(page.getByTestId('hand-summary')).toHaveCount(0)
+  await expect(page.getByTestId('contract-line')).toHaveCount(0)
 })

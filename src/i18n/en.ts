@@ -136,6 +136,9 @@ export const en = {
   'announce.teamYou': 'your team',
   'announce.teamThem': 'the opponents',
   'announce.hand': 'Hand over: {ours} tricks to {theirs}. Match {ourScore} to {theirScore}.',
+  'announce.shelemMade': '{name} made the bid of {value}. Hand points {ours} to {theirs}.',
+  'announce.shelemFailed': '{name} failed the bid of {value}. Hand points {ours} to {theirs}.',
+  'announce.slam': 'Slam.',
   'announce.matchWon': 'Match over: you won, {ours} to {theirs}.',
   'announce.matchLost': 'Match over: the opponents won, {theirs} to {ours}.',
 
@@ -143,6 +146,13 @@ export const en = {
   'summary.tricks': 'Tricks',
   'summary.points': 'Points',
   'summary.nextHakem': 'Next hakem',
+  'summary.shelem.cardPoints': 'Card points',
+  'summary.shelem.trickPoints': 'Trick points',
+  'summary.shelem.score': 'Hand score',
+  'summary.shelem.bid': 'Bid',
+  'summary.shelem.made': 'Made',
+  'summary.shelem.failed': 'Failed',
+  'summary.shelem.slam': 'Slam — all thirteen tricks',
   'summary.next': 'Next hand',
 
   'matchend.title': 'Match over',

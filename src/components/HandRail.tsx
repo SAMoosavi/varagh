@@ -30,11 +30,16 @@ const FAN = 13
 const ROW = 8
 const GAP = 4
 
-/** The board width in CSS px, read from its token so the fan cannot disagree with the layout. */
+/**
+ * The board width in CSS px, read from its token so the fan cannot disagree with the layout.
+ * `clientWidth` rather than `innerWidth`: when a transient tall panel (the auction) puts a
+ * scrollbar on the page, the hand must be measured without it or eight cards wrap into a third row.
+ */
 const boardWidth = (): number => {
   const token = getComputedStyle(document.documentElement).getPropertyValue('--size-board-width')
   const width = Number.parseFloat(token)
-  return Math.min(window.innerWidth, Number.isFinite(width) ? width : window.innerWidth)
+  const available = document.documentElement.clientWidth || window.innerWidth
+  return Math.min(available, Number.isFinite(width) ? width : available)
 }
 
 /** Bottom rail: action slots either side of the hand, hand cards land in the middle. */

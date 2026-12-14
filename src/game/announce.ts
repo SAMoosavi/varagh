@@ -34,6 +34,22 @@ export function announcementOf(
   if (next.phase === 'hand_complete' && previous.phase !== 'hand_complete') {
     const hand = next.last_hand
     if (hand === null) return null
+    // Shelem's hand is a contract, so its result is the news: made, failed, and a slam if it was
+    // one (AC-41). No card is ever named.
+    if (hand.shelem !== null) {
+      const { declarer, bid, made, slam } = hand.shelem
+      const result = fill(
+        made ? 'announce.shelemMade' : 'announce.shelemFailed',
+        {
+          name: say(NAME_OF[declarer]),
+          value: formatNumber(bid, locale),
+          ours: formatNumber(ofTeam(hand.points, myTeam), locale),
+          theirs: formatNumber(ofTeam(hand.points, otherTeam(myTeam)), locale),
+        },
+        locale,
+      )
+      return slam ? `${say('announce.slam')} ${result}` : result
+    }
     return fill('announce.hand', {
       ours: formatNumber(ofTeam(hand.tricks, myTeam), locale),
       theirs: formatNumber(ofTeam(hand.tricks, otherTeam(myTeam)), locale),
