@@ -18,7 +18,7 @@ already assume these answers; the decision log in §6 records the rule each one 
 |---|---|---|
 | 1 | All four pass | **Force the last seat to bid 100.** The fourth seat to act may not pass when nobody has bid; it opens the auction at the minimum. No redeal, no dead hand. |
 | 2 | A failed bid | **Declarer scores 0 for the hand**; opponents always score what they made. Totals never go negative. |
-| 3 | Difficulty and bidding | **Both.** Easy, normal and hard bid differently as well as playing differently; the strength ladder is measured over whole matches. |
+| 3 | Difficulty and bidding | **Both.** Easy, normal and hard bid differently as well as playing differently; the strength ladder is measured per hand over bidding *and* play (see AC-30). |
 | 4 | The face-down discard | **Never revealed**, including after the hand. The summary reports only the points it was worth. |
 | 5 | Hand summary depth | **Full breakdown**: tricks, card points, trick points, hand score, the bid, and made/failed for both teams. |
 
@@ -85,8 +85,9 @@ Each AC is binary. "Pass" states exactly how a human or a test decides yes. All 
   **Pass:** play a hand as and against the declarer and inspect both the screen and the AT tree; no
   widow card is identifiable.
 - **AC-7** After the widow pickup the declarer holds 16 cards; all 16 are visible and individually
-  selectable, with the shipped hand-rail floor (≥ 24 px exposed strip, last card fully exposed), and
-  the hand returns to 12 after the discard. The exchange causes no layout shift beyond the shipped
+  selectable, with the shipped hand-rail floor (≥ 24 px exposed strip, last card fully exposed); a
+  single row cannot meet that floor in 360 px, so the 16 are laid out as two fully exposed rows of
+  eight. The hand returns to 12 after the discard. The exchange causes no layout shift beyond the shipped
   bounded panel movement. **Pass:** measure the rendered rects at 16 and at 12 cards on the smallest
   device profile; a trick's CLS stays ≤ 0.01.
 
@@ -169,17 +170,20 @@ Each AC is binary. "Pass" states exactly how a human or a test decides yes. All 
   the bid, and both teams' running trick counts, in addition to the match score. **Pass:** compare the
   header at 0 tricks and late in a hand; the bid and the declarer are on screen at all times.
 - **AC-25** The hand summary reports, for both teams, tricks, card points, trick points and the hand
-  score, plus the bid, the declarer, and a made/failed line; the numbers on screen add up to the
-  change in the scoreboard. **Pass:** read the summary after a made bid and after a failed bid; add
+  score, plus the bid, the declarer, and a made/failed line for the contract (the opponents have no
+  bid to fail, so their row reports what they made); the numbers on screen add up to the change in
+  the scoreboard. **Pass:** read the summary after a made bid and after a failed bid; add
   the rows and compare with the totals.
 
 ### F. Match end and rematch
 
 - **AC-26** A match starts 0–0 and ends at the end of the hand in which a team reaches the target;
   the end screen names the winner, shows both totals, and offers Play again and Menu. If a hand
-  pushes both teams over the target, the higher total wins. **Pass:** play to the target (a test
+  pushes both teams over the target, the higher total wins; if the totals are exactly equal, the
+  higher award of the final hand decides. **Pass:** play to the target (a test
   build with a small target), and a unit test for the both-over case; no further hand starts.
-- **AC-27** The Shelem target is a single configurable value, default 1200, independent of Hokm's 7;
+- **AC-27** The Shelem target is one named constant, 1200, independent of Hokm's 7 (a test hook may
+  override it, the app exposes no setting);
   changing only that value to 100 produces a 100-point match that ends correctly. **Pass:** change the
   value alone, play one short match, revert; Hokm's target is unaffected.
 - **AC-28** Play again deals a fresh 0–0 match with a new shuffle; Menu returns to the main menu with
@@ -253,7 +257,8 @@ Each AC is binary. "Pass" states exactly how a human or a test decides yes. All 
   in en and fa; the badge is gone in both.
 - **AC-44** Help's Shelem scoring describes what the app does: the bid as a floor, a failed bid
   scoring 0, the discard counting as the first trick with its points, the 330 slam, the forced
-  minimum bid when everyone before the last seat passes, and the target of 1200; the doubled variant is either absent or explicitly labelled as not
+  minimum bid when everyone before the last seat passes, and the target of 1200 as this app's fixed
+  value (no in-app setting); the doubled variant is either absent or explicitly labelled as not
   played in this app. **Pass:** checklist against the scoring ACs above, section by section, in both
   languages.
 - **AC-45** The vocabulary table covers the Shelem terms the new UI actually uses (at least:
