@@ -3,7 +3,7 @@
 //! A view is built for exactly one seat: `your_hand` is that seat's cards and `legal` is filled
 //! only when that seat is on turn, so a screen or a policy can never reach another hand.
 
-use crate::api::{BotObservation, MatchView, Phase, TrickView};
+use crate::api::{BotObservation, Game, MatchView, Phase, TrickView};
 use crate::core::card::Card;
 use crate::core::seat::Seat;
 use crate::core::trick::legal_cards;
@@ -14,12 +14,13 @@ impl GameState {
         MatchView {
             seq: self.seq,
             phase: self.phase,
+            game: Game::Hokm,
             you: seat,
             difficulty: self.difficulty,
-            target: self.target,
-            scores: self.scores,
+            target: u16::from(self.target),
+            scores: [u16::from(self.scores[0]), u16::from(self.scores[1])],
             hand_no: self.hand_no,
-            hakem: self.hakem,
+            hakem: Some(self.hakem),
             dealer: self.dealer,
             trump: self.trump,
             current: self.current,
@@ -34,6 +35,7 @@ impl GameState {
             hand_counts: self.hand_counts(),
             tricks_won: self.tricks_won,
             last_hand: self.last_hand.clone(),
+            auction: None,
             winner: self.winner,
         }
     }
@@ -48,6 +50,7 @@ impl GameState {
             hand_counts: self.hand_counts(),
             tricks_won: &self.tricks_won,
             scores: self.scores,
+            auction: None,
         }
     }
 

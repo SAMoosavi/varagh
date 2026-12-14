@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { engineRequest } from '../ipc/client'
-import type { Action, CompletedTrick, Difficulty, MatchView, Phase, Request } from '../ipc/types'
+import type {
+  Action,
+  CompletedTrick,
+  Difficulty,
+  Game,
+  MatchView,
+  Phase,
+  Request,
+} from '../ipc/types'
 import { thinkDelay } from './think'
 
 /** The one owner of a live match on the UI side: the engine holds the rules, this holds the view. */
@@ -15,7 +23,7 @@ export interface Match {
   /** The pause sheet is up: the bots and the hold wait until Resume (AC-52). */
   paused: boolean
   setPaused: (paused: boolean) => void
-  start: (difficulty: Difficulty) => void
+  start: (game: Game, difficulty: Difficulty) => void
   act: (action: Action) => void
 }
 
@@ -124,14 +132,14 @@ export function useMatch(active: boolean): Match {
     [adopt, resync],
   )
 
-  const start = useCallback((difficulty: Difficulty): void => {
+  const start = useCallback((game: Game, difficulty: Difficulty): void => {
     generation.current += 1
     const mine = generation.current
     setError(null)
     setStarting(true)
     void (async () => {
       try {
-        const next = await engineRequest({ type: 'start_match', seed: null, difficulty })
+        const next = await engineRequest({ type: 'start_match', game, seed: null, difficulty })
         if (generation.current !== mine) return
         adopt(next.view)
       } catch (reason) {

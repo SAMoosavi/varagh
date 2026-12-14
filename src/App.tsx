@@ -105,7 +105,8 @@ export function App() {
           live={match.view !== null && match.view.phase !== 'match_complete'}
           onResume={() => navigate('#/match')}
           onPlay={(difficulty) => {
-            match.start(difficulty)
+            // Hokm until the Shelem picker lands (T6).
+            match.start('hokm', difficulty)
             navigate('#/match')
           }}
           onHelp={() => navigate('#/help?from=menu')}

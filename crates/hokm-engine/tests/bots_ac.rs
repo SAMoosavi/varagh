@@ -3,7 +3,7 @@
 
 use std::process::Command;
 
-use hokm_engine::api::{bot_turn, think_ms, Action, Difficulty, Engine, Phase, Request};
+use hokm_engine::api::{bot_turn, think_ms, Action, Difficulty, Engine, Game, Phase, Request};
 use hokm_engine::bot::for_level;
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::Seat;
@@ -28,7 +28,10 @@ fn ac26_each_level_makes_its_own_choice() {
     let mut card_differs = [[false; 3]; 3];
     for seed in 0..400u64 {
         let state = GameState::new_match(Some(seed), Difficulty::Normal);
-        let hakem = state.view(Seat::South).hakem;
+        let hakem = state
+            .view(Seat::South)
+            .hakem
+            .expect("Hokm always has a hâkem");
         let calls = all_trump_calls(&state, hakem);
         let cards = first_trick_cards(seed);
         for (first, second) in [(0, 1), (0, 2), (1, 2)] {
@@ -69,7 +72,10 @@ fn all_trump_calls(state: &GameState, hakem: Seat) -> [hokm_engine::core::card::
 /// plays are made by one fixed policy, so all three levels see an identical table.
 fn first_trick_cards(seed: u64) -> [Card; 3] {
     let mut state = GameState::new_match(Some(seed), Difficulty::Normal);
-    let hakem = state.view(Seat::South).hakem;
+    let hakem = state
+        .view(Seat::South)
+        .hakem
+        .expect("Hokm always has a hâkem");
     let suit = for_level(Difficulty::Normal)
         .call_trump(&state.observe(hakem), &mut Rng::derive(seed, 0, hakem));
     state
@@ -225,6 +231,7 @@ fn bot_turn_answers_only_for_bots_and_never_mutates() {
     let mut engine = Engine::default();
     engine
         .handle(Request::StartMatch {
+            game: Game::Hokm,
             seed: Some(5),
             difficulty: Difficulty::Hard,
         })

@@ -250,7 +250,9 @@ fn ac28_a_seed_plus_the_deal_is_reproducible_end_to_end() {
 
 // --- T7: Hokm state machine (deal, trump, play, hand end, rotation) -------------------------
 
-use hokm_engine::api::{Action, BotObservation, Difficulty, Engine, EngineError, Phase, Request};
+use hokm_engine::api::{
+    Action, BotObservation, Difficulty, Engine, EngineError, Game, Phase, Request,
+};
 use hokm_engine::hokm::{GameState, TRICKS_TO_WIN_HAND};
 use hokm_engine::MATCH_TARGET;
 use std::collections::BTreeSet;
@@ -383,7 +385,10 @@ fn ac14_the_trump_screen_shows_exactly_the_hakems_five_cards_then_deals_the_rest
     let mut seen_hakem_seats = [false; 4];
     for seed in 0..50u64 {
         let mut state = new_state(seed);
-        let hakem = state.view(Seat::South).hakem;
+        let hakem = state
+            .view(Seat::South)
+            .hakem
+            .expect("Hokm always has a hâkem");
         seen_hakem_seats[hakem as usize] = true;
 
         let hakem_view = state.view(hakem);
@@ -522,21 +527,20 @@ fn ac21_the_hakem_keeps_the_role_on_a_win_and_passes_it_on_a_loss() {
         play_until_hand_end(&mut state, &mut rng);
 
         let before = state.view(Seat::South);
-        let hakem_won = before.tricks_won[before.hakem.team().index()] == TRICKS_TO_WIN_HAND;
+        let hakem = before.hakem.expect("Hokm always has a hâkem");
+        let hakem_won = before.tricks_won[hakem.team().index()] == TRICKS_TO_WIN_HAND;
         act(&mut state, Action::BeginNextHand);
 
         let after = state.view(Seat::South);
+        let after_hakem = after.hakem.expect("Hokm always has a hâkem");
         assert_eq!(after.phase, Phase::TrumpCall);
         assert_eq!(after.hand_no, before.hand_no + 1);
         assert_eq!(after.trump, None);
         assert_eq!(after.tricks_won, [0, 0]);
-        assert_eq!(after.current, after.hakem);
-        assert_eq!(state.view(after.hakem).your_hand.len(), 5);
+        assert_eq!(after.current, after_hakem);
+        assert_eq!(state.view(after_hakem).your_hand.len(), 5);
         if hakem_won {
-            assert_eq!(
-                after.hakem, before.hakem,
-                "seed {seed}: a win keeps the hâkem"
-            );
+            assert_eq!(after_hakem, hakem, "seed {seed}: a win keeps the hâkem");
             assert_eq!(
                 after.dealer, before.dealer,
                 "seed {seed}: the dealer also stays"
@@ -544,14 +548,11 @@ fn ac21_the_hakem_keeps_the_role_on_a_win_and_passes_it_on_a_loss() {
             kept += 1;
         } else {
             assert_eq!(
-                after.hakem,
-                before.hakem.next(),
+                after_hakem,
+                hakem.next(),
                 "seed {seed}: a loss passes the role anticlockwise"
             );
-            assert_eq!(
-                after.dealer, before.hakem,
-                "seed {seed}: the previous hâkem deals"
-            );
+            assert_eq!(after.dealer, hakem, "seed {seed}: the previous hâkem deals");
             passed += 1;
         }
     }
@@ -602,6 +603,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
 
     let started = engine
         .handle(Request::StartMatch {
+            game: Game::Hokm,
             seed: Some(7),
             difficulty: Difficulty::Easy,
         })
@@ -700,7 +702,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
 fn ac24_a_new_match_takes_its_target_from_the_match_target_constant() {
     assert_eq!(MATCH_TARGET, 7);
     let state = new_state(1);
-    assert_eq!(state.view(Seat::South).target, MATCH_TARGET);
+    assert_eq!(state.view(Seat::South).target, u16::from(MATCH_TARGET));
 }
 
 #[test]
@@ -728,6 +730,7 @@ fn ac28_the_same_seed_and_actions_are_byte_identical_over_a_full_hand() {
             let mut engine = Engine::default();
             let start = engine
                 .handle(Request::StartMatch {
+                    game: Game::Hokm,
                     seed: Some(seed),
                     difficulty: Difficulty::Hard,
                 })
@@ -828,7 +831,7 @@ fn ac20_a_played_hand_scores_one_point_and_records_its_summary() {
         assert_eq!(summary.hand_no, view.hand_no);
         assert_eq!(summary.tricks, view.tricks_won);
         assert_eq!(
-            summary.points.iter().sum::<u8>(),
+            summary.points.iter().sum::<u16>(),
             1,
             "seed {seed}: a normal hand is worth exactly one point"
         );
@@ -886,14 +889,15 @@ fn ac21_the_summarys_next_hakem_is_the_seat_that_actually_calls_trump_next() {
         act(&mut state, Action::BeginNextHand);
 
         let next = state.view(Seat::South);
+        let next_hakem = next.hakem.expect("Hokm always has a hâkem");
         assert_eq!(next.hakem, summary.next_hakem, "seed {seed}");
         assert_eq!(next.dealer, summary.next_dealer, "seed {seed}");
         assert_eq!(
-            state.view(next.hakem).your_hand.len(),
+            state.view(next_hakem).your_hand.len(),
             5,
             "seed {seed}: the next hākem holds the five cards on the trump screen"
         );
-        assert_eq!(next.current, next.hakem);
+        assert_eq!(next.current, next_hakem);
     }
 }
 
@@ -906,7 +910,8 @@ fn play_until_match_end(state: &mut GameState, rng: &mut Rng) {
             Phase::TrumpCall => act(state, Action::CallTrump { suit: Suit::Clubs }),
             Phase::Playing => play_one(state, rng),
             Phase::HandComplete => act(state, Action::BeginNextHand),
-            Phase::MatchComplete => return,
+            // Hokm never enters the Shelem phases, and the match is over when it does.
+            Phase::MatchComplete | Phase::Auction | Phase::Discard => return,
         }
     }
     panic!("the match never ended");

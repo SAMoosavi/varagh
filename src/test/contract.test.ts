@@ -5,14 +5,17 @@ import {
   ACTIONS,
   DIFFICULTIES,
   ENGINE_ERRORS,
+  GAMES,
   KOTS,
   PHASES,
   REQUESTS,
   SEATS,
   TEAMS,
+  type Action,
   type Request,
   type Response,
 } from '../ipc/types'
+import type { Card } from '../cards/types'
 
 // TS widens string literals in a JSON module, so every enum arrives as `string` and a literal
 // `satisfies Response` could never compile. Widening the expected type the same way keeps the check
@@ -31,6 +34,8 @@ type Widen<T> = T extends string
           ? { [K in keyof T]: Widen<T[K]> }
           : T
 
+const card: Card = { rank: 'A', suit: 'hearts' }
+
 const steps = fixture.map((step) => ({
   request: step.request satisfies Widen<Request>,
   response: step.response satisfies Widen<Response>,
@@ -40,6 +45,7 @@ const steps = fixture.map((step) => ({
 const DOMAINS = new Set<string>([
   ...SEATS,
   ...TEAMS,
+  ...GAMES,
   ...PHASES,
   ...DIFFICULTIES,
   ...SUITS,
@@ -101,6 +107,7 @@ describe('engine contract fixture', () => {
       sorted(
         'seq',
         'phase',
+        'game',
         'you',
         'difficulty',
         'target',
@@ -117,13 +124,14 @@ describe('engine contract fixture', () => {
         'hand_counts',
         'tricks_won',
         'last_hand',
+        'auction',
         'winner',
       ),
     )
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
     expect(keysOf(present('last_trick'))).toEqual(sorted('plays', 'winner'))
     expect(keysOf(present('last_hand'))).toEqual(
-      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer'),
+      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer', 'shelem'),
     )
     expect(keysOf(wire.find((step) => step.response.bot !== null)?.response.bot)).toEqual(
       sorted('seat', 'action', 'think_ms', 'level'),
@@ -139,7 +147,15 @@ describe('engine contract fixture', () => {
     expect(keysOf(ofType('call_trump'))).toEqual(sorted('type', 'suit'))
     expect(keysOf(ofType('play_card'))).toEqual(sorted('type', 'card'))
     expect(keysOf(ofType('begin_next_hand'))).toEqual(sorted('type'))
-    expect(new Set(actions.map((action) => action.type))).toEqual(new Set(ACTIONS))
+    // Shelem's actions do not appear in the fixture until T5 scripts a whole Shelem hand, so their
+    // shapes are pinned here by construction; the fixture may only use modelled action types.
+    expect(keysOf({ type: 'bid', amount: 100 } satisfies Action)).toEqual(sorted('type', 'amount'))
+    expect(keysOf({ type: 'pass' } satisfies Action)).toEqual(sorted('type'))
+    expect(keysOf({ type: 'discard', cards: [card, card, card, card] } satisfies Action)).toEqual(
+      sorted('type', 'cards'),
+    )
+    const used = new Set(actions.map((action) => action.type))
+    expect([...ACTIONS].filter((type) => used.has(type)).sort()).toEqual([...used].sort())
 
     const hand = views[0]?.your_hand
     expect(keysOf(Array.isArray(hand) ? hand[0] : undefined)).toEqual(sorted('rank', 'suit'))
@@ -147,7 +163,7 @@ describe('engine contract fixture', () => {
 
   it('covers every phase and both trick shapes', () => {
     const phases = new Set(steps.map((step) => step.response.view.phase))
-    expect([...phases].sort()).toEqual(['hand_complete', 'playing', 'trump_call'])
+    expect([...phases].sort()).toEqual(['auction', 'hand_complete', 'playing', 'trump_call'])
     expect(steps.some((step) => step.response.view.trick !== null)).toBe(true)
     expect(steps.some((step) => step.response.view.last_trick !== null)).toBe(true)
     expect(steps.some((step) => step.response.view.last_hand !== null)).toBe(true)

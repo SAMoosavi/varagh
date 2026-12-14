@@ -9,6 +9,7 @@ const { announcementOf } = await import('../game/announce')
 const view = (over: Partial<MatchView> = {}): MatchView => ({
   seq: 1,
   phase: 'playing',
+  game: 'hokm',
   you: 'south',
   difficulty: 'easy',
   target: 7,
@@ -25,6 +26,7 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   hand_counts: [13, 13, 13, 13],
   tricks_won: [0, 0],
   last_hand: null,
+  auction: null,
   winner: null,
   ...over,
 })
@@ -67,6 +69,7 @@ describe('live announcements (AC-48)', () => {
       kot: null,
       next_hakem: 'south' as const,
       next_dealer: 'south' as const,
+      shelem: null,
     }
     const ended = view({ phase: 'hand_complete', last_hand: hand, scores: [1, 0] })
     expect(announcementOf(view(), ended, 'en')).toBe(
@@ -115,6 +118,7 @@ describe('live announcements (AC-48)', () => {
       kot: null,
       next_hakem: 'south' as const,
       next_dealer: 'south' as const,
+      shelem: null,
     }
     const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })

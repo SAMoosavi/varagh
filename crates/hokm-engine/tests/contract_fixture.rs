@@ -10,7 +10,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use hokm_engine::api::{Action, Difficulty, Engine, Phase, Request, Response};
+use hokm_engine::api::{Action, Difficulty, Engine, Game, Phase, Request, Response};
 use hokm_engine::core::card::Suit;
 use serde::{Deserialize, Serialize};
 
@@ -45,6 +45,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut steps,
         &mut engine,
         Request::StartMatch {
+            game: Game::Hokm,
             seed: Some(42),
             difficulty: Difficulty::Normal,
         },
@@ -64,6 +65,8 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 Phase::Playing => Action::PlayCard {
                     card: view.legal[0],
                 },
+                // Hokm never emits the Shelem phases (T5 scripts those).
+                Phase::Auction | Phase::Discard => break,
                 Phase::HandComplete | Phase::MatchComplete => break,
             }
         } else {
@@ -117,6 +120,35 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     // One `view` request, so the plain variant is in the file too.
     step(&mut steps, &mut engine, Request::View);
 
+    // The Shelem session pins the second game's opening state (T1). A bid, the forced opener, the
+    // discard, the lead and the hand summary are scripted in T5, once the rules exist (plan D5).
+    let shelem = step(
+        &mut steps,
+        &mut engine,
+        Request::StartMatch {
+            game: Game::Shelem,
+            seed: Some(7),
+            difficulty: Difficulty::Normal,
+        },
+    )
+    .view;
+    assert_eq!(shelem.game, Game::Shelem);
+    assert_eq!(shelem.phase, Phase::Auction);
+    assert_eq!(shelem.target, hokm_engine::SHELEM_MATCH_TARGET);
+    assert_eq!(shelem.target, 1200);
+    assert_eq!(shelem.scores, [0, 0]);
+    assert_eq!(shelem.hakem, None);
+    assert_eq!(shelem.current, shelem.dealer.next());
+    assert!(shelem.your_hand.is_empty());
+    let auction = shelem.auction.as_ref().expect("Shelem shows an auction");
+    assert_eq!(auction.high, None);
+    assert_eq!(auction.bids, [None; 4]);
+    assert_eq!(auction.passed, [false; 4]);
+    assert_eq!(auction.legal_bids.first(), Some(&100));
+    assert_eq!(auction.legal_bids.last(), Some(&165));
+    assert!(auction.may_pass);
+    assert_eq!(auction.declarer, None);
+
     let json = format!(
         "{}\n",
         serde_json::to_string_pretty(&steps).expect("the fixture serialises")
@@ -164,5 +196,11 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             }
         )),
         "the fixture carries the between-hands action"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Shelem),
+        "the fixture carries a Shelem session"
     );
 }

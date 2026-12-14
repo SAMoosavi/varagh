@@ -103,8 +103,10 @@ fn play_hand(deal_seed: u64, levels: [Difficulty; 2]) -> (Option<usize>, u64) {
                     break;
                 }
             }
-            // One deal = one hand; the next hand belongs to a different deal.
+            // One deal = one hand; the next hand belongs to a different deal. Hokm never enters the
+            // Shelem phases (the Shelem sim is T10), but the shared enum can.
             Phase::HandComplete | Phase::MatchComplete => break,
+            Phase::Auction | Phase::Discard => break,
         }
     }
     let view = state.view(Seat::South);

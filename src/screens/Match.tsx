@@ -85,7 +85,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       <MatchEnd
         view={view}
         announcement={announcement}
-        onReplay={() => match.start(view.difficulty)}
+        onReplay={() => match.start(view.game, view.difficulty)}
         onMenu={onMenu}
       />
     )
@@ -138,9 +138,11 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
           {t('summary.title')}
         </h2>
         <HandSummaryPanel hand={summary} myTeam={myTeam} />
-        <p className="hand-panel__next">
-          {t('summary.nextHakem')}: {t(NAME_OF[summary.next_hakem])}
-        </p>
+        {summary.next_hakem === null ? null : (
+          <p className="hand-panel__next">
+            {t('summary.nextHakem')}: {t(NAME_OF[summary.next_hakem])}
+          </p>
+        )}
         <button
           type="button"
           className="hand-panel__action"
