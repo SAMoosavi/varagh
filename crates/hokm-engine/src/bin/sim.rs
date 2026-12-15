@@ -6,8 +6,20 @@
 //! Determinism: integer-only RNG streams, no `HashMap`, no clock, no thread scheduling, and floats
 //! appear only in the final table as `{:.4}` — so two runs of the same command print the same
 //! bytes (AC-28).
+//!
+//! `--record <path>` replaces the table with a JSON replay of full matches, one set per level: every
+//! seat's deal, the legal set at every decision, the bot's move, each trick's winner, each hand's
+//! summary and the final view. `contract/replays/<game>.json` is that output, and
+//! `tests/replays.rs` re-plays it through the engine (AC-10) — behaviour, not bytes, is the gate.
 
-use hokm_engine::api::{bot_turn, Difficulty, Phase};
+use std::fs;
+
+use serde::Serialize;
+
+use hokm_engine::api::{
+    bot_turn, Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView,
+    Phase,
+};
 use hokm_engine::bidel;
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::{Seat, SEATS};
@@ -26,11 +38,23 @@ enum Sim {
     Bidel,
 }
 
+impl Sim {
+    fn name(self) -> &'static str {
+        match self {
+            Sim::Hokm => "hokm",
+            Sim::Shelem => "shelem",
+            Sim::Bidel => "bidel",
+        }
+    }
+}
+
 struct Args {
     deals: u64,
     seed: u64,
     pairings: Vec<(Difficulty, Difficulty)>,
     game: Sim,
+    /// When set, write the seeded replay here instead of printing a table.
+    record: Option<String>,
 }
 
 impl Default for Args {
@@ -44,6 +68,7 @@ impl Default for Args {
                 (Difficulty::Easy, Difficulty::Hard),
             ],
             game: Sim::Hokm,
+            record: None,
         }
     }
 }
@@ -93,6 +118,17 @@ struct BidelRow {
 
 fn main() {
     let args = parse(std::env::args().skip(1));
+    if let Some(path) = &args.record {
+        let replay = record(args.game, args.seed, args.deals);
+        let text = replay_json(&replay);
+        if let Some(parent) = std::path::Path::new(path).parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        fs::write(path, text + "\n")
+            .unwrap_or_else(|error| panic!("writing {path} failed: {error}"));
+        eprintln!("wrote {path}: {} matches per level", args.deals);
+        return;
+    }
     match args.game {
         Sim::Hokm => {
             let rows: Vec<Row> = args
@@ -504,6 +540,214 @@ fn print_table(rows: &[Row]) {
     }
 }
 
+// --- AC-10 replay ---------------------------------------------------------------------------
+
+/// JSON that puts one array element on its own line and keeps objects on one line: a changed card is
+/// one changed line in a diff, and the file is a third of `to_string_pretty`'s size.
+struct Lines;
+
+impl serde_json::ser::Formatter for Lines {
+    fn begin_array_value<W>(&mut self, writer: &mut W, first: bool) -> std::io::Result<()>
+    where
+        W: ?Sized + std::io::Write,
+    {
+        if first {
+            Ok(())
+        } else {
+            writer.write_all(b",\n")
+        }
+    }
+}
+
+fn replay_json(replay: &Replay) -> String {
+    let mut buffer = Vec::new();
+    let mut serializer = serde_json::Serializer::with_formatter(&mut buffer, Lines);
+    replay
+        .serialize(&mut serializer)
+        .unwrap_or_else(|error| panic!("serialising the replay failed: {error}"));
+    String::from_utf8(buffer).unwrap_or_else(|error| panic!("the replay is not utf-8: {error}"))
+}
+
+/// One seeded match, reduced to what a replay must reproduce: who held what, the legal set at every
+/// decision, the bot's move, each trick's winner, each hand's summary and the final view. Field
+/// names and nesting are the recorder's business; these values are the gate.
+#[derive(Serialize)]
+struct Replay {
+    game: &'static str,
+    /// Match `i` uses `seed + i`, the same walk the pairings use.
+    seed: u64,
+    /// Full matches recorded per level.
+    matches: u64,
+    levels: Vec<LevelReplay>,
+}
+
+#[derive(Serialize)]
+struct LevelReplay {
+    level: Difficulty,
+    matches: Vec<MatchReplay>,
+}
+
+#[derive(Serialize)]
+struct MatchReplay {
+    seed: u64,
+    hands: Vec<HandReplay>,
+    /// The final public view: both scores, the winner and the last summary in one typed value.
+    final_view: MatchView,
+}
+
+#[derive(Serialize)]
+struct HandReplay {
+    /// Every seat's hand at the deal, indexed by `Seat as usize`.
+    deal: [Vec<Card>; SEATS],
+    steps: Vec<StepReplay>,
+    /// Each completed trick in play order, with its winner.
+    tricks: Vec<CompletedTrick>,
+    summary: Option<HandSummary>,
+}
+
+#[derive(Serialize)]
+struct StepReplay {
+    seq: u32,
+    phase: Phase,
+    /// The seat the engine put on turn: the action never carries its actor.
+    seat: Seat,
+    /// The cards the engine offered this seat; empty for a Shelem bid.
+    legal: Vec<Card>,
+    /// Shelem's ladder and pass ruling, empty/`None` in the other games.
+    legal_bids: Vec<u16>,
+    may_pass: Option<bool>,
+    hand_counts: [u8; 4],
+    action: Action,
+}
+
+/// The three states behind one interface, so the record loop is written once (the test's replay loop
+/// mirrors it). Only `act` differs per game; the rest is already a method on each state.
+enum Any {
+    Hokm(GameState),
+    Shelem(shelem::GameState),
+    Bidel(bidel::GameState),
+}
+
+impl Any {
+    fn start(game: Sim, seed: u64, level: Difficulty) -> Self {
+        match game {
+            Sim::Hokm => Self::Hokm(GameState::new_match(Some(seed), level)),
+            Sim::Shelem => Self::Shelem(shelem::GameState::new_match(Some(seed), level)),
+            Sim::Bidel => Self::Bidel(bidel::GameState::new_match(Some(seed), level)),
+        }
+    }
+
+    fn view(&self, seat: Seat) -> MatchView {
+        match self {
+            Self::Hokm(state) => state.view(seat),
+            Self::Shelem(state) => state.view(seat),
+            Self::Bidel(state) => state.view(seat),
+        }
+    }
+
+    fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
+        match self {
+            Self::Hokm(state) => state.act(seq, action),
+            Self::Shelem(state) => state.act(seq, action),
+            Self::Bidel(state) => state.act(seq, action),
+        }
+    }
+
+    fn bot(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+        match self {
+            Self::Hokm(state) => bot_turn(state, seat, level),
+            Self::Shelem(state) => state.bot_turn(seat, level),
+            Self::Bidel(state) => state.bot_turn(seat, level),
+        }
+    }
+}
+
+/// Every seat's hand as its own view reports it: the whole deal for Bidel, the first five for Hokm
+/// (the rest arrive with the trump call) and twelve plus the hidden widow for Shelem.
+fn deal_of(state: &Any) -> [Vec<Card>; SEATS] {
+    std::array::from_fn(|index| state.view(Seat::ALL[index]).your_hand)
+}
+
+fn record(game: Sim, seed: u64, matches: u64) -> Replay {
+    let levels = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard]
+        .into_iter()
+        .map(|level| LevelReplay {
+            level,
+            matches: (0..matches)
+                .map(|index| record_match(game, seed.wrapping_add(index), level))
+                .collect(),
+        })
+        .collect();
+    Replay {
+        game: game.name(),
+        seed,
+        matches,
+        levels,
+    }
+}
+
+fn record_match(game: Sim, seed: u64, level: Difficulty) -> MatchReplay {
+    let mut state = Any::start(game, seed, level);
+    let mut hands = Vec::new();
+    loop {
+        let mut hand = HandReplay {
+            deal: deal_of(&state),
+            steps: Vec::new(),
+            tricks: Vec::new(),
+            summary: None,
+        };
+        let mut last_trick: Option<CompletedTrick> = None;
+        let phase;
+        loop {
+            let view = state.view(Seat::South);
+            if matches!(view.phase, Phase::HandComplete | Phase::MatchComplete) {
+                hand.summary = view.last_hand;
+                phase = view.phase;
+                break;
+            }
+            let seat = view.current;
+            let seen = state.view(seat);
+            let turn = state
+                .bot(seat, level)
+                .unwrap_or_else(|| panic!("{} offered no move at seq {}", game.name(), seen.seq));
+            let auction = seen.auction.as_ref();
+            hand.steps.push(StepReplay {
+                seq: seen.seq,
+                phase: seen.phase,
+                seat,
+                legal: seen.legal,
+                legal_bids: auction.map_or_else(Vec::new, |auction| auction.legal_bids.clone()),
+                may_pass: auction.map(|auction| auction.may_pass),
+                hand_counts: seen.hand_counts,
+                action: turn.action,
+            });
+            state
+                .act(seen.seq, turn.action)
+                .unwrap_or_else(|error| panic!("{} refused a bot move: {error:?}", game.name()));
+            // `last_trick` is Some from the first completed trick on, so a new one is a new value.
+            if let Some(done) = state.view(Seat::South).last_trick {
+                if last_trick.as_ref() != Some(&done) {
+                    hand.tricks.push(done.clone());
+                    last_trick = Some(done);
+                }
+            }
+        }
+        hands.push(hand);
+        if phase == Phase::MatchComplete {
+            break;
+        }
+        let seq = state.view(Seat::South).seq;
+        state
+            .act(seq, Action::BeginNextHand)
+            .unwrap_or_else(|error| panic!("{} refused the next hand: {error:?}", game.name()));
+    }
+    MatchReplay {
+        seed,
+        hands,
+        final_view: state.view(Seat::South),
+    }
+}
+
 fn parse(raw: impl Iterator<Item = String>) -> Args {
     let mut args = Args::default();
     let mut raw = raw;
@@ -513,6 +757,12 @@ fn parse(raw: impl Iterator<Item = String>) -> Args {
             "--seed" => args.seed = number(raw.next()),
             "--pairings" => args.pairings = pairing_list(&raw.next().unwrap_or_default()),
             "--game" => args.game = game(raw.next().as_deref()),
+            "--record" => {
+                args.record = Some(
+                    raw.next()
+                        .unwrap_or_else(|| fail("expected a path after --record")),
+                )
+            }
             other => fail(&format!("unknown argument: {other}")),
         }
     }
@@ -566,8 +816,9 @@ fn fail(message: &str) -> ! {
     eprintln!("sim: {message}");
     eprintln!(
         "usage: sim [--game hokm|shelem|bidel] [--deals N] [--seed S] \
-         [--pairings easy:normal,normal:hard,easy:hard]"
+         [--pairings easy:normal,normal:hard,easy:hard] [--record PATH]"
     );
+    eprintln!("--record writes N full matches per level as JSON instead of the table");
     std::process::exit(2)
 }
 
