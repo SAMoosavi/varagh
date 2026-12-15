@@ -40,6 +40,7 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   penalties: [0, 0, 0, 0],
   hearts_broken: false,
   first_trick: true,
+  pass_direction: null,
   ...over,
 })
 
@@ -156,15 +157,23 @@ describe('Bidel end screen (AC-13)', () => {
 })
 
 describe('Bidel passing panel (AC-3, AC-4)', () => {
-  it('exists only in the exchange, never on hand 4 or outside passing', () => {
-    const pass = (hand_no: number, phase: MatchView['phase'] = 'passing') =>
-      bidelSurfaces(view({ phase, hand_no })).pass
-    expect(pass(1)).toBe('right')
-    expect(pass(2)).toBe('left')
-    expect(pass(3)).toBe('across')
-    expect(pass(5), 'hand 5 starts the cycle again').toBe('right')
-    expect(pass(4), 'hand 4 passes nothing and opens in playing').toBeNull()
-    expect(pass(1, 'playing'), 'no panel once the exchange is over').toBeNull()
+  it('renders the direction the view carries, only in the exchange', () => {
+    const pass = (over: Partial<MatchView>) => bidelSurfaces(view(over)).pass
+    expect(pass({ phase: 'passing', hand_no: 1, pass_direction: 'right' })).toBe('right')
+    expect(pass({ phase: 'passing', hand_no: 2, pass_direction: 'left' })).toBe('left')
+    expect(pass({ phase: 'passing', hand_no: 3, pass_direction: 'across' })).toBe('across')
+    expect(
+      pass({ phase: 'passing', hand_no: 5, pass_direction: 'right' }),
+      'the cycle comes from the engine, not the board',
+    ).toBe('right')
+    expect(
+      pass({ phase: 'playing', hand_no: 4, pass_direction: null }),
+      'hand 4 passes nothing and opens in playing',
+    ).toBeNull()
+    expect(
+      pass({ phase: 'playing', hand_no: 1, pass_direction: 'right' }),
+      'no panel once the exchange is over',
+    ).toBeNull()
     expect(bidelSurfaces(view({ game: 'hokm', phase: 'passing' })).pass).toBeNull()
   })
 

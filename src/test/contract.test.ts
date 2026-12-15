@@ -7,6 +7,7 @@ import {
   ENGINE_ERRORS,
   GAMES,
   KOTS,
+  PASS_DIRECTIONS,
   PHASES,
   REQUESTS,
   SEATS,
@@ -47,6 +48,7 @@ const DOMAINS = new Set<string>([
   ...TEAMS,
   ...GAMES,
   ...PHASES,
+  ...PASS_DIRECTIONS,
   ...DIFFICULTIES,
   ...SUITS,
   ...RANKS,
@@ -130,6 +132,7 @@ describe('engine contract fixture', () => {
         'penalties',
         'hearts_broken',
         'first_trick',
+        'pass_direction',
       ),
     )
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
@@ -273,6 +276,15 @@ describe('engine contract fixture', () => {
     expect(bidel.some((view) => view.hearts_broken === true)).toBe(true)
     expect(views.filter((view) => view.game !== 'bidel').every((view) => view.first_trick === false)).toBe(true)
     expect(views.filter((view) => view.game !== 'bidel').every((view) => view.hearts_broken === false)).toBe(true)
+
+    // AC-3: the pass direction is the engine's, named on the wire for the hands that pass; the team
+    // games carry none. The board renders this field instead of a second copy of the cycle.
+    const passing = bidel.filter((view) => view.phase === 'passing')
+    expect(passing.length).toBeGreaterThan(0)
+    expect(passing.find((view) => view.hand_no === 1)?.pass_direction).toBe('right')
+    expect(passing.find((view) => view.hand_no === 2)?.pass_direction).toBe('left')
+    expect(new Set(passing.map((view) => view.pass_direction))).toEqual(new Set(['right', 'left']))
+    expect(views.filter((view) => view.game !== 'bidel').every((view) => view.pass_direction === null)).toBe(true)
 
     // AC-4, AC-6: `legal` is the engine's list, never the UI's, so every card offered is one the seat
     // holds, and an empty list is exactly "not this seat's turn". Cards are compared whole, so the

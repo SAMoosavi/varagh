@@ -69,7 +69,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -141,7 +142,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -258,7 +260,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -362,7 +365,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -497,7 +501,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -613,7 +618,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -755,7 +761,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -878,7 +885,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -1048,7 +1056,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -1188,7 +1197,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -1320,7 +1330,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -1483,7 +1494,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -1627,7 +1639,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -1797,7 +1810,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -1948,7 +1962,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -2142,7 +2157,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -2278,7 +2294,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -2406,7 +2423,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -2578,7 +2596,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -2729,7 +2748,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -2872,7 +2892,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -3041,7 +3062,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -3191,7 +3213,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -3334,7 +3357,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -3458,7 +3482,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -3613,7 +3638,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -3749,7 +3775,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -3924,7 +3951,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -4078,7 +4106,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -4224,7 +4253,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -4400,7 +4430,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -4536,7 +4567,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -4664,7 +4696,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -4818,7 +4851,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -4953,7 +4987,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -5114,7 +5149,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -5256,7 +5292,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -5391,7 +5428,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -5507,7 +5545,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -5663,7 +5702,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -5802,7 +5842,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -5933,7 +5974,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -6090,7 +6132,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -6228,7 +6271,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -6359,7 +6403,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -6471,7 +6516,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -6614,7 +6660,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -6738,7 +6785,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -6897,7 +6945,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -7039,7 +7088,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -7173,7 +7223,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -7325,7 +7376,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -7449,7 +7501,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -7565,7 +7618,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -7707,7 +7761,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -7830,7 +7885,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -7979,7 +8035,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -8109,7 +8166,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -8232,7 +8290,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -8336,7 +8395,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -8476,7 +8536,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -8603,7 +8664,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -8722,7 +8784,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -8867,7 +8930,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -8993,7 +9057,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -9112,7 +9177,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -9212,7 +9278,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -9343,7 +9410,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -9455,7 +9523,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -9593,7 +9662,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -9712,7 +9782,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -9862,7 +9933,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -9966,7 +10038,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -10062,7 +10135,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -10198,7 +10272,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -10317,7 +10392,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -10428,7 +10504,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -10565,7 +10642,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -10683,7 +10761,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -10809,7 +10888,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -10900,7 +10980,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -10987,7 +11068,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -11122,7 +11204,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -11261,7 +11344,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -11399,7 +11483,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -11536,7 +11621,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -11673,7 +11759,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -11810,7 +11897,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -12015,7 +12103,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -12206,7 +12295,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -12342,7 +12432,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -12470,7 +12561,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -12624,7 +12716,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -12759,7 +12852,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -12920,7 +13014,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -13062,7 +13157,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -13229,7 +13325,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -13377,7 +13474,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -13556,7 +13654,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -13716,7 +13815,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -13902,7 +14002,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -14069,7 +14170,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -14267,7 +14369,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -14419,7 +14522,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -14563,7 +14667,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -14738,7 +14843,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -14894,7 +15000,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -15097,7 +15204,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -15271,7 +15379,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -15437,7 +15546,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -15596,7 +15706,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -15736,7 +15847,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -15907,7 +16019,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -16059,7 +16172,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -16237,7 +16351,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -16396,7 +16511,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -16618,7 +16734,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -16795,7 +16912,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -16947,7 +17065,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -17091,7 +17210,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -17261,7 +17381,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -17412,7 +17533,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -17589,7 +17711,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -17747,7 +17870,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -17927,7 +18051,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -18075,7 +18200,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -18215,7 +18341,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -18381,7 +18508,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -18528,7 +18656,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -18701,7 +18830,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -18855,7 +18985,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -19002,7 +19133,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -19130,7 +19262,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -19289,7 +19422,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -19429,7 +19563,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -19600,7 +19735,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -19758,7 +19894,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -19908,7 +20045,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -20051,7 +20189,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -20175,7 +20314,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -20330,7 +20470,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -20466,7 +20607,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -20649,7 +20791,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -20803,7 +20946,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -20949,7 +21093,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -21105,7 +21250,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -21241,7 +21387,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -21369,7 +21516,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -21523,7 +21671,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -21658,7 +21807,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -21819,7 +21969,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -21961,7 +22112,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -22096,7 +22248,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -22212,7 +22365,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -22372,7 +22526,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -22511,7 +22666,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -22642,7 +22798,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -22799,7 +22956,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -22937,7 +23095,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -23068,7 +23227,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -23180,7 +23340,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -23332,7 +23493,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -23467,7 +23629,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -23594,7 +23757,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -23747,7 +23911,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -23881,7 +24046,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -24008,7 +24174,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -24116,7 +24283,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "north",
@@ -24255,7 +24423,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -24375,7 +24544,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "west",
@@ -24526,7 +24696,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -24663,7 +24834,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -24792,7 +24964,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": {
         "seat": "east",
@@ -24942,7 +25115,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -25106,7 +25280,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -25270,7 +25445,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -25434,7 +25610,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -25598,7 +25775,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -25832,7 +26010,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -26061,7 +26240,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": null
       },
       "bot": null
     }
@@ -26221,7 +26401,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -26343,7 +26524,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -26447,7 +26629,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -26590,7 +26773,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -26694,7 +26878,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -26837,7 +27022,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -26941,7 +27127,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -27089,7 +27276,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -27209,7 +27397,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -27321,7 +27510,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -27459,7 +27649,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -27578,7 +27769,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -27723,7 +27915,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -27849,7 +28042,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -28000,7 +28194,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -28132,7 +28327,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -28295,7 +28491,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -28439,7 +28636,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -28609,7 +28807,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -28760,7 +28959,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -28950,7 +29150,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -29111,7 +29312,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -29255,7 +29457,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -29391,7 +29594,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -29553,7 +29757,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -29696,7 +29901,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -29865,7 +30071,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -30015,7 +30222,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -30158,7 +30366,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -30282,7 +30491,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -30446,7 +30656,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -30593,7 +30804,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -30732,7 +30944,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -30897,7 +31110,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -31043,7 +31257,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -31182,7 +31397,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -31302,7 +31518,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -31453,7 +31670,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -31585,7 +31803,8 @@
           0
         ],
         "hearts_broken": false,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -31743,7 +31962,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -31882,7 +32102,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -32052,7 +32273,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -32209,7 +32431,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -32341,7 +32564,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -32465,7 +32689,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -32615,7 +32840,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -32746,7 +32972,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -32903,7 +33130,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -33041,7 +33269,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -33172,7 +33401,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -33284,7 +33514,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -33427,7 +33658,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -33551,7 +33783,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -33701,7 +33934,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -33832,7 +34066,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -33998,7 +34233,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -34114,7 +34350,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -34222,7 +34459,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -34386,7 +34624,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -34517,7 +34756,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -34640,7 +34880,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -34789,7 +35030,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -34919,7 +35161,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -35042,7 +35285,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -35146,7 +35390,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -35302,7 +35547,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -35429,7 +35675,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -35548,7 +35795,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -35693,7 +35941,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -35819,7 +36068,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -35938,7 +36188,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -36038,7 +36289,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -36186,7 +36438,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -36309,7 +36562,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -36424,7 +36678,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -36565,7 +36820,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -36687,7 +36943,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -36802,7 +37059,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -36898,7 +37156,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -37038,7 +37297,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -37157,7 +37417,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -37268,7 +37529,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -37405,7 +37667,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -37523,7 +37786,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -37643,7 +37907,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -37751,7 +38016,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -37851,7 +38117,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -37977,7 +38244,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -38084,7 +38352,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -38217,7 +38486,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -38331,7 +38601,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -38443,7 +38714,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -38546,7 +38818,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -38641,7 +38914,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "east",
@@ -38762,7 +39036,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -38864,7 +39139,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "north",
@@ -38992,7 +39268,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -39101,7 +39378,8 @@
           0
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": {
         "seat": "west",
@@ -39226,7 +39504,8 @@
           6
         ],
         "hearts_broken": true,
-        "first_trick": false
+        "first_trick": false,
+        "pass_direction": "right"
       },
       "bot": null
     }
@@ -39410,7 +39689,8 @@
           6
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "left"
       },
       "bot": null
     }
@@ -39590,7 +39870,8 @@
           6
         ],
         "hearts_broken": false,
-        "first_trick": true
+        "first_trick": true,
+        "pass_direction": "left"
       },
       "bot": null
     }

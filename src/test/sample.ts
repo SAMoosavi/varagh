@@ -46,6 +46,7 @@ export const SAMPLE_RESPONSE: Response = {
     penalties: [0, 0, 0, 0],
     hearts_broken: false,
     first_trick: false,
+    pass_direction: null,
   },
   bot: null,
 }

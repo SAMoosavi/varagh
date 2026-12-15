@@ -3,17 +3,7 @@ import type { Card } from '../cards'
 import { t } from '../i18n'
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
-
-/** The engine's pass vocabulary (`crates/hokm-engine/src/bidel/passing.rs`), mirrored here. */
-export type PassDirection = 'right' | 'left' | 'across'
-
-/** Hands 1–3 pass and hand 4 does not; hand 5 is hand 1 again (AC-3). The engine owns the rule;
- *  this is the one table the board needs to name the direction in words and a glyph. */
-const CYCLE: readonly (PassDirection | null)[] = [null, 'right', 'left', 'across']
-
-export function passingDirection(handNo: number): PassDirection | null {
-  return CYCLE[handNo % 4] ?? null
-}
+import type { PassDirection } from '../ipc/types'
 
 export interface PassingPanelProps {
   chosen: readonly Card[]

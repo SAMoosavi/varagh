@@ -135,6 +135,16 @@ pub struct HandSummary {
     pub bidel: Option<BidelHand>,
 }
 
+/// Bidel's pass direction (AC-3): the three ways the exchange moves three cards. Named on the wire
+/// so the board renders the engine's cycle (`bidel::passing::direction`) instead of a copy of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PassDirection {
+    Right,
+    Left,
+    Across,
+}
+
 /// The only game state the frontend ever receives.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MatchView {
@@ -180,6 +190,9 @@ pub struct MatchView {
     /// Bidel's first trick, from the deal until that trick is complete: no heart and no Q♠ may be
     /// played to it (AC-7). Always `false` in Hokm and Shelem.
     pub first_trick: bool,
+    /// Bidel's pass direction this hand (AC-3), from the engine's own cycle: `None` on the hand that
+    /// does not pass, and always in Hokm and Shelem, which have no exchange.
+    pub pass_direction: Option<PassDirection>,
 }
 
 /// Public snapshot of the trick in progress (plan D2). `core::trick::Trick` owns the rules; this
@@ -508,6 +521,7 @@ mod tests {
             penalties: [0; 4],
             hearts_broken: false,
             first_trick: false,
+            pass_direction: None,
         };
         assert_eq!(
             json(&Response { view, bot: None }),
@@ -521,7 +535,7 @@ mod tests {
                 r#""last_trick":null,"your_hand":[{"rank":"A","suit":"hearts"}],"legal":[],"#,
                 r#""hand_counts":[13,12,13,13],"tricks_won":[0,0],"last_hand":null,"#,
                 r#""auction":null,"winner":null,"bidel_winner":null,"penalties":[0,0,0,0],"#,
-                r#""hearts_broken":false,"first_trick":false},"bot":null}"#
+                r#""hearts_broken":false,"first_trick":false,"pass_direction":null},"bot":null}"#
             )
         );
     }

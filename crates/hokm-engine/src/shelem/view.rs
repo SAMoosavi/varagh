@@ -37,6 +37,8 @@ impl GameState {
             // Shelem has no heart-breaking and no first-trick ban; both are Bidel's (AC-7, AC-8).
             hearts_broken: false,
             first_trick: false,
+            // Shelem has no exchange, so there is no pass direction (plan D2).
+            pass_direction: None,
         }
     }
 }

@@ -1,6 +1,7 @@
 //! The Bidel view (plan D2, D3): one function for one seat, and no field the seat may not see.
 
-use crate::api::{Game, MatchView, Phase};
+use crate::api::{Game, MatchView, PassDirection, Phase};
+use crate::bidel::passing;
 use crate::bidel::play;
 use crate::bidel::state::GameState;
 use crate::core::card::Card;
@@ -43,6 +44,13 @@ impl GameState {
             // the player guesses why (AC-7, AC-8, AC-16).
             hearts_broken: self.hearts_broken,
             first_trick: self.first_trick(),
+            // The engine's cycle names where this hand's three cards go; the board renders the word
+            // and the glyph from this field instead of re-deriving the table (AC-3).
+            pass_direction: passing::direction(self.hand_no).map(|direction| match direction {
+                passing::Passing::Right => PassDirection::Right,
+                passing::Passing::Left => PassDirection::Left,
+                passing::Passing::Across => PassDirection::Across,
+            }),
         }
     }
 

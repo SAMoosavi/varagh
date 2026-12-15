@@ -49,6 +49,7 @@ describe('engine wire shape', () => {
       'last_hand',
       'last_trick',
       'legal',
+      'pass_direction',
       'penalties',
       'phase',
       'scores',

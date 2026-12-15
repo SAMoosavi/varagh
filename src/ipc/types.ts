@@ -7,6 +7,8 @@ export type Seat = 'south' | 'east' | 'north' | 'west'
 export type Team = 'a' | 'b'
 export type Difficulty = 'easy' | 'normal' | 'hard'
 export type Game = 'hokm' | 'shelem' | 'bidel'
+/** Bidel's pass direction (AC-3), the engine's cycle rather than one the board re-derives. */
+export type PassDirection = 'right' | 'left' | 'across'
 export type Phase =
   | 'trump_call'
   | 'auction'
@@ -124,6 +126,8 @@ export interface MatchView {
   hearts_broken: boolean
   /** Bidel: from the deal until the first trick is complete, no heart and no Q♠ may be played (AC-7). */
   first_trick: boolean
+  /** Bidel's pass direction this hand; `null` on the hand that does not pass and in Hokm/Shelem. */
+  pass_direction: PassDirection | null
 }
 
 export interface BotTurn {
@@ -181,6 +185,7 @@ export const PHASES = [
   'match_complete',
 ] as const satisfies readonly Phase[]
 export const SEATS = ['south', 'east', 'north', 'west'] as const satisfies readonly Seat[]
+export const PASS_DIRECTIONS = ['right', 'left', 'across'] as const satisfies readonly PassDirection[]
 export const TEAMS = ['a', 'b'] as const satisfies readonly Team[]
 export const KOTS = ['kot', 'hakem_koti'] as const satisfies readonly Kot[]
 export const DIFFICULTIES = ['easy', 'normal', 'hard'] as const satisfies readonly Difficulty[]

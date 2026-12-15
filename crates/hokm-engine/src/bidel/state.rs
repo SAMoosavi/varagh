@@ -1009,6 +1009,26 @@ mod tests {
     }
 
     #[test]
+    fn ac3_the_view_carries_the_hands_pass_direction() {
+        use crate::api::PassDirection;
+        let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        for (hand_no, direction) in [
+            (1, Some(PassDirection::Right)),
+            (2, Some(PassDirection::Left)),
+            (3, Some(PassDirection::Across)),
+            (4, None),
+            (5, Some(PassDirection::Right)),
+        ] {
+            state.hand_no = hand_no;
+            assert_eq!(
+                state.view(Seat::South).pass_direction,
+                direction,
+                "hand {hand_no} passes as the engine's cycle says (AC-3)"
+            );
+        }
+    }
+
+    #[test]
     fn the_view_carries_the_finished_hands_summary_and_the_four_totals() {
         let mut state = GameState::new_match(Some(7), Difficulty::Normal);
         play_hand(&mut state);

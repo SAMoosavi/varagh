@@ -4,7 +4,7 @@ import { AuctionPanel } from '../components/AuctionPanel'
 import { DiscardPanel } from '../components/DiscardPanel'
 import { HandSummaryPanel } from '../components/HandSummaryPanel'
 import { PauseSheet } from '../components/PauseSheet'
-import { PassingPanel, passingDirection, type PassDirection } from '../components/PassingPanel'
+import { PassingPanel } from '../components/PassingPanel'
 import type { SeatInfo, SeatPosition } from '../components/Seat'
 import { Table } from '../components/Table'
 import { useAnnouncement } from '../game/announce'
@@ -13,7 +13,7 @@ import type { Match } from '../game/useMatch'
 import { t, type Locale } from '../i18n'
 import { formatNumber, formatScore } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
-import { SEATS, type MatchView } from '../ipc/types'
+import { SEATS, type MatchView, type PassDirection } from '../ipc/types'
 import { MatchEnd } from './MatchEnd'
 
 export interface MatchProps {
@@ -76,8 +76,9 @@ export interface BidelSurfaces {
 export function bidelSurfaces(view: MatchView): BidelSurfaces {
   const bidel = view.game === 'bidel'
   return {
-    // The engine reports `passing` only on the hands that pass; hand 4 opens in `playing` (AC-3).
-    pass: bidel && view.phase === 'passing' ? passingDirection(view.hand_no) : null,
+    // The engine reports `passing` only on the hands that pass and names the direction itself; hand 4
+    // opens in `playing` with `pass_direction: null` (AC-3).
+    pass: bidel && view.phase === 'passing' ? view.pass_direction : null,
     heartsBroken: bidel && view.phase === 'playing' && view.hearts_broken,
     ban: bidel && view.phase === 'playing' && view.first_trick,
     penaltyLabel: bidel,
