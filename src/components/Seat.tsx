@@ -34,7 +34,7 @@ export function Seat({ position, name, tricks, active, hakem, marker, own }: Sea
     >
       <span className="seat__dot" data-own={own} aria-hidden="true" />
       <span className="seat__name">{name}</span>
-      <span className="seat__tricks">{formatNumber(tricks, locale)}</span>
+      <span className="seat__tricks" dir="ltr">{formatNumber(tricks, locale)}</span>
       {marker === '' ? null : <span className="visually-hidden">{marker}</span>}
     </div>
   )

@@ -36,7 +36,9 @@ impl GameState {
             auction: None,
             // The team winner stays empty; Bidel's match end names a seat in `bidel_winner` (below).
             winner: None,
-            penalties: self.penalties,
+            // The one place the sign flips: the engine counts a positive cost up to the target, the
+            // wire carries the player's score, which counts down from 0 to -100.
+            penalties: self.penalties.map(|cost| -(cost as i16)),
             // The fewest penalties once the match is over, or `None` while it runs or when the
             // final-hand tie-break cannot separate two seats — a drawn match (AC-13).
             bidel_winner: self.winner,

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cardName } from '../cards/cardName'
 import { DICTS, type Key, type Locale } from '../i18n'
-import { formatNumber } from '../i18n/format'
+import { formatNumber, isolateLtr } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
 import { SEATS, type MatchView } from '../ipc/types'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from './seats'
@@ -16,11 +16,12 @@ const fill = (key: Key, params: Record<string, string>, locale: Locale): string 
 }
 
 /** Bidel's four numbers with the seat each belongs to, in wire order: `You 12, Parisa 8, ...`.
- *  A seat, never a team, so nothing here can read as a team score (AC-12). */
+ *  A seat, never a team, so nothing here can read as a team score (AC-12); each number is an LTR
+ *  island so a negative score keeps its minus before the digits in a Persian sentence. */
 const bidelRows = (values: readonly number[], locale: Locale): string =>
   SEATS.map(
     (seat, index) =>
-      `${DICTS[locale][NAME_OF[seat]]} ${formatNumber(values[index] ?? 0, locale)}`,
+      `${DICTS[locale][NAME_OF[seat]]} ${isolateLtr(formatNumber(values[index] ?? 0, locale))}`,
   ).join(locale === 'fa' ? '، ' : ', ')
 
 /** One sentence for a view transition, or null when nothing worth saying happened (AC-48). */
@@ -42,7 +43,9 @@ export function announcementOf(
         'announce.bidelMatchWon',
         {
           name: say(NAME_OF[next.bidel_winner]),
-          value: formatNumber(next.penalties[SEATS.indexOf(next.bidel_winner)] ?? 0, locale),
+          value: isolateLtr(
+            formatNumber(next.penalties[SEATS.indexOf(next.bidel_winner)] ?? 0, locale),
+          ),
           totals,
         },
         locale,

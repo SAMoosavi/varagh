@@ -888,14 +888,28 @@ mod tests {
         );
         let view = state.view(Seat::South);
         assert_eq!(
-            view.penalties, state.penalties,
-            "the end screen shows four totals"
+            view.penalties,
+            state.penalties.map(|cost| -(cost as i16)),
+            "the wire carries the score: the negation of each seat's penalty cost"
         );
         assert_eq!(view.bidel_winner, state.winner);
         let lowest = *state.penalties.iter().min().expect("four totals");
+        let highest = *view.penalties.iter().max().expect("four scores");
+        assert!(
+            view.penalties.iter().all(|score| *score <= 0),
+            "a score never rises above 0"
+        );
+        assert!(
+            view.penalties.iter().any(|score| *score <= -100),
+            "the hand that reaches -100 ends the match"
+        );
         match state.winner {
             Some(winner) => {
                 assert_eq!(state.penalties[winner as usize], lowest, "fewest wins");
+                assert_eq!(
+                    view.penalties[winner as usize], highest,
+                    "the winner holds the score closest to 0"
+                );
             }
             None => {
                 let tied = state
@@ -1029,12 +1043,21 @@ mod tests {
     }
 
     #[test]
-    fn the_view_carries_the_finished_hands_summary_and_the_four_totals() {
+    fn the_view_carries_the_finished_hands_summary_and_the_four_scores() {
         let mut state = GameState::new_match(Some(7), Difficulty::Normal);
+        assert_eq!(state.view(Seat::South).penalties, [0; 4], "0 at the deal");
         play_hand(&mut state);
         let view = state.view(Seat::South);
         assert_eq!(view.phase, Phase::HandComplete);
-        assert_eq!(view.penalties, state.penalties);
+        assert_eq!(
+            view.penalties,
+            state.penalties.map(|cost| -(cost as i16)),
+            "the view score is the negation of the seat's penalty cost"
+        );
+        assert!(
+            view.penalties.iter().any(|score| *score < 0),
+            "a hand takes its points away"
+        );
         assert_eq!(view.last_hand, state.last_hand);
         assert_eq!(view.bidel_winner, None, "the match still runs");
         assert_eq!(view.winner, None, "the team field stays empty in Bidel");

@@ -69,6 +69,12 @@ describe('numbers (AC-12)', () => {
     expect(formatNumber(7, 'en')).toBe('7')
   })
 
+  it('writes a negative number with U+2212 in both locales, never an ASCII hyphen', () => {
+    expect(formatNumber(-26, 'en')).toBe('\u221226')
+    expect(formatNumber(-26, 'fa')).toBe('\u2212۲۶')
+    expect(formatNumber(-26, 'en')).not.toContain('-')
+  })
+
   it('writes the score as your team – their team in both locales', () => {
     expect(formatScore(3, 1, 'en')).toBe('3\u2009\u2013\u20091')
     expect(formatScore(3, 1, 'fa')).toBe('۳\u2009\u2013\u2009۱')

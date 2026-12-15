@@ -95,13 +95,13 @@ const tagOf = (html: string, testid: string): string => {
 }
 
 describe('Bidel board (AC-12, AC-13)', () => {
-  it('gives each of the four seats its own penalty total, never a team trick count', () => {
-    const seats = seatsOf(view({ penalties: [50, 40, 30, 20] }), 'en')
+  it('gives each of the four seats its own score, never a team trick count', () => {
+    const seats = seatsOf(view({ penalties: [-50, -40, -30, -20] }), 'en')
     expect([seats.south.tricks, seats.east.tricks, seats.north.tricks, seats.west.tricks]).toEqual([
-      50, 40, 30, 20,
+      -50, -40, -30, -20,
     ])
-    // The unit is spoken: 0 is the best seat here, so a bare number would read as a score.
-    expect(seats.west.marker).toBe('Penalty points 20')
+    // The unit is spoken: a score counts down from 0, so a bare number would read as a score.
+    expect(seats.west.marker).toBe('Score \u2066−20\u2069')
   })
 
   it('still shows the trick count in the team games', () => {
@@ -133,16 +133,30 @@ describe('Bidel board (AC-12, AC-13)', () => {
 })
 
 describe('Bidel end screen (AC-13)', () => {
-  it('names the seat with the fewest penalties and shows all four totals', () => {
-    const markup = endOf(view({ phase: 'match_complete', penalties: [90, 70, 110, 66], bidel_winner: 'west' }))
+  it('names the seat closest to 0 and shows all four scores', () => {
+    const markup = endOf(view({ phase: 'match_complete', penalties: [-90, -70, -110, -66], bidel_winner: 'west' }))
     expect(markup).toContain('Arash won the match')
     expect(markup).toContain('data-testid="bidel-totals"')
-    for (const total of ['90', '70', '110', '66']) expect(markup).toContain(total)
+    for (const total of ['−90', '−70', '−110', '−66']) expect(markup).toContain(total)
     expect(markup, 'no team score on a Bidel board').not.toContain('scoreboard')
   })
 
+  it('renders the fa score as U+2212 then Persian digits, never an ASCII hyphen', () => {
+    setLocale('fa')
+    try {
+      const markup = endOf(
+        view({ phase: 'match_complete', penalties: [-90, -70, -110, -66], bidel_winner: 'west' }),
+      )
+      expect(markup).toContain('\u2212۹۰')
+      expect(markup).not.toContain('-۹۰')
+      expect(markup, 'no ASCII hyphen anywhere in the score').not.toMatch(/>\s*-[۰-۹]/)
+    } finally {
+      setLocale('en')
+    }
+  })
+
   it('calls a match with no winner a draw', () => {
-    const markup = endOf(view({ phase: 'match_complete', penalties: [100, 110, 90, 120], bidel_winner: null }))
+    const markup = endOf(view({ phase: 'match_complete', penalties: [-100, -110, -90, -120], bidel_winner: null }))
     expect(markup).toContain('The match is drawn')
     expect(markup).toContain('data-won="false"')
   })

@@ -50,8 +50,8 @@ export const en = {
   'seat.opponentRight': 'Parisa',
   'seat.yourTurn': 'Your turn',
   'seat.hakem': 'Hakem',
-  // Bidel's number is a penalty total, where 0 is the best seat: the unit is spoken beside it.
-  'seat.penalty': 'Penalty points',
+  // Bidel's number is a score that counts down from 0: the unit is spoken beside it.
+  'seat.penalty': 'Score',
   // The two Bidel states the board says in words, never by dimming or colour alone (AC-7, AC-8).
   'bidel.ban': 'First trick: no hearts and no Queen of Spades.',
   'bidel.heartsBroken': 'Hearts broken',
@@ -119,7 +119,7 @@ export const en = {
   'help.vocab.result': "The contract's result: the declarer team reached its bid (made) or did not (failed).",
   // Bidel (AC-19): the copy in specs/bidel/help-copy.md, pasted unchanged. The five vocabulary
   // meanings below are this task's own prose — the copy gives those terms only, no sense column.
-  'help.vocab.bidel': 'This game: four players, each for themselves, no trump, and the fewest penalty points wins.',
+  'help.vocab.bidel': 'This game: four players, each for themselves, no trump, and the fewest points lost wins.',
   'help.vocab.queenOfSpades': 'The one card worth 13 penalty points, to the seat that takes its trick.',
   'help.vocab.heartsBroken': 'A heart has gone on a trick led in another suit, so a heart may now be led.',
   'help.vocab.pass': "The three cards each seat gives to the same seat before a hand, blind of the others' choice.",
@@ -139,7 +139,7 @@ export const en = {
   'help.bidel.play.title': 'Play',
   'help.bidel.play.body': 'Whoever holds the two of clubs leads it, and that card is the only one that can be played to the first trick. Follow suit if you can. You may not play a heart or the queen of spades to the first trick, and you may not lead a heart until one has been played on a trick led in another suit — until hearts are broken. The highest card of the suit led wins the trick; there is no trump.',
   'help.bidel.score.title': 'Scoring',
-  'help.bidel.score.body': 'Every heart you take costs you 1 point and the queen of spades costs 13, so 26 points are against the table each hand and the aim is the fewest. Take all 26 yourself and you have shot the moon: you score nothing for the hand and each opponent takes 26. The match ends after the hand in which anyone reaches 100; the fewest points wins, and if two players are level the lower score in that last hand decides.',
+  'help.bidel.score.body': 'Every heart you take costs you 1 point and the queen of spades costs 13, so 26 points are lost at the table each hand. Everyone starts the match at 0 and each hand takes its points away, so no score is ever above 0 and the aim is to lose as little as possible. Take all 26 yourself and you have shot the moon: you lose nothing for the hand and each opponent loses 26. The match ends after the hand in which anyone reaches −100; the score closest to 0 wins, and if two players are level the smaller loss in that last hand decides.',
 
   'pause.title': 'Paused',
   'pause.resume': 'Resume',
@@ -179,7 +179,7 @@ export const en = {
   'announce.matchWon': 'Match over: you won, {ours} to {theirs}.',
   'announce.matchLost': 'Match over: the opponents won, {theirs} to {ours}.',
   'announce.bidelHand': 'Hand over: {rows}. Totals: {totals}.',
-  'announce.bidelMatchWon': 'Match over. {name} won with {value} penalty points. Totals: {totals}.',
+  'announce.bidelMatchWon': 'Match over. {name} won with {value}. Totals: {totals}.',
   'announce.bidelDrawn': 'Match over. The match is drawn. Totals: {totals}.',
 
   'summary.title': 'Hand complete',
@@ -193,7 +193,7 @@ export const en = {
   'summary.shelem.made': 'Made',
   'summary.shelem.failed': 'Failed',
   'summary.shelem.slam': 'Slam — all thirteen tricks',
-  'summary.bidel.penalty': 'Penalty points this hand',
+  'summary.bidel.penalty': 'Points lost this hand',
   'summary.bidel.moon': '{name} took every penalty card — the others take {value}.',
   'summary.next': 'Next hand',
 

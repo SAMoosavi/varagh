@@ -181,9 +181,11 @@ pub struct MatchView {
     /// final-hand tie-break cannot separate two seats — a drawn match (AC-13). Always `None` in
     /// Hokm and Shelem, whose winner is `winner` (teams), and while a Bidel match is running.
     pub bidel_winner: Option<Seat>,
-    /// Bidel's penalty totals, indexed by `Seat as usize`: four seats, not two teams. Zeros in
-    /// Hokm and Shelem, whose score is `scores` (plan D2).
-    pub penalties: [u16; 4],
+    /// Bidel's per-seat score, indexed by `Seat as usize`: four seats, not two teams. Everyone
+    /// starts at 0 and each hand takes its points away, so it is never positive and `-100` loses:
+    /// the negation of the engine's internal penalty cost. Zeros in Hokm and Shelem, whose score is
+    /// `scores` (plan D2).
+    pub penalties: [i16; 4],
     /// Bidel's broken hearts: until a heart has gone off-suit on an earlier trick, a heart may not be
     /// led (AC-8). Always `false` in Hokm and Shelem, which have no such rule.
     pub hearts_broken: bool,

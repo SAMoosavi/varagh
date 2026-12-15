@@ -39498,10 +39498,10 @@
         "winner": null,
         "bidel_winner": null,
         "penalties": [
-          6,
-          14,
+          -6,
+          -14,
           0,
-          6
+          -6
         ],
         "hearts_broken": true,
         "first_trick": false,
@@ -39683,10 +39683,10 @@
         "winner": null,
         "bidel_winner": null,
         "penalties": [
-          6,
-          14,
+          -6,
+          -14,
           0,
-          6
+          -6
         ],
         "hearts_broken": false,
         "first_trick": true,
@@ -39864,10 +39864,10 @@
         "winner": null,
         "bidel_winner": null,
         "penalties": [
-          6,
-          14,
+          -6,
+          -14,
           0,
-          6
+          -6
         ],
         "hearts_broken": false,
         "first_trick": true,
