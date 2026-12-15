@@ -120,7 +120,8 @@ export interface MatchView {
   winner: Team | null
   /** Bidel's match winner by seat; `null` in Hokm/Shelem and at a drawn Bidel match. */
   bidel_winner: Seat | null
-  /** Bidel's penalty totals, one per seat in wire order. Zeros in Hokm and Shelem. */
+  /** Bidel's per-seat score, one per seat in wire order: 0 at the deal, counting down, −100 loses.
+   *  Zeros in Hokm and Shelem. */
   penalties: [number, number, number, number]
   /** Bidel: a heart has gone off-suit, so a heart may be led (AC-8). Always false in Hokm/Shelem. */
   hearts_broken: boolean

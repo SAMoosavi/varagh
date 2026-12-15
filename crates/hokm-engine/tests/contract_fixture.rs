@@ -533,8 +533,9 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         "thirteen hearts and Q♠"
     );
     assert_eq!(
-        bidel.penalties, row.penalty,
-        "the four totals gained it (AC-12)"
+        bidel.penalties,
+        row.penalty.map(|points| -(points as i16)),
+        "the four scores are the negation of the hand's four costs (AC-12)"
     );
     assert_eq!(row.moon, None, "first-legal play never shoots the moon");
     assert_eq!(summary.tricks, [0, 0], "no teams, so no tricks row");
@@ -563,8 +564,9 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     assert_eq!(bidel.hand_no, 2);
     assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
     assert_eq!(
-        bidel.penalties, row.penalty,
-        "the totals carry over (AC-12)"
+        bidel.penalties,
+        row.penalty.map(|points| -(points as i16)),
+        "the scores carry over (AC-12)"
     );
     step(&mut steps, &mut engine, Request::View);
 
@@ -730,13 +732,8 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         reread
             .iter()
             .any(|step| step.response.view.game == Game::Bidel
-                && step
-                    .response
-                    .view
-                    .penalties
-                    .iter()
-                    .any(|points| *points > 0)),
-        "the fixture carries the four Bidel penalty totals"
+                && step.response.view.penalties.iter().any(|score| *score < 0)),
+        "the fixture carries the four Bidel scores, counting down from 0"
     );
     assert!(
         reread.iter().any(|step| matches!(

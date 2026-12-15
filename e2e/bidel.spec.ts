@@ -127,13 +127,14 @@ async function playBidelMove(page: Page): Promise<void> {
   })
 }
 
-/** Every seat's penalty total on the board, in wire order: south, east, north, west. */
+/** Every seat's score on the board, in wire order: south, east, north, west. */
 async function seatTotals(page: Page): Promise<number[]> {
   return page.evaluate(() =>
     ['south', 'east', 'north', 'west'].map((seat) =>
       Number(
         (document.querySelector(`[data-testid="seat-${seat}"] .seat__tricks`)?.textContent ?? '')
           .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+          .replace(/\u2212/g, '-')
           .trim(),
       ),
     ),
@@ -165,10 +166,10 @@ async function expectSummary(page: Page, view: WireView, previous: number[]): Pr
     await expect(page.getByTestId('summary-moon')).toBeVisible()
   }
 
-  expect(await seatTotals(page), 'the board already holds the totals').toEqual(view.penalties)
+  expect(await seatTotals(page), 'the board already holds the scores').toEqual(view.penalties)
   expect(
-    view.penalties.map((value, seat) => value - (previous[seat] ?? 0)),
-    'each total gained that seat’s penalty',
+    view.penalties.map((value, seat) => (previous[seat] ?? 0) - value),
+    'each score lost that seat’s points',
   ).toEqual(bidel.penalty)
 }
 
@@ -291,7 +292,7 @@ test('fa: the count and the four penalties are Persian, the ranks stay Latin, th
   await page.getByTestId('passing-confirm').click()
   await waitForTable(page)
   expect(await seatTotals(page), 'four zeros, no Latin digit').toEqual([0, 0, 0, 0])
-  await expect(page.getByTestId('penalty-label')).toHaveText('امتیاز جریمه')
+  await expect(page.getByTestId('penalty-label')).toHaveText('امتیاز')
 
   // Four penalties at the summary, in Persian, over the engine's own numbers.
   const ended = await playOneHand(page)
@@ -307,8 +308,8 @@ test('fa: the count and the four penalties are Persian, the ranks stay Latin, th
   for (const seat of ['south', 'east', 'north', 'west']) {
     expect(
       await page.getByTestId(`seat-${seat}`).locator('.seat__tricks').innerText(),
-      `${seat}'s total is Persian`,
-    ).toMatch(/^[۰-۹]+$/)
+      `${seat}'s score is a minus (U+2212) and Persian digits`,
+    ).toMatch(/^\u2212?[۰-۹]+$/)
   }
 
   // The numbers stay a bidi island inside the Persian page.
@@ -573,4 +574,42 @@ test('the exchange and the hand are playable on the keyboard alone, with no poin
     await page.evaluate(() => (window as Window & { __pointer?: number }).__pointer ?? 0),
     'no pointer event reached the page',
   ).toBe(0)
+})
+
+test('a score never rises above 0, and the end screen shows four non-positive totals', async ({
+  page,
+}) => {
+  test.setTimeout(360_000)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await startBidel(page)
+
+  const deadline = Date.now() + 300_000
+  let view = await engineView(page)
+  while (view.phase !== 'match_complete' && Date.now() < deadline) {
+    view = await playOneHand(page)
+    expect(
+      view.penalties.every((score) => score <= 0),
+      'every score counts down from 0, never up',
+    ).toBe(true)
+    if (view.phase === 'hand_complete') {
+      await nextHand(page)
+      view = await engineView(page)
+    }
+  }
+  expect(view.phase, 'the match reaches its end screen').toBe('match_complete')
+  await expect(page.getByTestId('match-end')).toBeVisible({ timeout: 20_000 })
+
+  const totals = await page.getByTestId('bidel-totals').locator('dd').allTextContents()
+  const values = totals.map((text) =>
+    Number(
+      text
+        .replace(/[۰-۹]/g, (digit) => String(PERSIAN.indexOf(digit)))
+        .replace(/\u2212/g, '-')
+        .trim(),
+    ),
+  )
+  expect(values, 'four totals on the end screen').toHaveLength(4)
+  for (const value of values) expect(value, 'a score is never positive').toBeLessThanOrEqual(0)
+  expect(values.some((value) => value <= -100), 'someone reached the losing line').toBe(true)
 })

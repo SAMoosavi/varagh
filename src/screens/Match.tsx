@@ -11,7 +11,7 @@ import { useAnnouncement } from '../game/announce'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../game/seats'
 import type { Match } from '../game/useMatch'
 import { t, type Locale } from '../i18n'
-import { formatNumber, formatScore } from '../i18n/format'
+import { formatNumber, formatScore, isolateLtr } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
 import { SEATS, type MatchView, type PassDirection } from '../ipc/types'
 import { MatchEnd } from './MatchEnd'
@@ -32,14 +32,15 @@ export function seatsOf(view: MatchView, locale: Locale): Record<SeatPosition, S
     view.phase === 'discard' ||
     // Bidel's exchange owes a choice per seat, so the ring shows whose pass is outstanding (AC-3).
     view.phase === 'passing'
-  // Bidel scores four seats for themselves (AC-12): each seat's number is its cumulative penalty
-  // total, and `marker` says what that number means in words, since 0 is the best total here.
+  // Bidel scores four seats for themselves (AC-12): each seat's number is its cumulative score,
+  // counting down from 0. `marker` says what the number means in words and isolates it, so a spoken
+  // negative score keeps its minus before the digits.
   const bidel = view.game === 'bidel'
   const seat = (position: SeatPosition): SeatInfo => {
     const penalty = view.penalties[SEATS.indexOf(position)] ?? 0
     const turn = onTurn && view.current === position
     const marker = [
-      bidel ? `${t('seat.penalty')} ${formatNumber(penalty, locale)}` : '',
+      bidel ? `${t('seat.penalty')} ${isolateLtr(formatNumber(penalty, locale))}` : '',
       turn && position === view.you ? t('seat.yourTurn') : '',
     ].filter((part) => part !== '')
     return {

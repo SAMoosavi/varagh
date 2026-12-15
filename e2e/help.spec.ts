@@ -239,7 +239,7 @@ test('the Bidel help describes the rules the app plays, in both languages (AC-19
     'queen of spades',
     '26 points',
     'shot the moon',
-    'reaches 100',
+    'reaches −100',
   ]) {
     expect(english, `en: ${phrase}`).toContain(phrase)
   }
