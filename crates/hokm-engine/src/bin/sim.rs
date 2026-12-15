@@ -82,6 +82,9 @@ struct BidelRow {
     hands: u64,
     /// Penalty points the level took, summed; the table prints the mean.
     penalties: u64,
+    /// Twice the summed rank of the level's seats, lowest penalty first with ties sharing their
+    /// positions' average: integers only, so the printed mean is exact to four places (AC-15).
+    rank_twice: u64,
     /// Hands the level finished with strictly fewer penalties than all three normals.
     ahead: u64,
     illegal: u64,
@@ -360,6 +363,7 @@ fn play_bidel(seed: u64, deals: u64, level: Difficulty) -> BidelRow {
         level,
         hands: 0,
         penalties: 0,
+        rank_twice: 0,
         ahead: 0,
         illegal: 0,
         deal_hash: FNV_OFFSET,
@@ -373,6 +377,7 @@ fn play_bidel(seed: u64, deals: u64, level: Difficulty) -> BidelRow {
             row.hands += 1;
             row.illegal += illegal;
             row.penalties += u64::from(penalty[seat as usize]);
+            row.rank_twice += u64::from(rank_twice(&penalty, seat));
             // Ahead is strict: a level tied with a normal has not beaten it.
             let best_normal = Seat::ALL
                 .into_iter()
@@ -387,6 +392,16 @@ fn play_bidel(seed: u64, deals: u64, level: Difficulty) -> BidelRow {
         row.deal_hash = hash_bidel_deal(row.deal_hash, deal_seed);
     }
     row
+}
+
+/// Twice this seat's rank in the hand, lowest penalty first. Seats on equal penalties share the
+/// average of the positions they occupy: two tied firsts are 1.5 (three), two tied seconds are 2.5
+/// (five) — the midpoint of `first..first + tied - 1`, doubled so it stays an integer.
+fn rank_twice(penalty: &[u16; SEATS], seat: Seat) -> u16 {
+    let mine = penalty[seat as usize];
+    let better = penalty.iter().filter(|points| **points < mine).count() as u16;
+    let tied = penalty.iter().filter(|points| **points == mine).count() as u16;
+    2 * better + 1 + tied
 }
 
 /// Plays one Bidel hand, every seat a bot, and returns the hand's four penalties plus how many
@@ -438,7 +453,7 @@ fn hash_bidel_deal(hash: u64, deal_seed: u64) -> u64 {
 
 fn print_bidel_table(rows: &[BidelRow]) {
     println!();
-    println!("level     hands  mean_penalty   ahead  ahead_rate  illegal  deal_hash");
+    println!("level     hands  mean_penalty  mean_rank   ahead  ahead_rate  illegal  deal_hash");
     for row in rows {
         let per = |count: u64| {
             if row.hands == 0 {
@@ -448,10 +463,11 @@ fn print_bidel_table(rows: &[BidelRow]) {
             }
         };
         println!(
-            "{:<8} {:>6} {:>12.4} {:>7} {:>11.4} {:>8}  0x{:016x}",
+            "{:<8} {:>6} {:>12.4} {:>10.4} {:>7} {:>11.4} {:>8}  0x{:016x}",
             label(row.level),
             row.hands,
             per(row.penalties),
+            per(row.rank_twice) / 2.0,
             row.ahead,
             per(row.ahead),
             row.illegal,
@@ -553,4 +569,36 @@ fn fail(message: &str) -> ! {
          [--pairings easy:normal,normal:hard,easy:hard]"
     );
     std::process::exit(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::rank_twice;
+    use hokm_engine::core::seat::Seat;
+
+    /// Ties share the average of the positions they occupy: 1.5 for two tied firsts, 2.5 for two
+    /// tied seconds, 3.0 for three tied for second, and whole positions when nothing is tied.
+    #[test]
+    fn rank_twice_averages_tied_positions() {
+        let hand = |penalty: [u16; 4], seat: Seat| rank_twice(&penalty, seat);
+        assert_eq!(hand([1, 2, 3, 4], Seat::South), 2, "first of four is 1.0");
+        assert_eq!(hand([1, 2, 3, 4], Seat::West), 8, "last of four is 4.0");
+        assert_eq!(
+            hand([1, 1, 2, 3], Seat::South),
+            3,
+            "two tied firsts are 1.5"
+        );
+        assert_eq!(hand([1, 1, 2, 3], Seat::East), 3, "and both of them are");
+        assert_eq!(
+            hand([1, 5, 5, 9], Seat::East),
+            5,
+            "two tied seconds are 2.5"
+        );
+        assert_eq!(
+            hand([1, 5, 5, 5], Seat::North),
+            6,
+            "three tied for second are 3.0"
+        );
+        assert_eq!(hand([7, 7, 7, 7], Seat::North), 5, "four tied are 2.5 each");
+    }
 }

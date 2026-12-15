@@ -90,6 +90,14 @@ fn ac15_the_levels_differ_over_a_thousand_deals() {
         normal.penalty,
         hard.penalty
     );
+    // AC-15's own bar: the ladder in mean rank, lowest penalty first.
+    assert!(
+        hard.rank < normal.rank && normal.rank < easy.rank,
+        "mean rank must fall with the level: easy {:.4}, normal {:.4}, hard {:.4}",
+        easy.rank,
+        normal.rank,
+        hard.rank
+    );
     for row in &rows {
         assert_eq!(row.illegal, 0, "{}: a decision was refused", row.level);
         assert_eq!(row.hands, 4000, "{}: a deal is four hands", row.level);
@@ -114,6 +122,8 @@ struct Row {
     hands: u64,
     /// Mean penalty points per hand, each level seated with three normal bots.
     penalty: f64,
+    /// Mean rank over the four seats of a hand, 1.0 best.
+    rank: f64,
     illegal: u64,
 }
 
@@ -136,8 +146,8 @@ fn sim_rows(args: &[&str]) -> Vec<Row> {
     let mut rows = Vec::new();
     for line in text.lines() {
         let columns: Vec<&str> = line.split_whitespace().collect();
-        // level hands mean_penalty ahead ahead_rate illegal deal_hash
-        if columns.len() != 7 || !LEVELS.iter().any(|level| label(*level) == columns[0]) {
+        // level hands mean_penalty mean_rank ahead ahead_rate illegal deal_hash
+        if columns.len() != 8 || !LEVELS.iter().any(|level| label(*level) == columns[0]) {
             continue;
         }
         let count = |index: usize| -> u64 {
@@ -151,7 +161,10 @@ fn sim_rows(args: &[&str]) -> Vec<Row> {
             penalty: columns[2]
                 .parse()
                 .unwrap_or_else(|_| panic!("column 2 of {line:?} is not a number")),
-            illegal: count(5),
+            rank: columns[3]
+                .parse()
+                .unwrap_or_else(|_| panic!("column 3 of {line:?} is not a number")),
+            illegal: count(6),
         });
     }
     assert_eq!(rows.len(), 3, "one row per level: {text}");
