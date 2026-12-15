@@ -492,7 +492,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     );
 
     // --- hearts (AC-8): a heart leaving a hand on a trick led in another suit breaks them. The
-    // script plays on until that happens for this seed, then one more view pins the flag.
+    // script plays on until that happens for this seed.
     assert!(!bidel.hearts_broken, "no heart has gone off-suit yet");
     for _ in 0..4 * 4 {
         if bidel.hearts_broken {
@@ -503,6 +503,68 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     assert!(
         bidel.hearts_broken,
         "a heart went off-suit within the scripted tricks"
+    );
+
+    // --- the hand to its summary (T4, AC-10…AC-13): the rest of the thirteen tricks, then the hand's
+    // four scores, the view after it, and the next deal. The script stops at `HandComplete` +
+    // `BeginNextHand` rather than `MatchComplete`: the match ends only on the hand where a total
+    // reaches 100, and this seed's first-legal script needs thirteen hands to get there (measured),
+    // so scripting the whole match would multiply the fixture by thirteen hands of the same shapes.
+    // `bidel_winner` at the match end and the moon rule are pinned by `bidel::state`'s unit tests;
+    // what this file pins is the wire a live match actually emits.
+    for _ in 0..52 {
+        if bidel.phase != Phase::Playing {
+            break;
+        }
+        bidel = bidel_play(&mut steps, &mut engine, bidel);
+    }
+    assert_eq!(bidel.phase, Phase::HandComplete, "the hand ends");
+    assert_eq!(bidel.hand_counts, [0, 0, 0, 0], "every card was played");
+    assert!(bidel.legal.is_empty(), "nobody is on turn");
+    let summary = bidel
+        .last_hand
+        .as_ref()
+        .expect("the summary is on the wire");
+    let row = *summary.bidel.as_ref().expect("Bidel fills the bidel row");
+    assert_eq!(summary.hand_no, bidel.hand_no);
+    assert_eq!(
+        row.penalty.iter().sum::<u16>(),
+        26,
+        "thirteen hearts and Q♠"
+    );
+    assert_eq!(
+        bidel.penalties, row.penalty,
+        "the four totals gained it (AC-12)"
+    );
+    assert_eq!(row.moon, None, "first-legal play never shoots the moon");
+    assert_eq!(summary.tricks, [0, 0], "no teams, so no tricks row");
+    assert_eq!(summary.points, [0, 0], "the hand's score is `bidel`");
+    assert_eq!(summary.kot, None);
+    assert_eq!(summary.shelem, None);
+    assert_eq!(summary.next_hakem, None, "Bidel rotates the dealer");
+    assert_eq!(summary.next_dealer, bidel.dealer.next());
+    assert_eq!(
+        bidel.bidel_winner, None,
+        "the match is still running, so no seat has won it (AC-13)"
+    );
+    assert_eq!(bidel.winner, None, "no team winner in Bidel");
+
+    // --- the next deal: the dealer one seat on, hand 2 open in `Passing` and its four totals carried
+    bidel = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq: bidel.seq,
+            action: Action::BeginNextHand,
+        },
+    )
+    .view;
+    assert_eq!(bidel.phase, Phase::Passing);
+    assert_eq!(bidel.hand_no, 2);
+    assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
+    assert_eq!(
+        bidel.penalties, row.penalty,
+        "the totals carry over (AC-12)"
     );
     step(&mut steps, &mut engine, Request::View);
 
@@ -647,6 +709,34 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             .iter()
             .any(|step| step.response.view.game == Game::Bidel && step.response.view.hearts_broken),
         "the fixture carries broken hearts"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Bidel
+                && step.response.view.phase == Phase::HandComplete),
+        "the fixture carries Bidel's hand end"
+    );
+    assert!(
+        reread.iter().any(|step| step
+            .response
+            .view
+            .last_hand
+            .as_ref()
+            .is_some_and(|hand| hand.bidel.is_some())),
+        "the fixture carries a Bidel hand summary"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| step.response.view.game == Game::Bidel
+                && step
+                    .response
+                    .view
+                    .penalties
+                    .iter()
+                    .any(|points| *points > 0)),
+        "the fixture carries the four Bidel penalty totals"
     );
     assert!(
         reread.iter().any(|step| matches!(

@@ -154,6 +154,13 @@ describe('engine contract fixture', () => {
     expect(keysOf(shelemRows[0])).toEqual(
       sorted('declarer', 'bid', 'card_points', 'trick_points', 'made', 'slam'),
     )
+    // Bidel's row is four seats and the moon: no field can hold a card or a team.
+    const bidelRows = wire.flatMap((step) =>
+      isObject(step.response.view.last_hand) && isObject(step.response.view.last_hand.bidel)
+        ? [step.response.view.last_hand.bidel]
+        : [],
+    )
+    expect(keysOf(bidelRows[0])).toEqual(sorted('penalty', 'moon'))
     expect(keysOf(wire.find((step) => step.response.bot !== null)?.response.bot)).toEqual(
       sorted('seat', 'action', 'think_ms', 'level'),
     )
@@ -210,5 +217,95 @@ describe('engine contract fixture', () => {
     // Bidel's two play flags: the fixture carries the first trick and a broken heart (AC-7, AC-8).
     expect(steps.some((step) => step.response.view.first_trick)).toBe(true)
     expect(steps.some((step) => step.response.view.hearts_broken)).toBe(true)
+  })
+
+  // The Bidel hand, field by field (AC-10…AC-13), the way Hokm's and Shelem's rows are pinned above.
+  // The script walks a deal, the four-way pass, thirteen tricks and the next deal; the match end
+  // (`MatchComplete`) is not in the fixture because it needs a total of 100 — see the Rust comment.
+  it('pins the Bidel hand end to end: four totals, both flags, the legal list and the summary', () => {
+    const bidel = views.filter((view) => view.game === 'bidel')
+    expect(bidel.length).toBeGreaterThan(50)
+    const numbers = (value: unknown): number[] =>
+      Array.isArray(value) ? value.filter((item): item is number => typeof item === 'number') : []
+
+    // AC-12: four seats hold four totals, and the team games keep that field zero (one board, two
+    // score shapes). AC-10: the first deal has scored nothing yet.
+    expect(bidel.every((view) => numbers(view.penalties).length === 4)).toBe(true)
+    expect(
+      views
+        .filter((view) => view.game !== 'bidel')
+        .every((view) => numbers(view.penalties).every((points) => points === 0)),
+    ).toBe(true)
+    expect(bidel[0]?.penalties).toEqual([0, 0, 0, 0])
+
+    // AC-10, AC-11: the finished hand's row is `bidel`, its four scores sum to 26 when no seat shot
+    // the moon, and the same four numbers are the totals the view carries.
+    const ended = bidel.find((view) => view.phase === 'hand_complete')
+    expect(ended).toBeDefined()
+    const hand: Obj | null = ended !== undefined && isObject(ended.last_hand) ? ended.last_hand : null
+    expect(hand).not.toBeNull()
+    const row: Obj | null = hand !== null && isObject(hand.bidel) ? hand.bidel : null
+    expect(row).not.toBeNull()
+    expect(keysOf(row)).toEqual(sorted('penalty', 'moon'))
+    const penalty = numbers(row?.penalty)
+    expect(penalty).toHaveLength(4)
+    expect(penalty.reduce((sum, points) => sum + points, 0)).toBe(26)
+    expect(row?.moon).toBeNull()
+    expect(ended?.penalties).toEqual(penalty)
+    // Bidel has no teams: the team columns of the shared summary stay zero and empty.
+    expect(hand?.tricks).toEqual([0, 0])
+    expect(hand?.points).toEqual([0, 0])
+    expect(hand?.kot).toBeNull()
+    expect(hand?.shelem).toBeNull()
+    expect(hand?.next_hakem).toBeNull()
+    expect(hand?.hand_no).toBe(ended?.hand_no)
+    const teamSummaries = wire
+      .filter((step) => step.response.view.game !== 'bidel')
+      .flatMap((step) => (isObject(step.response.view.last_hand) ? [step.response.view.last_hand] : []))
+    expect(teamSummaries.length).toBeGreaterThan(0)
+    expect(teamSummaries.every((summary) => summary.bidel === null)).toBe(true)
+
+    // AC-7, AC-8: the two flags are the board's words for the bans, and both are false in the team
+    // games, which have neither rule.
+    expect(bidel[0]?.first_trick).toBe(true)
+    expect(bidel.find((view) => view.phase === 'hand_complete')?.first_trick).toBe(false)
+    expect(bidel[0]?.hearts_broken).toBe(false)
+    expect(bidel.some((view) => view.hearts_broken === true)).toBe(true)
+    expect(views.filter((view) => view.game !== 'bidel').every((view) => view.first_trick === false)).toBe(true)
+    expect(views.filter((view) => view.game !== 'bidel').every((view) => view.hearts_broken === false)).toBe(true)
+
+    // AC-4, AC-6: `legal` is the engine's list, never the UI's, so every card offered is one the seat
+    // holds, and an empty list is exactly "not this seat's turn". Cards are compared whole, so the
+    // test never grows a rank or suit rule of its own.
+    const asCard = (value: unknown): string => JSON.stringify(value)
+    const offersOwnCards = (view: Obj): boolean => {
+      const hand = Array.isArray(view.your_hand) ? view.your_hand.map(asCard) : []
+      const legal = Array.isArray(view.legal) ? view.legal.map(asCard) : []
+      return legal.every((offered) => hand.includes(offered))
+    }
+    expect(bidel.every(offersOwnCards)).toBe(true)
+    expect(bidel.some((view) => Array.isArray(view.legal) && view.legal.length > 0)).toBe(true)
+    expect(bidel.some((view) => Array.isArray(view.legal) && view.legal.length === 0)).toBe(true)
+
+    // AC-13: the match is unfinished at the last step, so `bidel_winner` is null everywhere and the
+    // phase is what tells an unfinished match from a drawn one. Bidel never fills the team winner.
+    expect(bidel.map((view) => view.phase)).toContain('hand_complete')
+    expect([...new Set(bidel.map((view) => view.phase))].sort()).toEqual([
+      'hand_complete',
+      'passing',
+      'playing',
+    ])
+    expect(views.every((view) => view.bidel_winner === null)).toBe(true)
+    expect(bidel.every((view) => view.winner === null)).toBe(true)
+
+    // AC-12: the next deal carries the four totals, rotates the dealer and keeps the last hand's
+    // summary on the wire for the panel that is still mounted.
+    const last = bidel[bidel.length - 1]
+    expect(last?.phase).toBe('passing')
+    expect(last?.hand_no).toBe(2)
+    expect(last?.hand_counts).toEqual([13, 13, 13, 13])
+    expect(last?.penalties).toEqual(penalty)
+    expect(last?.dealer).not.toBe(ended?.dealer)
+    expect(last?.last_hand).toEqual(hand)
   })
 })
