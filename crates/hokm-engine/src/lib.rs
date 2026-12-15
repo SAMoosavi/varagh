@@ -5,6 +5,7 @@ pub mod api;
 pub mod bidel;
 pub mod bot;
 pub mod core;
+pub mod games;
 pub mod hokm;
 pub mod rng;
 pub mod shelem;
