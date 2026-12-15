@@ -32,6 +32,17 @@ export const en = {
   'discard.undo': 'Undo',
   'discard.confirm': 'Discard',
 
+  // Bidel's exchange (AC-3): the direction is a rule, so it is named in words and drawn once.
+  'pass.title': 'Pass three cards',
+  'pass.count': '{count} of 3 selected',
+  'pass.undo': 'Undo',
+  'pass.confirm': 'Pass',
+  'pass.direction': 'Pass {direction} this hand.',
+  'pass.direction.right': 'to the right',
+  'pass.direction.left': 'to the left',
+  'pass.direction.across': 'across',
+  'pass.waiting': 'Cards passed. Waiting for the other three players.',
+
   'seat.you': 'You',
   'seat.partner': 'Partner',
   // Sample opponents. Seats mirror in RTL, so no seat label may encode a direction (design brief).
@@ -41,6 +52,9 @@ export const en = {
   'seat.hakem': 'Hakem',
   // Bidel's number is a penalty total, where 0 is the best seat: the unit is spoken beside it.
   'seat.penalty': 'Penalty points',
+  // The two Bidel states the board says in words, never by dimming or colour alone (AC-7, AC-8).
+  'bidel.ban': 'First trick: no hearts and no Queen of Spades.',
+  'bidel.heartsBroken': 'Hearts broken',
 
   // AC-11 vocabulary: seeded here for the Help table (T5), cards (T4) and scoring labels (T8).
   'suit.hearts': 'Hearts',
@@ -140,6 +154,7 @@ export const en = {
   'announce.forced': 'Everyone passed: you must open at {value}.',
   'announce.discardDone': 'Discard done. Trump is not set until the first lead.',
   'announce.trick': '{seat} won the trick for {team}. Tricks: {tricks}.',
+  'announce.bidelTrick': '{seat} won the trick with {card}.',
   'announce.teamYou': 'your team',
   'announce.teamThem': 'the opponents',
   'announce.hand': 'Hand over: {ours} tricks to {theirs}. Match {ourScore} to {theirScore}.',

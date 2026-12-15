@@ -33,6 +33,16 @@ export const fa: Dict = {
   'discard.undo': 'واگرد',
   'discard.confirm': 'دور ریختن',
 
+  'pass.title': 'سه ورق پاس بدهید',
+  'pass.count': '{count} از ۳ انتخاب شده',
+  'pass.undo': 'واگرد',
+  'pass.confirm': 'پاس',
+  'pass.direction': 'این دست {direction} پاس بدهید.',
+  'pass.direction.right': 'به سمت راست',
+  'pass.direction.left': 'به سمت چپ',
+  'pass.direction.across': 'روبه‌رو',
+  'pass.waiting': 'پاس داده شد. منتظر سه بازیکن دیگر.',
+
   'seat.you': 'شما',
   'seat.partner': 'هم‌تیمی',
   'seat.opponentLeft': 'آرش',
@@ -40,6 +50,8 @@ export const fa: Dict = {
   'seat.yourTurn': 'نوبت شما',
   'seat.hakem': 'حاکم',
   'seat.penalty': 'امتیاز جریمه',
+  'bidel.ban': 'دست اول: نه دل و نه بی‌بی پیک بازی نمی‌شود.',
+  'bidel.heartsBroken': 'دل شکسته',
 
   'suit.hearts': 'دل',
   'suit.diamonds': 'خشت',
@@ -132,6 +144,7 @@ export const fa: Dict = {
   'announce.forced': 'همه گذشتند: باید با {value} شروع کنید.',
   'announce.discardDone': 'دور ریختن انجام شد. خال تا اولین ورقِ بازی تعیین نمی‌شود.',
   'announce.trick': '{seat} دست را برای {team} برد. دست‌ها: {tricks}.',
+  'announce.bidelTrick': '{seat} دست را با {card} برد.',
   'announce.teamYou': 'تیم شما',
   'announce.teamThem': 'تیم مقابل',
   'announce.hand': 'دور تمام شد: {ours} دست به {theirs}. امتیاز بازی {ourScore} به {theirScore}.',

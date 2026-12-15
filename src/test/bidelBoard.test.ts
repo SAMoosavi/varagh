@@ -1,14 +1,17 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import type { Card } from '../cards'
 import type { HandSummary, MatchView, Seat } from '../ipc/types'
 
 // The board reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
 const { HandSummaryPanel } = await import('../components/HandSummaryPanel')
+const { PassingPanel } = await import('../components/PassingPanel')
 const { MatchEnd } = await import('../screens/MatchEnd')
-const { seatsOf } = await import('../screens/Match')
+const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../screens/Match')
+const { announcementOf } = await import('../game/announce')
 const { setLocale } = await import('../i18n')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({
@@ -62,6 +65,33 @@ const endOf = (next: MatchView): string =>
       onMenu: () => undefined,
     }),
   )
+
+const CARDS: Card[] = [
+  { rank: 'A', suit: 'spades' },
+  { rank: 'K', suit: 'hearts' },
+  { rank: 'Q', suit: 'diamonds' },
+]
+
+const passingOf = (
+  chosen: readonly Card[],
+  over: { direction?: 'right' | 'left' | 'across'; waiting?: boolean } = {},
+): string =>
+  renderToStaticMarkup(
+    createElement(PassingPanel, {
+      chosen,
+      direction: 'right',
+      waiting: false,
+      onUndo: () => undefined,
+      onConfirm: () => undefined,
+      ...over,
+    }),
+  )
+
+/** The opening tag of a test id, so a `disabled` attribute is checked on that control only. */
+const tagOf = (html: string, testid: string): string => {
+  const start = html.indexOf(`data-testid="${testid}"`)
+  return html.slice(start, html.indexOf('>', start))
+}
 
 describe('Bidel board (AC-12, AC-13)', () => {
   it('gives each of the four seats its own penalty total, never a team trick count', () => {
@@ -122,5 +152,98 @@ describe('Bidel end screen (AC-13)', () => {
     expect(markup).toContain('You won the match')
     expect(markup).toContain('scoreboard')
     expect(markup).not.toContain('bidel-totals')
+  })
+})
+
+describe('Bidel passing panel (AC-3, AC-4)', () => {
+  it('exists only in the exchange, never on hand 4 or outside passing', () => {
+    const pass = (hand_no: number, phase: MatchView['phase'] = 'passing') =>
+      bidelSurfaces(view({ phase, hand_no })).pass
+    expect(pass(1)).toBe('right')
+    expect(pass(2)).toBe('left')
+    expect(pass(3)).toBe('across')
+    expect(pass(5), 'hand 5 starts the cycle again').toBe('right')
+    expect(pass(4), 'hand 4 passes nothing and opens in playing').toBeNull()
+    expect(pass(1, 'playing'), 'no panel once the exchange is over').toBeNull()
+    expect(bidelSurfaces(view({ game: 'hokm', phase: 'passing' })).pass).toBeNull()
+  })
+
+  it('says the direction of this hand in words', () => {
+    expect(passingOf([], { direction: 'right' })).toContain('Pass to the right this hand.')
+    expect(passingOf([], { direction: 'left' })).toContain('Pass to the left this hand.')
+    expect(passingOf([], { direction: 'across' })).toContain('Pass across this hand.')
+  })
+
+  it('counts to exactly three and enables Confirm only at three', () => {
+    for (const count of [0, 1, 2]) {
+      const html = passingOf(CARDS.slice(0, count))
+      expect(html, `${count} chosen`).toContain(`${count} of 3 selected`)
+      expect(tagOf(html, 'passing-confirm'), `disabled at ${count}`).toContain('disabled')
+    }
+    const three = passingOf(CARDS)
+    expect(three).toContain('3 of 3 selected')
+    expect(tagOf(three, 'passing-confirm')).not.toContain('disabled')
+  })
+
+  it('says it is waiting and sends nothing more after Confirm', () => {
+    const html = passingOf(CARDS, { waiting: true })
+    expect(html).toContain('Cards passed. Waiting for the other three players.')
+    expect(html, 'not a second Confirm').toContain('data-waiting="true"')
+    expect(tagOf(html, 'passing-confirm')).toContain('disabled')
+    expect(tagOf(html, 'passing-undo')).toContain('disabled')
+  })
+
+  it('takes Persian digits and words from the dictionary', () => {
+    setLocale('fa')
+    try {
+      const html = passingOf(CARDS.slice(0, 2))
+      expect(html).toContain('۲ از ۳')
+      expect(html).toContain('این دست به سمت راست پاس بدهید.')
+    } finally {
+      setLocale('en')
+    }
+  })
+})
+
+describe('Bidel states in words (AC-7, AC-8, AC-12)', () => {
+  it('shows the hearts-broken pill only once hearts are broken', () => {
+    expect(renderToStaticMarkup(createElement(BidelPill))).toContain('Hearts broken')
+    expect(bidelSurfaces(view({ hearts_broken: false })).heartsBroken).toBe(false)
+    expect(bidelSurfaces(view({ hearts_broken: true })).heartsBroken).toBe(true)
+    expect(bidelSurfaces(view({ hearts_broken: true, phase: 'hand_complete' })).heartsBroken).toBe(false)
+    expect(bidelSurfaces(view({ hearts_broken: true, game: 'hokm' })).heartsBroken).toBe(false)
+  })
+
+  it('states the first-trick ban on trick 1 only', () => {
+    expect(renderToStaticMarkup(createElement(BidelBan))).toContain(
+      'no hearts and no Queen of Spades',
+    )
+    expect(bidelSurfaces(view({ first_trick: true })).ban).toBe(true)
+    expect(bidelSurfaces(view({ first_trick: false })).ban).toBe(false)
+    expect(bidelSurfaces(view({ first_trick: true, phase: 'hand_complete' })).ban).toBe(false)
+    expect(bidelSurfaces(view({ first_trick: true, game: 'hokm' })).ban).toBe(false)
+  })
+
+  it('labels the four seat totals as penalty points, and only in Bidel', () => {
+    expect(bidelSurfaces(view()).penaltyLabel).toBe(true)
+    expect(bidelSurfaces(view({ game: 'hokm' })).penaltyLabel).toBe(false)
+    expect(bidelSurfaces(view({ game: 'shelem' })).penaltyLabel).toBe(false)
+  })
+
+  it('announces a Bidel trick by its seat and card, not a team and a zero count', () => {
+    const before = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
+    const after = view({
+      trick: null,
+      last_trick: {
+        plays: [
+          ['south', { rank: 'A', suit: 'clubs' }],
+          ['east', { rank: '9', suit: 'clubs' }],
+        ],
+        winner: 'south',
+      },
+      first_trick: false,
+    })
+    expect(announcementOf(before, after, 'en')).toBe('You won the trick with Ace of Clubs.')
+    expect(announcementOf(before, after, 'fa')).toBe('شما دست را با آس گشنیز برد.')
   })
 })

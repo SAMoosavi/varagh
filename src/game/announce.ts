@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cardName } from '../cards/cardName'
 import { DICTS, type Key, type Locale } from '../i18n'
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
@@ -147,7 +148,19 @@ export function announcementOf(
   }
 
   if (previous.trick !== null && next.trick === null && next.last_trick !== null) {
-    const { winner } = next.last_trick
+    const { winner, plays } = next.last_trick
+    // Bidel has no teams and no per-trick penalty on the wire (plan D2): the news is the seat and
+    // the card that took the trick, never a team sentence with a zero trick count (AC-16).
+    if (next.game === 'bidel') {
+      const card = plays.find(([seat]) => seat === winner)?.[1]
+      if (card !== undefined) {
+        return fill(
+          'announce.bidelTrick',
+          { seat: say(NAME_OF[winner]), card: cardName(card, locale) },
+          locale,
+        )
+      }
+    }
     const team = TEAM_OF[winner] === myTeam ? say('announce.teamYou') : say('announce.teamThem')
     return fill('announce.trick', {
       seat: say(NAME_OF[winner]),
