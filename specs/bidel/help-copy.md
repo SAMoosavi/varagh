@@ -22,10 +22,11 @@ pastes these strings into `src/i18n/en.ts` / `fa.ts` unchanged and adds the matc
   trick; there is no trump.
 - `help.bidel.score.title` — Scoring
 - `help.bidel.score.body` — Every heart you take costs you 1 point and the queen of spades costs
-  13, so 26 points are against the table each hand and the aim is the fewest. Take all 26 yourself
-  and you have shot the moon: you score nothing for the hand and each opponent takes 26. The match
-  ends after the hand in which anyone reaches 100; the fewest points wins, and if two players are
-  level the lower score in that last hand decides.
+  13, so 26 points are lost at the table each hand. Everyone starts the match at 0 and each hand
+  takes its points away, so no score is ever above 0 and the aim is to lose as little as possible.
+  Take all 26 yourself and you have shot the moon: you lose nothing for the hand and each opponent
+  loses 26. The match ends after the hand in which anyone reaches −100; the score closest to 0 wins,
+  and if two players are level the smaller loss in that last hand decides.
 
 **fa**
 
@@ -42,11 +43,13 @@ pastes these strings into `src/i18n/en.ts` / `fa.ts` unchanged and adds the matc
   نشکسته — نمی‌توانی با دل شروع کنی. دست را بلندترین ورقِ خالِ زمین‌گذاشته‌شده می‌برد؛ حکمی در کار
   نیست.
 - `help.bidel.score.title` — امتیاز
-- `help.bidel.score.body` — هر دلی که بگیری ۱ امتیاز منفی و بی‌بی پیک ۱۳ امتیاز منفی دارد؛ پس در هر
-  دست ۲۶ امتیاز منفی روی میز است و برنده کسی است که کمترین امتیاز را داشته باشد. اگر هر ۲۶ امتیاز
-  را خودت بگیری، شلیک کرده‌ای: برای آن دست صفر می‌گیری و هر سه نفر دیگر ۲۶ می‌گیرند. مسابقه بعد از
-  دستی تمام می‌شود که در آن امتیاز کسی به ۱۰۰ برسد؛ کمترین امتیاز برنده است و اگر دو نفر برابر
-  باشند، امتیاز کمتر در همان دست آخر تعیین می‌کند.
+- `help.bidel.score.body` — هر دلی که بگیری ۱ امتیاز و بی‌بی پیک ۱۳ امتیاز از تو کم می‌کند؛ پس در هر
+  دست ۲۶ امتیاز روی میز از دست می‌رود. هر کس مسابقه را از صفر شروع می‌کند و هر دست امتیازش را کم
+  می‌کند؛ هیچ امتیازی بالای صفر نمی‌رود و برنده کسی است که کمترین امتیاز را از دست بدهد. اگر هر
+  ۲۶ امتیاز را خودت بگیری، شلیک کرده‌ای: برای آن دست چیزی از دست نمی‌دهی و هر سه نفر دیگر ۲۶ امتیاز
+  از دست می‌دهند. مسابقه بعد از دستی تمام می‌شود که در آن امتیاز کسی به منفی ۱۰۰ برسد؛ امتیازی که
+  به صفر نزدیک‌تر است برنده می‌شود و اگر دو نفر برابر باشند، کسی که در همان دست آخر کمتر از دست داده
+  برنده است.
 
 **Vocabulary rows** (`help.vocabulary.*`, matching the words the board uses)
 

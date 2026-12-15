@@ -23,11 +23,14 @@ teams and no trump, 52 cards, 13 each. You avoid penalty cards and win by having
 - **Hearts** — a heart may not be led until hearts are "broken", i.e. until a heart has been
   discarded on a trick led in another suit (article 3). Otherwise the led suit takes the trick.
 - **Tricks** — the highest card of the led suit wins. No trump, no bonus for winning.
-- **Penalties** — each heart is 1 point, Q♠ (بی‌بی پیک) is 13 (article; gamebox). 26 in play per hand.
-- **Shooting the moon** — one player taking all 13 hearts *and* Q♠ scores 0 for the hand and every
-  other seat scores 26 (article, "همچنین اگر بازیگری بتواند همه برگ‌های منفی یک دست را جمع کند").
-- **Match end** — the hand that takes any seat to 100 or past it is scored, then the match ends.
-  Fewest total penalties wins (article: 100/500; **[decision] 100**, one constant).
+- **Score** — a heart costs its taker 1 point and Q♠ 13, subtracted from that seat's score. Everyone
+  starts at 0, so a score is never above 0 (article's points, subtraction per the user's table,
+  2026-12-15).
+- **Shooting the moon** — one player taking all 13 hearts *and* Q♠ loses nothing for the hand and
+  every other seat loses 26 (article, "همچنین اگر بازیگری بتواند همه برگ‌های منفی یک دست را جمع کند").
+- **Match end** — the hand that takes any seat's score to −100 or below is scored, then the match
+  ends. The score closest to 0 wins (article: 100/500; **[decision] 100**, one constant, read as the
+  cost line that produces −100).
 - **Tie** — equal lowest totals: the seat that took fewer penalty points in the final hand wins;
   still equal, the match is drawn and the end screen says so (**[decision]**; the article's own
   tie-break is "the highest diamond collected", which needs a per-suit tally nobody else uses).
