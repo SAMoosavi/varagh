@@ -3,14 +3,13 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::bidel;
 use crate::core::card::{Card, Suit};
 pub use crate::core::seat::Seat;
 use crate::core::seat::Team;
 use crate::core::trick::PlayedCard;
+use crate::games::AnyGame;
 use crate::hokm::GameState;
 use crate::rng::Rng;
-use crate::shelem;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -276,45 +275,7 @@ pub enum EngineError {
 /// Owns the match; `handle` is the only mutation path.
 #[derive(Debug, Default)]
 pub struct Engine {
-    session: Option<Session>,
-}
-
-/// The games the engine can hold (plan D1, D2). Each state machine lives in its own module; this
-/// enum is the one dispatch point, so the command surface, the view and the fixture stay one.
-#[derive(Debug)]
-enum Session {
-    Hokm(GameState),
-    Shelem(shelem::GameState),
-    Bidel(bidel::GameState),
-}
-
-impl Session {
-    fn view(&self, seat: Seat) -> MatchView {
-        match self {
-            Self::Hokm(state) => state.view(seat),
-            Self::Shelem(state) => state.view(seat),
-            Self::Bidel(state) => state.view(seat),
-        }
-    }
-
-    fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
-        match self {
-            Self::Hokm(state) => state.act(seq, action),
-            Self::Shelem(state) => state.act(seq, action),
-            Self::Bidel(state) => state.act(seq, action),
-        }
-    }
-
-    /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
-    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass and its
-    /// card through its own levels (T7). Polling stays the same pure, idempotent read in every game.
-    fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
-        match self {
-            Self::Hokm(state) => bot_turn(state, seat, level),
-            Self::Shelem(state) => state.bot_turn(seat, level),
-            Self::Bidel(state) => state.bot_turn(seat, level),
-        }
-    }
+    session: Option<AnyGame>,
 }
 
 /// One bot decision for the seat on turn, at the given level.
@@ -372,11 +333,7 @@ impl Engine {
                 seed,
                 difficulty,
             } => {
-                self.session = Some(match game {
-                    Game::Hokm => Session::Hokm(GameState::new_match(seed, difficulty)),
-                    Game::Shelem => Session::Shelem(shelem::GameState::new_match(seed, difficulty)),
-                    Game::Bidel => Session::Bidel(bidel::GameState::new_match(seed, difficulty)),
-                });
+                self.session = Some(AnyGame::new(game, seed, difficulty));
             }
             Request::Act { seq, action } => {
                 self.session

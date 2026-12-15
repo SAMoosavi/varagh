@@ -19,36 +19,39 @@ seats.
 ## Roster (added 2026-12-15, user)
 
 The target is every card game Chogan ships, not a hypothetical fourth one. Chogan's
-`www/games.json` lists **17** games with `cat: "cards"`; this app already has three of them
-(Hokm, Shelem, and Bidel, which Chogan does not have). The fourteen to come:
+`www/games.json` lists **17** games with `cat: "cards"`; this app already ships two of them (Hokm,
+Shelem) plus Bidel, which Chogan does not have. The fifteen to come:
 
 | # | id | game | seats | shape |
 |---|---|---|---|---|
 | 1 | `pasur` | Pasur | 2 | capture, no trick |
-| 2 | `durak` | Durak | 2+ | attack/defend, trump |
-| 3 | `crazyeights` | Crazy Eights | 2+ | shed, draw pile |
-| 4 | `ginrummy` | Gin Rummy | 2 | meld, draw/discard |
-| 5 | `blackjack` | Blackjack | 1 (+dealer) | hand totals, no trick |
-| 6 | `speed` | Speed | 2 | real-time piles |
-| 7 | `passit` | Pass It | 2+ | pass-and-play |
-| 8 | `nainjaune` | Yellow Dwarf | 2+ | payment board |
-| 9 | `koikoi` | Koi-Koi | 2 | hanafuda, meld |
-| 10 | `hues` | Hues | 2+ | 108-card shedding, target 200 (`SIZE 108, PER 7, TARGET 200`) |
+| 2 | `durak` | Durak | 2–4 | attack/defend, trump (`n >= 2 && n <= 4`) |
+| 3 | `crazyeights` | Crazy Eights | 2–4 | shed, draw pile (`n >= 2 && n <= 4`) |
+| 4 | `ginrummy` | Gin Rummy | 2 | meld, draw/discard (`hands: [[], []]`) |
+| 5 | `blackjack` | Blackjack | 1–10 + dealer | hand totals, no trick (`n >= 1 && n <= HANDS`, `HANDS = 10`) |
+| 6 | `speed` | Speed | 2 | real-time piles (`HAND 5, PILE 15, SIDE 5`) |
+| 7 | `passit` | Pass It | 3–7 | pass-and-play (`MIN_BOTS 2, MAX_BOTS 6`) |
+| 8 | `nainjaune` | Yellow Dwarf | 3–4 | payment board (`n === 3 \|\| n === 4`, five pots) |
+| 9 | `koikoi` | Koi-Koi | 2 | hanafuda, meld (`hands: [d.slice(0, PER), d.slice(PER, 2 * PER)]`) |
+| 10 | `hues` | Hues | 2+ | 108-card shedding, target 200 (`SIZE 108, PER 7, TARGET 200`, reverse is a skip at 2) |
 | 11 | `peak` | Peak | 3–6 | climb/shed, six-card hands (`MIN 3, MAX 6, HAND 6`) |
 | 12 | `klondike` | Klondike | 1 | solitaire |
 | 13 | `spider` | Spider | 1 | solitaire |
 | 14 | `freecell` | FreeCell | 1 | solitaire |
 | 15 | `pyramid` | Pyramid | 1 | solitaire |
 
-(Fifteen entry ids. **Corrected 2026-12-15 from Chogan's own engines**, independently of the plan:
-`peak` is 3–6 seats with six-card hands, and `hues` is a 108-card shedding game to 200 — both were
-wrong in the first draft of this table, which had guessed from their names. Every other count in the
-table must be confirmed the same way, from the engine, before that game is scheduled.)
+(Fifteen entry ids. **Every seat count above is read from Chogan's own engine**, 2026-12-15, after the
+first draft guessed from names and got two wrong: `peak` is 3–6 seats with six-card hands (not a
+solitaire) and `hues` is a 108-card shedding game to 200 (not a one-seat clue game). The remaining
+counts were then verified the same way and the guesses replaced — `durak`/`crazyeights` cap at 4,
+`passit` at 7, `nainjaune` is 3–4, `ginrummy`/`koikoi` are exactly 2, and Blackjack is not "one seat
+plus a dealer" but up to ten hands against the dealer. The engine is the authority, not this table.)
 
-**What that adds to the contract:** a game with **no opponent at all** (solitaire), a game with
-**one seat** (Blackjack against a dealer), a game with a **shared physical board rather than a ring
-of seats**, and a game where **a hand is not dealt** (Speed's piles). The shell therefore cannot
-assume: an opponent, a seat ring, four seats, a trick, a trump, a deal, or turn order.
+**What that adds to the contract:** a game with **no opponent at all** (the four solitaires), a game
+with **one seat and a dealer who is not a player** (Blackjack), a game with **a shared board rather
+than a ring of seats** (Nainjaune's five pots, a solitaire's tableau), and a game where **a hand is
+not dealt** (Speed's piles). The shell therefore cannot assume: an opponent, a seat ring, four seats,
+a trick, a trump, a deal, or turn order.
 
 ## Acceptance criteria
 
