@@ -2,8 +2,9 @@
 
 Sourced from the Persian rules of بی‌دل / Black Lady / Hearts:
 `fa.wikipedia.org/wiki/بی‌دل_(بازی)` and `gameboxonline.ir/how-to/bidel-he-game-rules`, both read
-2026-12-14. Every rule below is quoted from one of them; the four places where the sources leave a
-choice are marked **[decision]** and are one constant or one branch each.
+2026-12-14. Every rule below is quoted from one of them; the three places where the sources or this
+app leave a choice are marked **[decision]** and are one constant, one branch or one exclusion each.
+Everything else is the sources' rule, including the moon payout, which the article states.
 
 ## Goal
 
@@ -31,7 +32,7 @@ teams and no trump, 52 cards, 13 each. You avoid penalty cards and win by having
   still equal, the match is drawn and the end screen says so (**[decision]**; the article's own
   tie-break is "the highest diamond collected", which needs a per-suit tally nobody else uses).
 - **Variant not played** — the 40-point scoring (A♥ = 11) and the "with trump" variant the article
-  also describes are explicitly out of scope and say so in Help.
+  also describes are out of scope (**[decision]**, one exclusion) and say so in Help.
 
 ## Acceptance criteria
 
