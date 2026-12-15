@@ -30,6 +30,7 @@ const made: HandSummary = {
   next_hakem: null,
   next_dealer: 'east',
   shelem: contract,
+  bidel: null,
 }
 
 const failed: HandSummary = {

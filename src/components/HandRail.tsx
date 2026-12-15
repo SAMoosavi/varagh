@@ -12,8 +12,13 @@ export interface HandRailProps {
     legal: readonly Card[]
     onPlay: (card: Card) => void
     dimUnplayable?: boolean
-    /** The widow exchange: every card is selectable and a tap toggles it (AC-16). */
-    select?: { chosen: readonly Card[]; onToggle: (card: Card) => void } | undefined
+    /** The widow exchange or Bidel's pass: every card is selectable and a tap toggles it (AC-16). */
+    select?: {
+      chosen: readonly Card[]
+      onToggle: (card: Card) => void
+      /** The choice is sent: keep the marks, but no card may change again (Bidel's atomic pass). */
+      locked?: boolean
+    } | undefined
   } | undefined
 }
 
@@ -62,6 +67,7 @@ export function HandRail({ hand }: HandRailProps) {
   // Which cards are pressable is the engine's answer, never derived here (plan D2, AC-15).
   const legal = new Set(hand.legal.map(cardKey))
   const select = hand.select
+  const selectable = select !== undefined && select.locked !== true
   const chosen = new Set((select?.chosen ?? []).map(cardKey))
   const wide = cards.length > FAN
   const card = wide ? Math.min(HAND_CARD, Math.floor((boardWidth() - (ROW - 1) * GAP) / ROW)) : HAND_CARD
@@ -88,14 +94,14 @@ export function HandRail({ hand }: HandRailProps) {
               card={held}
               size={card}
               // The exchange makes every card pressable; a live trick does not (AC-16).
-              legal={select !== undefined || legal.has(cardKey(held))}
+              legal={selectable || legal.has(cardKey(held))}
               dim={
                 select === undefined &&
                 (hand.dimUnplayable ?? true) &&
                 !legal.has(cardKey(held))
               }
               selected={selected}
-              onPlay={select?.onToggle ?? hand.onPlay}
+              onPlay={selectable ? select?.onToggle : hand.onPlay}
             />
           )
         })}

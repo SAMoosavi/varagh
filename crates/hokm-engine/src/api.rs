@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::bidel;
 use crate::core::card::{Card, Suit};
 pub use crate::core::seat::Seat;
 use crate::core::seat::Team;
@@ -25,6 +26,7 @@ pub enum Difficulty {
 pub enum Game {
     Hokm,
     Shelem,
+    Bidel,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -32,6 +34,8 @@ pub enum Game {
 pub enum Phase {
     TrumpCall,
     Auction,
+    /// Bidel's three-card exchange, answered by all four seats before any card moves (plan D3).
+    Passing,
     Discard,
     Playing,
     HandComplete,
@@ -49,7 +53,7 @@ pub enum Kot {
 /// One action, with the acting seat derived from state (plan D2) — never carried on the wire.
 ///
 /// `Discard`'s fixed four-card array is the wire's guarantee that 3 or 5 cards cannot be expressed
-/// at all (plan D2, AC-16).
+/// at all (plan D2, AC-16); `PassCards` gives Bidel the same guarantee for its three-card pass.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Action {
@@ -57,6 +61,7 @@ pub enum Action {
     Bid { amount: u16 },
     Pass,
     Discard { cards: [Card; 4] },
+    PassCards { cards: [Card; 3] },
     PlayCard { card: Card },
     BeginNextHand,
 }
@@ -104,6 +109,15 @@ pub struct ShelemHand {
     pub slam: bool,
 }
 
+/// One Bidel hand's breakdown (plan D2, AC-10, AC-11): four seats and the moon, numbers only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BidelHand {
+    /// Penalty points this hand, indexed by `Seat as usize`; the moon rule replaces them.
+    pub penalty: [u16; 4],
+    /// The seat that took all 26, if one did (AC-11).
+    pub moon: Option<Seat>,
+}
+
 /// The public result of one hand (AC-19, AC-20, AC-25).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HandSummary {
@@ -117,6 +131,18 @@ pub struct HandSummary {
     pub next_dealer: Seat,
     /// Present in Shelem, `None` in Hokm.
     pub shelem: Option<ShelemHand>,
+    /// Present in Bidel, `None` in the team games (plan D2).
+    pub bidel: Option<BidelHand>,
+}
+
+/// Bidel's pass direction (AC-3): the three ways the exchange moves three cards. Named on the wire
+/// so the board renders the engine's cycle (`bidel::passing::direction`) instead of a copy of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PassDirection {
+    Right,
+    Left,
+    Across,
 }
 
 /// The only game state the frontend ever receives.
@@ -129,6 +155,8 @@ pub struct MatchView {
     pub you: Seat,
     pub difficulty: Difficulty,
     pub target: u16,
+    /// The team score: Hokm's points or Shelem's totals, `[team A, team B]`. Bidel has no teams and
+    /// leaves this zero; its four per-seat totals are `penalties` (plan D2).
     pub scores: [u16; 2],
     pub hand_no: u16,
     /// Hokm's hâkem; `None` in Shelem, which has a declarer in `auction` instead.
@@ -149,6 +177,22 @@ pub struct MatchView {
     /// Present for Shelem from the deal until the hand ends; `None` in Hokm (plan D2).
     pub auction: Option<AuctionView>,
     pub winner: Option<Team>,
+    /// Bidel's match winner by seat: the fewest penalties, or `None` at `MatchComplete` when the
+    /// final-hand tie-break cannot separate two seats — a drawn match (AC-13). Always `None` in
+    /// Hokm and Shelem, whose winner is `winner` (teams), and while a Bidel match is running.
+    pub bidel_winner: Option<Seat>,
+    /// Bidel's penalty totals, indexed by `Seat as usize`: four seats, not two teams. Zeros in
+    /// Hokm and Shelem, whose score is `scores` (plan D2).
+    pub penalties: [u16; 4],
+    /// Bidel's broken hearts: until a heart has gone off-suit on an earlier trick, a heart may not be
+    /// led (AC-8). Always `false` in Hokm and Shelem, which have no such rule.
+    pub hearts_broken: bool,
+    /// Bidel's first trick, from the deal until that trick is complete: no heart and no Q♠ may be
+    /// played to it (AC-7). Always `false` in Hokm and Shelem.
+    pub first_trick: bool,
+    /// Bidel's pass direction this hand (AC-3), from the engine's own cycle: `None` on the hand that
+    /// does not pass, and always in Hokm and Shelem, which have no exchange.
+    pub pass_direction: Option<PassDirection>,
 }
 
 /// Public snapshot of the trick in progress (plan D2). `core::trick::Trick` owns the rules; this
@@ -233,12 +277,13 @@ pub struct Engine {
     session: Option<Session>,
 }
 
-/// The two games the engine can hold (plan D1, D2). Each state machine lives in its own module;
-/// this enum is the one dispatch point, so the command surface, the view and the fixture stay one.
+/// The games the engine can hold (plan D1, D2). Each state machine lives in its own module; this
+/// enum is the one dispatch point, so the command surface, the view and the fixture stay one.
 #[derive(Debug)]
 enum Session {
     Hokm(GameState),
     Shelem(shelem::GameState),
+    Bidel(bidel::GameState),
 }
 
 impl Session {
@@ -246,6 +291,7 @@ impl Session {
         match self {
             Self::Hokm(state) => state.view(seat),
             Self::Shelem(state) => state.view(seat),
+            Self::Bidel(state) => state.view(seat),
         }
     }
 
@@ -253,16 +299,18 @@ impl Session {
         match self {
             Self::Hokm(state) => state.act(seq, action),
             Self::Shelem(state) => state.act(seq, action),
+            Self::Bidel(state) => state.act(seq, action),
         }
     }
 
     /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
-    /// bid or a pass, a discard and a card from its own state (T10). Polling stays the same pure,
-    /// idempotent read in both games.
+    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass and its
+    /// card through its own levels (T7). Polling stays the same pure, idempotent read in every game.
     fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
             Self::Hokm(state) => bot_turn(state, seat, level),
             Self::Shelem(state) => state.bot_turn(seat, level),
+            Self::Bidel(state) => state.bot_turn(seat, level),
         }
     }
 }
@@ -287,8 +335,8 @@ pub fn bot_turn(state: &GameState, seat: Seat, level: Difficulty) -> Option<BotT
         Phase::Playing => Action::PlayCard {
             card: policy.choose(&observation, &view.legal, &mut rng),
         },
-        // Hokm never enters the Shelem phases; their decisions belong to `shelem` (T2, T3).
-        Phase::Auction | Phase::Discard => return None,
+        // Hokm never enters the Shelem or Bidel phases; their decisions belong to their modules.
+        Phase::Auction | Phase::Discard | Phase::Passing => return None,
         Phase::HandComplete | Phase::MatchComplete => return None,
     };
     Some(BotTurn {
@@ -325,6 +373,7 @@ impl Engine {
                 self.session = Some(match game {
                     Game::Hokm => Session::Hokm(GameState::new_match(seed, difficulty)),
                     Game::Shelem => Session::Shelem(shelem::GameState::new_match(seed, difficulty)),
+                    Game::Bidel => Session::Bidel(bidel::GameState::new_match(seed, difficulty)),
                 });
             }
             Request::Act { seq, action } => {
@@ -431,6 +480,16 @@ mod tests {
             r#"{"type":"bid","amount":100}"#
         );
         assert_eq!(json(&Action::Pass), r#"{"type":"pass"}"#);
+        assert_eq!(
+            json(&Action::PassCards {
+                cards: [
+                    Card::new(Rank::Two, Suit::Clubs),
+                    Card::new(Rank::Three, Suit::Clubs),
+                    Card::new(Rank::Four, Suit::Clubs),
+                ],
+            }),
+            r#"{"type":"pass_cards","cards":[{"rank":"2","suit":"clubs"},{"rank":"3","suit":"clubs"},{"rank":"4","suit":"clubs"}]}"#
+        );
 
         let view = MatchView {
             seq: 3,
@@ -458,6 +517,11 @@ mod tests {
             last_hand: None,
             auction: None,
             winner: None,
+            bidel_winner: None,
+            penalties: [0; 4],
+            hearts_broken: false,
+            first_trick: false,
+            pass_direction: None,
         };
         assert_eq!(
             json(&Response { view, bot: None }),
@@ -470,7 +534,8 @@ mod tests {
                 r#""plays":[["east",{"rank":"7","suit":"spades"}]]},"#,
                 r#""last_trick":null,"your_hand":[{"rank":"A","suit":"hearts"}],"legal":[],"#,
                 r#""hand_counts":[13,12,13,13],"tricks_won":[0,0],"last_hand":null,"#,
-                r#""auction":null,"winner":null},"bot":null}"#
+                r#""auction":null,"winner":null,"bidel_winner":null,"penalties":[0,0,0,0],"#,
+                r#""hearts_broken":false,"first_trick":false,"pass_direction":null},"bot":null}"#
             )
         );
     }
@@ -594,5 +659,94 @@ mod tests {
             }),
             Err(EngineError::StaleSeq)
         );
+    }
+
+    #[test]
+    fn start_match_bidel_deals_thirteen_and_opens_the_four_way_pass() {
+        let mut engine = Engine::default();
+        let started = engine
+            .handle(Request::StartMatch {
+                game: Game::Bidel,
+                seed: Some(7),
+                difficulty: Difficulty::Normal,
+            })
+            .expect("start");
+        assert_eq!(started.bot, None, "the human passes first");
+        let view = started.view;
+        assert_eq!(view.game, Game::Bidel);
+        assert_eq!(view.phase, Phase::Passing);
+        assert_eq!(view.target, crate::BIDEL_MATCH_TARGET);
+        assert_eq!(view.target, 100);
+        assert_eq!(view.penalties, [0; 4], "no points until scoring exists");
+        assert_eq!(view.scores, [0, 0], "Bidel has no team score");
+        assert_eq!(view.hand_no, 1);
+        assert_eq!(
+            view.current,
+            Seat::South,
+            "the lowest seat that has not chosen"
+        );
+        assert_eq!(view.you, Seat::South);
+        assert_eq!(view.your_hand.len(), 13);
+        assert_eq!(view.hand_counts, [13, 13, 13, 13]);
+        assert_eq!(view.legal, view.your_hand, "the whole hand may be passed");
+        assert_eq!(view.hakem, None);
+        assert_eq!(view.auction, None);
+        assert_eq!(view.trick, None);
+
+        // The human passes, then the other three seats answer through `bot_turn` — the same path the
+        // board takes for every seat that is not the local human.
+        let cards: [Card; 3] = view.your_hand[..3].try_into().expect("three cards");
+        let mut view = engine
+            .handle(Request::Act {
+                seq: view.seq,
+                action: Action::PassCards { cards },
+            })
+            .expect("the human's pass")
+            .view;
+        for _ in 0..3 {
+            let asked = engine.handle(Request::BotTurn).expect("bot turn");
+            let bot = asked.bot.expect("a seat that is not the human is a bot");
+            let action = bot.action;
+            assert!(matches!(action, Action::PassCards { .. }), "{action:?}");
+            view = engine
+                .handle(Request::Act {
+                    seq: view.seq,
+                    action,
+                })
+                .expect("a bot pass is legal")
+                .view;
+        }
+        assert_eq!(view.phase, Phase::Playing, "the fourth pass starts play");
+        assert_eq!(view.hand_counts, [13, 13, 13, 13]);
+        assert_eq!(view.your_hand.len(), 13);
+        assert!(
+            view.first_trick,
+            "the first trick is the one about to start"
+        );
+        assert!(!view.hearts_broken);
+
+        // T2: only the holder of 2♣ may act, and only with 2♣ (AC-5); everything else is refused.
+        let two_of_clubs = Card::new(Rank::Two, Suit::Clubs);
+        let expected = if view.current == view.you {
+            vec![two_of_clubs]
+        } else {
+            Vec::new()
+        };
+        assert_eq!(view.legal, expected, "the lead is 2♣, or nobody's turn");
+        if let Some(card) = view
+            .your_hand
+            .iter()
+            .copied()
+            .find(|card| !expected.contains(card))
+        {
+            assert_eq!(
+                engine.handle(Request::Act {
+                    seq: view.seq,
+                    action: Action::PlayCard { card },
+                }),
+                Err(EngineError::IllegalCard),
+                "{card} is not legal on the opening lead"
+            );
+        }
     }
 }

@@ -10,15 +10,19 @@ export default defineConfig({
     viewport: { width: 360, height: 640 },
     deviceScaleFactor: 2,
   },
-  // `wake.spec.ts`, `a11y.spec.ts` and `shelem.spec.ts` play hands of their own; the serial match
-  // spec's 7-point run is budgeted at 90 s, so they run after it instead of competing with it for
-  // the machine. The a11y spec uses `/__engine` once the match spec is done; the wake spec owns
-  // `/__engine2` and the Shelem spec `/__engine3`, so the serial projects never reset each other's
-  // match.
+  // `wake.spec.ts`, `a11y.spec.ts`, `shelem.spec.ts` and `bidel.spec.ts` play hands of their own; the
+  // serial match spec's 7-point run is budgeted at 90 s, so they run after it instead of competing
+  // with it for the machine. The a11y spec uses `/__engine` once the match spec is done; the wake
+  // spec owns `/__engine2`, the Shelem spec `/__engine3` and the Bidel spec `/__engine4`, so the
+  // serial projects never reset each other's match.
   projects: [
-    { name: 'app', testIgnore: ['**/wake.spec.ts', '**/a11y.spec.ts', '**/shelem.spec.ts'] },
+    {
+      name: 'app',
+      testIgnore: ['**/wake.spec.ts', '**/a11y.spec.ts', '**/shelem.spec.ts', '**/bidel.spec.ts'],
+    },
     { name: 'shelem', testMatch: '**/shelem.spec.ts', dependencies: ['app'] },
-    { name: 'a11y', testMatch: '**/a11y.spec.ts', dependencies: ['app', 'shelem'] },
+    { name: 'bidel', testMatch: '**/bidel.spec.ts', dependencies: ['app'] },
+    { name: 'a11y', testMatch: '**/a11y.spec.ts', dependencies: ['app', 'shelem', 'bidel'] },
     { name: 'wake', testMatch: '**/wake.spec.ts', dependencies: ['app'] },
   ],
   // The dev server, not the production preview: `e2e/match.spec.ts` needs a live engine, and the

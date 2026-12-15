@@ -1,6 +1,6 @@
 [package]
 name = "tauri-plugin-keep-awake"
-version = "0.1.0"
+version = "0.2.0"
 description = "Sets the Android window's keep-screen-on flag while a hand is live"
 edition = "2021"
 links = "tauri-plugin-keep-awake"

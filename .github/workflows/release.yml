@@ -64,6 +64,11 @@ jobs:
       - run: rustup component add clippy rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace
+      # The three level ladders are release-only (`debug_assertions` ignores them), so the debug
+      # workspace run above skips them. A flattened ladder is exactly what a normal gate cannot see:
+      # AC-15's 1000-deal table only runs here, in release.
+      - name: Bot ladders (release-only)
+        run: cargo test --release --test bidel_bots_ac --test bots_ac --test shelem_bots_ac
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo fmt --all --check
 

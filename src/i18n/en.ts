@@ -9,6 +9,7 @@ export const en = {
 
   'game.hokm': 'Hokm',
   'game.shelem': 'Shelem',
+  'game.bidel': 'Bidel',
 
   'difficulty.easy': 'Easy',
   'difficulty.normal': 'Normal',
@@ -31,6 +32,17 @@ export const en = {
   'discard.undo': 'Undo',
   'discard.confirm': 'Discard',
 
+  // Bidel's exchange (AC-3): the direction is a rule, so it is named in words and drawn once.
+  'pass.title': 'Pass three cards',
+  'pass.count': '{count} of 3 selected',
+  'pass.undo': 'Undo',
+  'pass.confirm': 'Pass',
+  'pass.direction': 'Pass {direction} this hand.',
+  'pass.direction.right': 'to the right',
+  'pass.direction.left': 'to the left',
+  'pass.direction.across': 'across',
+  'pass.waiting': 'Cards passed. Waiting for the other three players.',
+
   'seat.you': 'You',
   'seat.partner': 'Partner',
   // Sample opponents. Seats mirror in RTL, so no seat label may encode a direction (design brief).
@@ -38,6 +50,11 @@ export const en = {
   'seat.opponentRight': 'Parisa',
   'seat.yourTurn': 'Your turn',
   'seat.hakem': 'Hakem',
+  // Bidel's number is a penalty total, where 0 is the best seat: the unit is spoken beside it.
+  'seat.penalty': 'Penalty points',
+  // The two Bidel states the board says in words, never by dimming or colour alone (AC-7, AC-8).
+  'bidel.ban': 'First trick: no hearts and no Queen of Spades.',
+  'bidel.heartsBroken': 'Hearts broken',
 
   // AC-11 vocabulary: seeded here for the Help table (T5), cards (T4) and scoring labels (T8).
   'suit.hearts': 'Hearts',
@@ -100,6 +117,13 @@ export const en = {
   'help.vocab.declarer': 'The declarer: the highest bidder, whose team must reach the bid.',
   'help.vocab.pas': 'A final no-bid for the hand; when all four pass, the last seat must bid 100.',
   'help.vocab.result': "The contract's result: the declarer team reached its bid (made) or did not (failed).",
+  // Bidel (AC-19): the copy in specs/bidel/help-copy.md, pasted unchanged. The five vocabulary
+  // meanings below are this task's own prose — the copy gives those terms only, no sense column.
+  'help.vocab.bidel': 'This game: four players, each for themselves, no trump, and the fewest penalty points wins.',
+  'help.vocab.queenOfSpades': 'The one card worth 13 penalty points, to the seat that takes its trick.',
+  'help.vocab.heartsBroken': 'A heart has gone on a trick led in another suit, so a heart may now be led.',
+  'help.vocab.pass': "The three cards each seat gives to the same seat before a hand, blind of the others' choice.",
+  'help.vocab.shootMoon': 'Taking all 26 penalty points: the shooter scores nothing for the hand and each opponent 26.',
 
   'help.shelem.title': 'Shelem',
   'help.shelem.deal.title': 'Deal and card points',
@@ -108,6 +132,14 @@ export const en = {
   'help.shelem.bidding.body': "The auction starts with the first seat and runs in fifths from 100 to 165. A pass is final for the hand; if the three seats before the last one have passed, the last seat must bid 100 and cannot pass. The highest bidder is the declarer: they take the four widow cards and discard four face down. That discard counts as the declarer team's first trick, card points included.",
   'help.shelem.score.title': 'Play and scoring',
   'help.shelem.score.body': 'The declarer leads, and the suit of the first card led becomes trump. Tricks follow the Hokm rules above: follow suit if able; the highest trump wins, otherwise the highest card of the suit led. Each side scores the card points of the tricks it won plus 5 per trick. A declarer team that reaches its bid scores exactly what it made — the bid is a floor, never a bonus. A team that fails scores nothing for the hand, and the opponents keep what they made. Taking all 13 tricks scores 330, the opponents 0. The match ends at 1200 points, fixed in this app; the doubled variant is not played here.',
+
+  'help.bidel.title': 'Bidel',
+  'help.bidel.deal.title': 'Deal and passing',
+  'help.bidel.deal.body': "Bidel is played by four players, each for themselves, with a 52-card deck, anticlockwise: 13 cards each and no trump. Before a hand each player gives three cards away at once, blind of the others' choice — to the right on the first hand, to the left on the second, across the table on the third, and on the fourth hand nobody passes. The cycle then starts again.",
+  'help.bidel.play.title': 'Play',
+  'help.bidel.play.body': 'Whoever holds the two of clubs leads it, and that card is the only one that can be played to the first trick. Follow suit if you can. You may not play a heart or the queen of spades to the first trick, and you may not lead a heart until one has been played on a trick led in another suit — until hearts are broken. The highest card of the suit led wins the trick; there is no trump.',
+  'help.bidel.score.title': 'Scoring',
+  'help.bidel.score.body': 'Every heart you take costs you 1 point and the queen of spades costs 13, so 26 points are against the table each hand and the aim is the fewest. Take all 26 yourself and you have shot the moon: you score nothing for the hand and each opponent takes 26. The match ends after the hand in which anyone reaches 100; the fewest points wins, and if two players are level the lower score in that last hand decides.',
 
   'pause.title': 'Paused',
   'pause.resume': 'Resume',
@@ -137,6 +169,7 @@ export const en = {
   'announce.forced': 'Everyone passed: you must open at {value}.',
   'announce.discardDone': 'Discard done. Trump is not set until the first lead.',
   'announce.trick': '{seat} won the trick for {team}. Tricks: {tricks}.',
+  'announce.bidelTrick': '{seat} won the trick with {card}.',
   'announce.teamYou': 'your team',
   'announce.teamThem': 'the opponents',
   'announce.hand': 'Hand over: {ours} tricks to {theirs}. Match {ourScore} to {theirScore}.',
@@ -145,6 +178,9 @@ export const en = {
   'announce.slam': 'Slam.',
   'announce.matchWon': 'Match over: you won, {ours} to {theirs}.',
   'announce.matchLost': 'Match over: the opponents won, {theirs} to {ours}.',
+  'announce.bidelHand': 'Hand over: {rows}. Totals: {totals}.',
+  'announce.bidelMatchWon': 'Match over. {name} won with {value} penalty points. Totals: {totals}.',
+  'announce.bidelDrawn': 'Match over. The match is drawn. Totals: {totals}.',
 
   'summary.title': 'Hand complete',
   'summary.tricks': 'Tricks',
@@ -157,11 +193,15 @@ export const en = {
   'summary.shelem.made': 'Made',
   'summary.shelem.failed': 'Failed',
   'summary.shelem.slam': 'Slam — all thirteen tricks',
+  'summary.bidel.penalty': 'Penalty points this hand',
+  'summary.bidel.moon': '{name} took every penalty card — the others take {value}.',
   'summary.next': 'Next hand',
 
   'matchend.title': 'Match over',
   'matchend.won': 'You won the match',
   'matchend.lost': 'The opponents won',
+  'matchend.bidelWon': '{name} won the match',
+  'matchend.drawn': 'The match is drawn',
   'matchend.finalScore': 'Final score',
   'matchend.hand': 'Winning hand',
   'matchend.replay': 'Play again',

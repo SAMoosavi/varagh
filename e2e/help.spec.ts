@@ -24,6 +24,11 @@ const TERMS = [
   'پاس',
   'رسید',
   'نرسید',
+  // Bidel's own words (AC-19).
+  'بی‌دل',
+  'بی‌بی پیک',
+  'دل شکستن',
+  'شلیک',
 ]
 
 const help = (page: Page) => page.getByTestId('help')
@@ -95,7 +100,8 @@ test('help scrolls to the bottom at 360x640 in en and fa, with no coming-soon ba
   await expect(page.locator('.help__badge')).toHaveCount(0)
   await expect(page.getByText('Coming soon')).toHaveCount(0)
   await help(page).evaluate((element) => element.scrollTo(0, element.scrollHeight))
-  await expect(page.locator('#help-shelem-score')).toBeInViewport()
+  // Bidel's scoring is the last thing on the page now, so the bottom is where it lands.
+  await expect(page.locator('#help-bidel-score')).toBeInViewport()
 
   await help(page).evaluate((element) => element.scrollTo(0, 0))
   await page.screenshot({ path: 'e2e/__screenshots__/help-en-360x640.png' })
@@ -112,7 +118,7 @@ test('help scrolls to the bottom at 360x640 in en and fa, with no coming-soon ba
   await expect(page.getByText('به‌زودی')).toHaveCount(0)
 
   await help(page).evaluate((element) => element.scrollTo(0, element.scrollHeight))
-  await expect(page.locator('#help-shelem-score')).toBeInViewport()
+  await expect(page.locator('#help-bidel-score')).toBeInViewport()
 
   await help(page).evaluate((element) => element.scrollTo(0, 0))
   await page.screenshot({ path: 'e2e/__screenshots__/help-fa-360x640.png' })
@@ -122,8 +128,10 @@ test('the section index navigates, and Back mirrors with the locale (AC-42, AC-4
   await openHelpFromMenu(page)
   const index = page.getByRole('navigation', { name: 'Sections' })
 
-  await index.getByRole('button', { name: 'Scoring', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 3, name: 'Scoring', exact: true })).toBeInViewport()
+  // Bidel's scoring section carries the same title as Hokm's, so the index has two "Scoring"
+  // buttons and the page two "Scoring" headings; this jump is Hokm's, the first of each.
+  await index.getByRole('button', { name: 'Scoring', exact: true }).first().click()
+  await expect(page.locator('#help-score h3')).toBeInViewport()
   expect(await help(page).evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
   await expect(index, 'the strip is still reachable after jumping').toBeInViewport()
 
@@ -147,7 +155,7 @@ test('the vocabulary table carries the researched terms and four suit glyphs (AC
 }) => {
   await openHelpFromMenu(page)
   const table = page.locator('.help__vocab')
-  await expect(table.locator('tbody tr')).toHaveCount(17)
+  await expect(table.locator('tbody tr')).toHaveCount(22)
   await expect(table.locator('svg')).toHaveCount(4)
 
   const text = (await table.textContent()) ?? ''
@@ -206,4 +214,62 @@ test('the Shelem help describes the rules the app plays, in both languages (AC-4
   // The panel's own title is the table's word, so one thing has one name (AC-45).
   await page.getByRole('button', { name: 'بازگشت' }).click()
   await expect(page.getByTestId('menu')).toBeVisible()
+})
+
+/** The three Bidel bodies, in reading order. */
+const bidelText = (page: Page): Promise<string> =>
+  page.locator('#help-bidel-deal, #help-bidel-play, #help-bidel-score').allInnerTexts()
+    .then((parts) => parts.join(' '))
+
+/**
+ * AC-19: Bidel's three sections say the rules this app plays — the four-hand passing cycle, the
+ * 2♣ lead, the first-trick ban, hearts broken, 26 points a hand, the 100 end and the moon — in both
+ * languages, and its five words sit in the one table the other games' words live in.
+ */
+test('the Bidel help describes the rules the app plays, in both languages (AC-19)', async ({ page }) => {
+  await openHelpFromMenu(page)
+  const english = (await bidelText(page)).replace(/\s+/g, ' ')
+  for (const phrase of [
+    'to the right on the first hand',
+    'to the left on the second',
+    'across the table on the third',
+    'on the fourth hand nobody passes',
+    'two of clubs',
+    'hearts are broken',
+    'queen of spades',
+    '26 points',
+    'shot the moon',
+    'reaches 100',
+  ]) {
+    expect(english, `en: ${phrase}`).toContain(phrase)
+  }
+  // No trump, and no rule from the other two games: a Bidel reader is never taught a trump suit.
+  expect(english, 'en: there is no trump').toContain('there is no trump')
+  expect(english, 'en: no auction').not.toMatch(/auction|bidder|declarer|hâkem|hakem/i)
+
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'فارسی' }).click()
+  await page.getByRole('button', { name: 'راهنما' }).click()
+  await expect(help(page)).toBeVisible()
+  const persian = (await bidelText(page)).replace(/\s+/g, ' ')
+  for (const phrase of [
+    'به سمت راست',
+    'به سمت چپ',
+    'رو‌به‌رو',
+    'هیچ‌کس پاس نمی‌دهد',
+    '۲ گشنیز',
+    'دل نشکسته',
+    'بی‌بی پیک',
+    '۲۶ امتیاز',
+    'شلیک',
+    '۱۰۰',
+  ]) {
+    expect(persian, `fa: ${phrase}`).toContain(phrase)
+  }
+
+  // AC-19: the five Bidel words, each with the Latin gloss the board and the reader share.
+  const table = (await page.locator('.help__vocab').textContent()) ?? ''
+  for (const gloss of ['Bidel', 'queen of spades', 'hearts broken', 'pass', 'shoot the moon']) {
+    expect(table, `a ${gloss} row`).toContain(gloss)
+  }
 })

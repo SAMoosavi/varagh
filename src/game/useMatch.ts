@@ -32,9 +32,14 @@ export interface Match {
 const HOLD_MS = 740
 
 // A phase in which a seat is on turn and a decision is owed: Shelem's own two included, so a bot
-// bids, passes and discards through the same loop it plays with (plan D7, AC-19).
+// bids, passes and discards through the same loop it plays with (plan D7, AC-19); Bidel's exchange
+// is a decision per seat too, so the three bots owe a pass there as well.
 const isTurnPhase = (phase: Phase): boolean =>
-  phase === 'trump_call' || phase === 'playing' || phase === 'auction' || phase === 'discard'
+  phase === 'trump_call' ||
+  phase === 'playing' ||
+  phase === 'auction' ||
+  phase === 'discard' ||
+  phase === 'passing'
 
 const messageOf = (reason: unknown): string =>
   reason instanceof Error ? reason.message : String(reason)
