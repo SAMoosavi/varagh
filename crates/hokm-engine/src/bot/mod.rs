@@ -12,6 +12,7 @@ use crate::core::trick::Trick;
 use crate::rng::Rng;
 
 mod bid;
+pub mod bidel;
 mod easy;
 mod hard;
 mod normal;

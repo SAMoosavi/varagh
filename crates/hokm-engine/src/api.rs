@@ -291,9 +291,8 @@ impl Session {
     }
 
     /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
-    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass and, until
-    /// T7's risk estimator exists, the first legal card. Polling stays the same pure, idempotent read
-    /// in every game.
+    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass and its
+    /// card through its own levels (T7). Polling stays the same pure, idempotent read in every game.
     fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
             Self::Hokm(state) => bot_turn(state, seat, level),

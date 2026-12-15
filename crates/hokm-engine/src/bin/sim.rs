@@ -8,8 +8,9 @@
 //! bytes (AC-28).
 
 use hokm_engine::api::{bot_turn, Difficulty, Phase};
+use hokm_engine::bidel;
 use hokm_engine::core::card::Card;
-use hokm_engine::core::seat::Seat;
+use hokm_engine::core::seat::{Seat, SEATS};
 use hokm_engine::hokm::{deal, GameState, TRICKS_TO_WIN_HAND};
 use hokm_engine::shelem;
 
@@ -22,6 +23,7 @@ const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
 enum Sim {
     Hokm,
     Shelem,
+    Bidel,
 }
 
 struct Args {
@@ -71,6 +73,21 @@ struct ShelemRow {
     deal_hash: u64,
 }
 
+/// A Bidel level's row (plan D6, AC-15): the level under test seated with three normal bots, rotated
+/// through all four seats so the deal favours nobody. A Bidel table has no teams, so there is no
+/// pairing to swap: the row is one level against the normals.
+struct BidelRow {
+    level: Difficulty,
+    /// Hands the level played: `deals × 4` seats.
+    hands: u64,
+    /// Penalty points the level took, summed; the table prints the mean.
+    penalties: u64,
+    /// Hands the level finished with strictly fewer penalties than all three normals.
+    ahead: u64,
+    illegal: u64,
+    deal_hash: u64,
+}
+
 fn main() {
     let args = parse(std::env::args().skip(1));
     match args.game {
@@ -95,6 +112,18 @@ fn main() {
             println!("deals {}", args.deals);
             println!("seed {}", args.seed);
             print_shelem_table(&rows);
+        }
+        Sim::Bidel => {
+            // One row per level; each is measured against three normal bots, so the ladder is read
+            // down the column rather than across a pairing.
+            let rows: Vec<BidelRow> = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard]
+                .into_iter()
+                .map(|level| play_bidel(args.seed, args.deals, level))
+                .collect();
+            println!("varagh bidel sim");
+            println!("deals {}", args.deals);
+            println!("seed {}", args.seed);
+            print_bidel_table(&rows);
         }
     }
 }
@@ -319,6 +348,118 @@ fn wilson(wins: u64, games: u64) -> (f64, f64) {
     ((centre - spread).max(0.0), (centre + spread).min(1.0))
 }
 
+// --- Bidel (plan D6, AC-15) ------------------------------------------------------------------
+
+/// One level against three normal bots, over `deals` deals.
+///
+/// A four-seat table has no teams, so there is no pairing to mirror: the deal is played four times
+/// with the level under test moved through every seat, which is the same "the cards favour nobody"
+/// the Hokm and Shelem sims get from swapping the two sides (plan D6).
+fn play_bidel(seed: u64, deals: u64, level: Difficulty) -> BidelRow {
+    let mut row = BidelRow {
+        level,
+        hands: 0,
+        penalties: 0,
+        ahead: 0,
+        illegal: 0,
+        deal_hash: FNV_OFFSET,
+    };
+    for index in 0..deals {
+        let deal_seed = seed.wrapping_add(index);
+        for seat in Seat::ALL {
+            let mut levels = [Difficulty::Normal; SEATS];
+            levels[seat as usize] = level;
+            let (penalty, illegal) = play_bidel_hand(deal_seed, levels);
+            row.hands += 1;
+            row.illegal += illegal;
+            row.penalties += u64::from(penalty[seat as usize]);
+            // Ahead is strict: a level tied with a normal has not beaten it.
+            let best_normal = Seat::ALL
+                .into_iter()
+                .filter(|other| *other != seat)
+                .map(|other| penalty[other as usize])
+                .min()
+                .unwrap_or(0);
+            if penalty[seat as usize] < best_normal {
+                row.ahead += 1;
+            }
+        }
+        row.deal_hash = hash_bidel_deal(row.deal_hash, deal_seed);
+    }
+    row
+}
+
+/// Plays one Bidel hand, every seat a bot, and returns the hand's four penalties plus how many
+/// decisions the engine refused — a policy bug, so the count must stay 0 (AC-15).
+fn play_bidel_hand(deal_seed: u64, levels: [Difficulty; SEATS]) -> ([u16; SEATS], u64) {
+    // The match-level difficulty is a label only; each decision is passed its own seat's level.
+    let mut state = bidel::GameState::new_match(Some(deal_seed), levels[0]);
+    let mut illegal = 0;
+    loop {
+        let view = state.view(Seat::South);
+        match view.phase {
+            Phase::Passing | Phase::Playing => {
+                let seat = view.current;
+                let Some(turn) = state.bot_turn(seat, levels[seat as usize]) else {
+                    illegal += 1; // no decision offered on a seat that is on turn
+                    break;
+                };
+                if state.act(view.seq, turn.action).is_err() {
+                    illegal += 1;
+                    break;
+                }
+            }
+            Phase::HandComplete | Phase::MatchComplete => break,
+            // Hokm's trump call, Shelem's auction and discard: a Bidel hand never has one.
+            Phase::TrumpCall | Phase::Auction | Phase::Discard => break,
+        }
+    }
+    let view = state.view(Seat::South);
+    let penalty = view
+        .last_hand
+        .as_ref()
+        .and_then(|hand| hand.bidel.as_ref())
+        .map_or([0; SEATS], |row| row.penalty);
+    (penalty, illegal)
+}
+
+/// The deal fingerprint, hashed exactly as the other two games hash theirs: the shuffled deck for
+/// the seed, which every level at the table sees.
+fn hash_bidel_deal(hash: u64, deal_seed: u64) -> u64 {
+    let mut hash = hash;
+    for Card { rank, suit } in bidel::deal::deck_for(deal_seed, 1) {
+        for byte in [rank as u8, suit as u8] {
+            hash ^= u64::from(byte);
+            hash = hash.wrapping_mul(FNV_PRIME);
+        }
+    }
+    hash
+}
+
+fn print_bidel_table(rows: &[BidelRow]) {
+    println!();
+    println!("level     hands  mean_penalty   ahead  ahead_rate  illegal  deal_hash");
+    for row in rows {
+        let per = |count: u64| {
+            if row.hands == 0 {
+                0.0
+            } else {
+                count as f64 / row.hands as f64
+            }
+        };
+        println!(
+            "{:<8} {:>6} {:>12.4} {:>7} {:>11.4} {:>8}  0x{:016x}",
+            label(row.level),
+            row.hands,
+            per(row.penalties),
+            row.ahead,
+            per(row.ahead),
+            row.illegal,
+            row.deal_hash,
+        );
+    }
+}
+
 fn print_table(rows: &[Row]) {
     println!();
     println!(
@@ -383,7 +524,8 @@ fn game(name: Option<&str>) -> Sim {
     match name {
         Some("hokm") => Sim::Hokm,
         Some("shelem") => Sim::Shelem,
-        _ => fail("expected hokm or shelem after --game"),
+        Some("bidel") => Sim::Bidel,
+        _ => fail("expected hokm, shelem or bidel after --game"),
     }
 }
 
@@ -407,7 +549,7 @@ fn label(level: Difficulty) -> &'static str {
 fn fail(message: &str) -> ! {
     eprintln!("sim: {message}");
     eprintln!(
-        "usage: sim [--game hokm|shelem] [--deals N] [--seed S] \
+        "usage: sim [--game hokm|shelem|bidel] [--deals N] [--seed S] \
          [--pairings easy:normal,normal:hard,easy:hard]"
     );
     std::process::exit(2)

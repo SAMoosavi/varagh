@@ -341,20 +341,35 @@ impl GameState {
         })
     }
 
-    /// One decision for the seat on turn: its pass (T1), or the first legal card (T2). The level's
-    /// risk estimator is T7, so until then the cheapest legal card is as good as another — and legal
-    /// by construction, because `play::legal` produced the list.
+    /// Everything a Bidel policy may see: its own hand and the public table (AC-15). The three other
+    /// hands have no field here, so a policy cannot read one even deliberately.
+    pub fn observe(&self, seat: Seat) -> crate::bot::bidel::Observation<'_> {
+        crate::bot::bidel::Observation {
+            seat,
+            hand: &self.hands[seat as usize],
+            tricks: &self.tricks,
+            trick: self.trick_view(),
+        }
+    }
+
+    /// One Bidel decision for the seat on turn: its three cards while passing, or its card in play,
+    /// through the level's policy (plan D6, AC-15). The policy answers from the seat's own hand and
+    /// `play::legal`, so it cannot offer a card the engine would refuse.
     pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         let view = self.view(seat);
         if view.current != seat {
             return None;
         }
+        let observation = self.observe(seat);
+        let policy = crate::bot::bidel::for_level(level);
+        // Derived from `(seed, seq, seat)`, never advanced: polling twice returns the same move.
+        let mut rng = Rng::derive(self.seed, view.seq, seat);
         let action = match view.phase {
             Phase::Passing => Action::PassCards {
-                cards: self.hands[seat as usize].get(..3)?.try_into().ok()?,
+                cards: policy.pass(&observation, &mut rng),
             },
             Phase::Playing => Action::PlayCard {
-                card: *view.legal.first()?,
+                card: policy.play(&observation, &view.legal, &mut rng),
             },
             _ => return None,
         };
@@ -743,9 +758,19 @@ mod tests {
                 .and_then(|hand| hand.bidel)
                 .expect("the hand is scored");
             let total: u16 = state.penalties.iter().sum();
-            assert_eq!(total, 26, "seed {seed}: thirteen hearts and Q♠");
+            match row.moon {
+                // A moon moves the whole 26 into one seat's keeping and hands each of the other
+                // three 26 (AC-11); without one the four scores are the 26 points on the table.
+                Some(shooter) => {
+                    assert_eq!(total, 78, "seed {seed}: a moon pays three seats 26");
+                    assert_eq!(
+                        state.penalties[shooter as usize], 0,
+                        "seed {seed}: the shooter scores nothing"
+                    );
+                }
+                None => assert_eq!(total, 26, "seed {seed}: thirteen hearts and Q♠"),
+            }
             assert_eq!(state.penalties, row.penalty, "seed {seed}");
-            assert_eq!(row.moon, None, "seed {seed}: first-legal play never shoots");
         }
     }
 
