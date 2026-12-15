@@ -83,24 +83,29 @@ async function expectTapTargets(page: Page, label: string): Promise<void> {
   expect(undersized, `${label}: controls below ${TAP_MIN}x${TAP_MIN}`).toEqual([])
 }
 
-type Board = 'trump' | 'hand_complete' | 'match_complete' | 'idle'
+type Board = 'trump' | 'passing' | 'hand_complete' | 'match_complete' | 'idle'
 
 async function boardState(page: Page): Promise<Board> {
   if (await page.getByTestId('match-end').isVisible()) return 'match_complete'
   if (await page.getByTestId('hand-summary').isVisible()) return 'hand_complete'
   if (await page.getByTestId('trump-choose').isVisible()) return 'trump'
+  if (await page.getByTestId('passing').isVisible()) return 'passing'
   return 'idle'
 }
 
 /**
  * One move dispatched on the DOM: the board re-renders faster than Playwright's stability wait. It
- * covers all three games' phases — Hokm's trump call, Shelem's auction and exchange, then a card.
- * It never begins the next hand: that is the loop's own step, on a state it has just observed.
+ * covers all three games' phases — Hokm's trump call, Shelem's auction and exchange, Bidel's
+ * three-card exchange, then a card. It never begins the next hand: that is the loop's own step, on
+ * a state it has just observed.
  */
 async function playOneMove(page: Page): Promise<void> {
   await page.evaluate(() => {
     const button = (selector: string): HTMLButtonElement | null =>
       document.querySelector<HTMLButtonElement>(selector)
+    const cards = (selector: string): HTMLButtonElement[] => [
+      ...document.querySelectorAll<HTMLButtonElement>(selector),
+    ]
     const pass = button('[data-testid="auction-pass"]')
     if (pass !== null && !pass.disabled) {
       pass.click()
@@ -117,13 +122,26 @@ async function playOneMove(page: Page): Promise<void> {
         confirm.click()
         return
       }
-      const cards = (selector: string): HTMLButtonElement[] => [
-        ...document.querySelectorAll<HTMLButtonElement>(selector),
-      ]
       const chosen = cards('[data-testid="hand-rail"] .card-button[aria-pressed="true"]').length
       for (const card of cards('[data-testid="hand-rail"] .card-button[aria-pressed="false"]').slice(
         0,
         4 - chosen,
+      )) {
+        card.click()
+      }
+      return
+    }
+    // Bidel's exchange is the same gesture with three cards instead of four.
+    const exchange = button('[data-testid="passing-confirm"]')
+    if (exchange !== null) {
+      if (!exchange.disabled) {
+        exchange.click()
+        return
+      }
+      const chosen = cards('[data-testid="hand-rail"] .card-button[aria-pressed="true"]').length
+      for (const card of cards('[data-testid="hand-rail"] .card-button[aria-pressed="false"]').slice(
+        0,
+        3 - chosen,
       )) {
         card.click()
       }
@@ -439,6 +457,69 @@ for (const locale of ['en', 'fa'] as const) {
     await expect(page.getByTestId('match-end')).toBeVisible()
     await scan(page, `shelem match end (${locale})`)
     await expectTapTargets(page, `shelem match end (${locale})`)
+  })
+}
+
+/** The menu, with Bidel chosen: this sweep is about Bidel's own surfaces, not the picker. */
+async function startBidel(page: Page, locale: 'en' | 'fa'): Promise<void> {
+  const fa = locale === 'fa'
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?think=0#/menu')
+  if (fa) await page.getByRole('button', { name: 'فارسی' }).click()
+  await page.getByRole('button', { name: fa ? 'بی‌دل' : 'Bidel', exact: true }).click()
+  // A match still in memory gives the menu a second action; this sweep wants a fresh deal.
+  const next = page.locator('.menu__secondary')
+  if ((await next.count()) > 0) await next.click()
+  else await page.getByRole('button', { name: fa ? 'بازی' : 'Play', exact: true }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-game', 'bidel')
+}
+
+/**
+ * AC-46 for the game Bidel added: the exchange, the play, the four-seat summary and the end screen,
+ * in both locales, with the same rule set and the same card-button exclusion as the other sweeps.
+ * Bidel's numbers sit on the seats and in the header's penalty label, so the scan sees the whole
+ * four-seat board rather than a team pair. A match ends at 100, which takes a dozen hands or so —
+ * hence the longer budget.
+ */
+for (const locale of ['en', 'fa'] as const) {
+  test(`every Bidel phase has zero axe violations and full-size controls in ${locale} (AC-46)`, async ({
+    page,
+  }) => {
+    test.setTimeout(600_000)
+    await startBidel(page, locale)
+
+    // The exchange: the direction sentence, the count, Undo and Confirm.
+    await expect(page.getByTestId('passing')).toBeVisible()
+    await scan(page, `bidel passing (${locale})`)
+    await expectTapTargets(page, `bidel passing (${locale})`)
+    await expect(page.getByTestId('passing')).toBeInViewport()
+
+    // Three cards, Confirm, and the table's three back: the board opens on the play.
+    const dealing = Date.now() + 60_000
+    while (
+      (await page.getByTestId('table').getAttribute('data-phase')) === 'passing' &&
+      Date.now() < dealing
+    ) {
+      await playOneMove(page)
+      await page.waitForTimeout(15)
+    }
+    await expect(page.getByTestId('table')).toHaveAttribute('data-phase', 'playing')
+    await scan(page, `bidel playing (${locale})`)
+    await expectTapTargets(page, `bidel playing (${locale})`)
+
+    // The hand's four-seat summary, then the rest of the match to its end screen.
+    expect(await playUntil(page, 'hand_complete', 120_000), 'the hand reaches its summary').toBe(true)
+    await scan(page, `bidel summary (${locale})`)
+    await expectTapTargets(page, `bidel summary (${locale})`)
+
+    expect(await playUntil(page, 'match_complete', 300_000), 'the match reaches its end screen').toBe(
+      true,
+    )
+    await expect(page.getByTestId('match-end')).toBeVisible()
+    await expect(page.getByTestId('bidel-totals')).toBeVisible()
+    await scan(page, `bidel match end (${locale})`)
+    await expectTapTargets(page, `bidel match end (${locale})`)
   })
 }
 
