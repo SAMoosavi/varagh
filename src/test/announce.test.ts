@@ -252,3 +252,70 @@ describe('live announcements (AC-48)', () => {
     expect(announcementOf(view({ hand_no: 2 }), view({ hand_no: 2 }), 'en')).toBeNull()
   })
 })
+
+describe('Bidel announcements (AC-10, AC-11, AC-13)', () => {
+  const bidel = (over: Partial<MatchView> = {}): MatchView =>
+    view({ game: 'bidel', hakem: null, trump: null, target: 100, ...over })
+
+  const hand = (penalty: [number, number, number, number], moon: MatchView['you'] | null) => ({
+    hand_no: 1,
+    tricks: [0, 0] as [number, number],
+    points: [0, 0] as [number, number],
+    kot: null,
+    next_hakem: null,
+    next_dealer: 'east' as const,
+    shelem: null,
+    bidel: { penalty, moon },
+  })
+
+  it('says who took what, seat by seat, and never a trick count or a team pair', () => {
+    const before = bidel({ phase: 'playing' })
+    const ended = bidel({
+      phase: 'hand_complete',
+      last_hand: hand([12, 8, 6, 0], null),
+      penalties: [50, 40, 30, 20],
+    })
+    const said = announcementOf(before, ended, 'en') ?? ''
+    expect(said).toBe(
+      'Hand over: You 12, Parisa 8, Partner 6, Arash 0. Totals: You 50, Parisa 40, Partner 30, Arash 20.',
+    )
+    expect(said, 'a Bidel sentence names no team and no tricks').not.toMatch(/trick/i)
+  })
+
+  it('says the moon in words before the hand totals', () => {
+    const before = bidel({ phase: 'playing' })
+    const ended = bidel({
+      phase: 'hand_complete',
+      last_hand: hand([0, 26, 26, 26], 'south'),
+      penalties: [0, 26, 26, 26],
+    })
+    expect(announcementOf(before, ended, 'en')).toBe(
+      'You took every penalty card — the others take 26. Hand over: You 0, Parisa 26, Partner 26, Arash 26. Totals: You 0, Parisa 26, Partner 26, Arash 26.',
+    )
+  })
+
+  it('names the winning seat, or says the match is drawn', () => {
+    const ended = bidel({ phase: 'hand_complete' })
+    const won = bidel({ phase: 'match_complete', penalties: [90, 110, 70, 60], bidel_winner: 'north' })
+    expect(announcementOf(ended, won, 'en')).toBe(
+      'Match over. Partner won with 70 penalty points. Totals: You 90, Parisa 110, Partner 70, Arash 60.',
+    )
+    const drawn = bidel({ phase: 'match_complete', penalties: [100, 110, 100, 120], bidel_winner: null })
+    expect(announcementOf(ended, drawn, 'en')).toBe(
+      'Match over. The match is drawn. Totals: You 100, Parisa 110, Partner 100, Arash 120.',
+    )
+  })
+
+  it('speaks the same Bidel hand in Persian, with Persian digits', () => {
+    const before = bidel({ phase: 'playing' })
+    const ended = bidel({
+      phase: 'hand_complete',
+      last_hand: hand([12, 8, 6, 0], null),
+      penalties: [50, 40, 30, 20],
+    })
+    const said = announcementOf(before, ended, 'fa') ?? ''
+    expect(said).toContain('دور تمام شد')
+    expect(said).toContain('۱۲')
+    expect(said).toContain('، ')
+  })
+})

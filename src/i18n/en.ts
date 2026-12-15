@@ -39,6 +39,8 @@ export const en = {
   'seat.opponentRight': 'Parisa',
   'seat.yourTurn': 'Your turn',
   'seat.hakem': 'Hakem',
+  // Bidel's number is a penalty total, where 0 is the best seat: the unit is spoken beside it.
+  'seat.penalty': 'Penalty points',
 
   // AC-11 vocabulary: seeded here for the Help table (T5), cards (T4) and scoring labels (T8).
   'suit.hearts': 'Hearts',
@@ -146,6 +148,9 @@ export const en = {
   'announce.slam': 'Slam.',
   'announce.matchWon': 'Match over: you won, {ours} to {theirs}.',
   'announce.matchLost': 'Match over: the opponents won, {theirs} to {ours}.',
+  'announce.bidelHand': 'Hand over: {rows}. Totals: {totals}.',
+  'announce.bidelMatchWon': 'Match over. {name} won with {value} penalty points. Totals: {totals}.',
+  'announce.bidelDrawn': 'Match over. The match is drawn. Totals: {totals}.',
 
   'summary.title': 'Hand complete',
   'summary.tricks': 'Tricks',
@@ -158,11 +163,15 @@ export const en = {
   'summary.shelem.made': 'Made',
   'summary.shelem.failed': 'Failed',
   'summary.shelem.slam': 'Slam — all thirteen tricks',
+  'summary.bidel.penalty': 'Penalty points this hand',
+  'summary.bidel.moon': '{name} took every penalty card — the others take {value}.',
   'summary.next': 'Next hand',
 
   'matchend.title': 'Match over',
   'matchend.won': 'You won the match',
   'matchend.lost': 'The opponents won',
+  'matchend.bidelWon': '{name} won the match',
+  'matchend.drawn': 'The match is drawn',
   'matchend.finalScore': 'Final score',
   'matchend.hand': 'Winning hand',
   'matchend.replay': 'Play again',

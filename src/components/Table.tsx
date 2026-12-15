@@ -8,7 +8,8 @@ import { TrickArea, type TrickAreaProps } from './TrickArea'
 export interface TableProps {
   title: ReactNode
   seats: Record<SeatPosition, SeatInfo>
-  score: { yourTeam: number; theirTeam: number }
+  /** The header score: the team pair. `null` in Bidel, which scores four seats, not two teams. */
+  score: { yourTeam: number; theirTeam: number } | null
   /** Header start slot: the pause control. */
   back?: ReactNode
   /** Above the trick cluster: the trump pill and nothing else (design brief). */
@@ -58,7 +59,11 @@ export function Table({
       <Header
         back={back}
         title={title}
-        score={<Scoreboard yourTeam={score.yourTeam} theirTeam={score.theirTeam} />}
+        score={
+          score === null ? null : (
+            <Scoreboard yourTeam={score.yourTeam} theirTeam={score.theirTeam} />
+          )
+        }
       />
       <Seat position="north" {...seats.north} own={seats.north.team === yourTeam} />
       <Seat position="west" {...seats.west} own={seats.west.team === yourTeam} />

@@ -39,6 +39,7 @@ export const fa: Dict = {
   'seat.opponentRight': 'پریسا',
   'seat.yourTurn': 'نوبت شما',
   'seat.hakem': 'حاکم',
+  'seat.penalty': 'امتیاز جریمه',
 
   'suit.hearts': 'دل',
   'suit.diamonds': 'خشت',
@@ -139,6 +140,9 @@ export const fa: Dict = {
   'announce.slam': 'شلم.',
   'announce.matchWon': 'بازی تمام شد: شما بردید، {ours} به {theirs}.',
   'announce.matchLost': 'بازی تمام شد: تیم مقابل برد، {theirs} به {ours}.',
+  'announce.bidelHand': 'دور تمام شد: {rows}. مجموع: {totals}.',
+  'announce.bidelMatchWon': 'بازی تمام شد. {name} با {value} امتیاز جریمه برد. مجموع: {totals}.',
+  'announce.bidelDrawn': 'بازی تمام شد. مسابقه مساوی شد. مجموع: {totals}.',
 
   'summary.title': 'پایان دور',
   'summary.tricks': 'دست‌ها',
@@ -151,11 +155,15 @@ export const fa: Dict = {
   'summary.shelem.made': 'رسید',
   'summary.shelem.failed': 'نرسید',
   'summary.shelem.slam': 'شلم — همهٔ سیزده دست',
+  'summary.bidel.penalty': 'امتیاز جریمهٔ این دست',
+  'summary.bidel.moon': '{name} همهٔ ورق‌های جریمه را برد — بقیه {value} می‌گیرند.',
   'summary.next': 'دور بعد',
 
   'matchend.title': 'پایان بازی',
   'matchend.won': 'برندهٔ مسابقه شدید',
   'matchend.lost': 'تیم مقابل برنده شد',
+  'matchend.bidelWon': '{name} برندهٔ مسابقه شد',
+  'matchend.drawn': 'مسابقه مساوی شد',
   'matchend.finalScore': 'امتیاز نهایی',
   'matchend.hand': 'دور آخر',
   'matchend.replay': 'بازی دوباره',

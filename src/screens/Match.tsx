@@ -9,10 +9,10 @@ import { Table } from '../components/Table'
 import { useAnnouncement } from '../game/announce'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../game/seats'
 import type { Match } from '../game/useMatch'
-import { t } from '../i18n'
+import { t, type Locale } from '../i18n'
 import { formatNumber, formatScore } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
-import type { MatchView } from '../ipc/types'
+import { SEATS, type MatchView } from '../ipc/types'
 import { MatchEnd } from './MatchEnd'
 
 export interface MatchProps {
@@ -21,22 +21,36 @@ export interface MatchProps {
   onHelp: () => void
 }
 
-/** The board for one seat: seats, trick, score, trump and hand all come from the view (plan D2). */
-function seatsOf(view: MatchView): Record<SeatPosition, SeatInfo> {
+/** The board for one seat: seats, trick, score, trump and hand all come from the view (plan D2).
+ *  Exported for the Bidel test: the per-seat number is the one place a score could leak a team. */
+export function seatsOf(view: MatchView, locale: Locale): Record<SeatPosition, SeatInfo> {
   const onTurn =
     view.phase === 'trump_call' ||
     view.phase === 'playing' ||
     view.phase === 'auction' ||
-    view.phase === 'discard'
-  const seat = (position: SeatPosition): SeatInfo => ({
-    name: t(NAME_OF[position]),
-    team: TEAM_OF[position],
-    tricks: ofTeam(view.tricks_won, TEAM_OF[position]),
-    // The turn ring is the only directional cue and it mirrors with the board (design brief).
-    active: onTurn && view.current === position,
-    hakem: view.hakem === position,
-    marker: onTurn && position === view.you && view.current === view.you ? t('seat.yourTurn') : '',
-  })
+    view.phase === 'discard' ||
+    // Bidel's exchange owes a choice per seat, so the ring shows whose pass is outstanding (AC-3).
+    view.phase === 'passing'
+  // Bidel scores four seats for themselves (AC-12): each seat's number is its cumulative penalty
+  // total, and `marker` says what that number means in words, since 0 is the best total here.
+  const bidel = view.game === 'bidel'
+  const seat = (position: SeatPosition): SeatInfo => {
+    const penalty = view.penalties[SEATS.indexOf(position)] ?? 0
+    const turn = onTurn && view.current === position
+    const marker = [
+      bidel ? `${t('seat.penalty')} ${formatNumber(penalty, locale)}` : '',
+      turn && position === view.you ? t('seat.yourTurn') : '',
+    ].filter((part) => part !== '')
+    return {
+      name: t(NAME_OF[position]),
+      team: TEAM_OF[position],
+      tricks: bidel ? penalty : ofTeam(view.tricks_won, TEAM_OF[position]),
+      // The turn ring is the only directional cue and it mirrors with the board (design brief).
+      active: turn,
+      hakem: view.hakem === position,
+      marker: marker.join(', '),
+    }
+  }
 
   return {
     south: seat('south'),
@@ -276,11 +290,17 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
           </span>
         }
         inert={match.paused}
-        seats={seatsOf(view)}
-        score={{
-          yourTeam: ofTeam(view.scores, myTeam),
-          theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
-        }}
+        seats={seatsOf(view, locale)}
+        score={
+          // Bidel has no teams and leaves `scores` at zero: a 0 – 0 here would claim a score the game
+          // does not have, so the header carries none and the four seat totals say it instead.
+          view.game === 'bidel'
+            ? null
+            : {
+                yourTeam: ofTeam(view.scores, myTeam),
+                theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
+              }
+        }
         back={
           <button
             type="button"
