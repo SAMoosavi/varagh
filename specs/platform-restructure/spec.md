@@ -7,8 +7,9 @@ not. Every rule value stays the engine's; this document states none.
 ## Goal
 
 Varagh becomes a host for **any** card game. Hokm, Shelem and Bidel lose their union — one `MatchView`
-of 27 mostly-`Option` fields, one `Session` enum, one 448-line `Match.tsx` with ten `game === '…'`
-branches — and each owns its rules, action and phase types, player count, scoring, scoreboard shape,
+of 26 mostly-`Option` fields (9 of them `Option`, measured at `88857b3`), one `Session` enum, one
+449-line `Match.tsx` with five `game === '…'` branches — and each owns its rules, action and phase
+types, player count, scoring, scoreboard shape,
 board and copy, while a thin shell keeps card faces and back, table and seat chrome, tokens, i18n
 plumbing, digit formatting, persistence and announcements. **"A game is a plugin" is observable:**
 adding one touches that game's folder, one registry entry and nothing else; deleting one removes both,
