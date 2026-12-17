@@ -7,7 +7,7 @@ use crate::core::card::{Card, Suit};
 pub use crate::core::seat::Seat;
 use crate::core::seat::Team;
 use crate::core::trick::PlayedCard;
-use crate::games::AnyGame;
+use crate::games::{AnyGame, AnyState};
 use crate::hokm::GameState;
 use crate::rng::Rng;
 
@@ -17,6 +17,24 @@ pub enum Difficulty {
     Easy,
     Normal,
     Hard,
+}
+
+/// Who owes the next decision (plan D1): the bot loop reads only this.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Turn {
+    Human,
+    Bot,
+    Idle,
+}
+
+/// The envelope beside the flat view (plan D1, T3): one game-specific field, `state`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct View {
+    pub seq: u32,
+    pub turn: Turn,
+    pub difficulty: Difficulty,
+    pub state: AnyState,
 }
 
 /// Which game a match is playing (plan D2). The view carries it so one board serves both.

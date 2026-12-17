@@ -1,8 +1,10 @@
 //! The game registry: the one file that dispatches on which game is running (plan I1, T1).
 
-use crate::api::{bot_turn, Action, BotTurn, Difficulty, EngineError, Game, MatchView, Seat};
+use serde::{Deserialize, Serialize};
+
+use crate::api::{bot_turn, Action, BotTurn, Difficulty, EngineError, Game, MatchView, Seat, Turn};
 use crate::bidel;
-use crate::hokm::GameState;
+use crate::hokm::{self, GameState};
 use crate::shelem;
 
 /// The games the engine can hold (plan D1, D2). Each state machine lives in its own module; this
@@ -12,6 +14,15 @@ pub enum AnyGame {
     Hokm(GameState),
     Shelem(shelem::GameState),
     Bidel(bidel::GameState),
+}
+
+/// One per-game payload, internally tagged by the registry id (plan D1, T3).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "game", rename_all = "lowercase")]
+pub enum AnyState {
+    Hokm(hokm::View),
+    Shelem(shelem::View),
+    Bidel(bidel::View),
 }
 
 impl AnyGame {
@@ -33,9 +44,27 @@ impl AnyGame {
 
     pub fn view(&self, seat: Seat) -> MatchView {
         match self {
-            Self::Hokm(state) => state.view(seat),
-            Self::Shelem(state) => state.view(seat),
-            Self::Bidel(state) => state.view(seat),
+            Self::Hokm(state) => state.legacy_view(seat),
+            Self::Shelem(state) => state.legacy_view(seat),
+            Self::Bidel(state) => state.legacy_view(seat),
+        }
+    }
+
+    /// The per-game payload for one seat (plan D1, T3): the envelope's `state` field.
+    pub fn state(&self, seat: Seat) -> AnyState {
+        match self {
+            Self::Hokm(state) => AnyState::Hokm(state.payload(seat)),
+            Self::Shelem(state) => AnyState::Shelem(state.payload(seat)),
+            Self::Bidel(state) => AnyState::Bidel(state.payload(seat)),
+        }
+    }
+
+    /// Who owes the next decision, derived by the live game (plan D1, T3).
+    pub fn turn(&self) -> Turn {
+        match self {
+            Self::Hokm(state) => state.turn(),
+            Self::Shelem(state) => state.turn(),
+            Self::Bidel(state) => state.turn(),
         }
     }
 
@@ -62,6 +91,7 @@ impl AnyGame {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::api::Phase;
 
     #[test]
     fn every_game_starts_at_seq_zero_in_its_own_view() {
@@ -74,5 +104,166 @@ mod tests {
             assert_eq!(view.seq, 0);
         }
         assert_eq!(games.len(), 3);
+    }
+
+    #[test]
+    fn anystate_flattens_each_games_payload_under_its_id() {
+        for (game, id) in [
+            (Game::Hokm, "hokm"),
+            (Game::Shelem, "shelem"),
+            (Game::Bidel, "bidel"),
+        ] {
+            let state = AnyGame::new(game, Some(7), Difficulty::Normal);
+            let any = state.state(Seat::South);
+            let json = serde_json::to_value(&any).expect("AnyState serialises");
+            let object = json.as_object().expect("a JSON object");
+            assert_eq!(
+                object.get("game").and_then(|value| value.as_str()),
+                Some(id),
+                "{id}: the registry id tags the union"
+            );
+            assert!(
+                object.contains_key("phase") && object.contains_key("hand_no"),
+                "{id}: payload fields sit beside the tag: {object:?}"
+            );
+            assert!(
+                !object.contains_key("state") && !object.contains_key("content"),
+                "{id}: the payload is flattened, not wrapped: {object:?}"
+            );
+            let round_trip: AnyState = serde_json::from_value(json).expect("round-trips");
+            assert_eq!(round_trip, any);
+        }
+    }
+
+    fn current_seat(state: &AnyGame) -> Seat {
+        state.view(Seat::South).current
+    }
+
+    /// Plays with the bot policies until the phase asks nobody — a hand or the match is over.
+    fn play_to_idle(state: &mut AnyGame) -> u32 {
+        let mut steps = 0;
+        while state.turn() != Turn::Idle {
+            let seat = current_seat(state);
+            let action = state
+                .bot_turn(seat, Difficulty::Normal)
+                .expect("the seat on turn owes a decision")
+                .action;
+            let seq = state.view(Seat::South).seq;
+            state.act(seq, action).expect("a legal action");
+            steps += 1;
+            assert!(steps < 1_000, "the hand ends");
+        }
+        steps
+    }
+
+    #[test]
+    fn turn_follows_the_seat_on_turn_and_idles_when_nobody_owes_a_decision() {
+        for (game, local) in [
+            (Game::Hokm, crate::hokm::LOCAL),
+            (Game::Shelem, crate::shelem::LOCAL),
+        ] {
+            let mut seen_human = false;
+            let mut seen_bot = false;
+            for seed in 0..32 {
+                let state = AnyGame::new(game, Some(seed), Difficulty::Normal);
+                let current = current_seat(&state);
+                match state.turn() {
+                    Turn::Human => {
+                        assert_eq!(current, local, "{game:?} seed {seed}");
+                        seen_human = true;
+                    }
+                    Turn::Bot => {
+                        assert_ne!(current, local, "{game:?} seed {seed}");
+                        seen_bot = true;
+                    }
+                    Turn::Idle => panic!("{game:?} seed {seed}: a deal is a decision"),
+                }
+            }
+            assert!(
+                seen_human && seen_bot,
+                "{game:?}: both the human and a bot appear across seeds"
+            );
+        }
+
+        // Bidel opens on the human's pass, then hands the turn to the next seat's bot.
+        let mut bidel = AnyGame::new(Game::Bidel, Some(7), Difficulty::Normal);
+        assert_eq!(bidel.turn(), Turn::Human);
+        assert_eq!(current_seat(&bidel), crate::bidel::LOCAL);
+        let seat = current_seat(&bidel);
+        let action = bidel
+            .bot_turn(seat, Difficulty::Normal)
+            .expect("the pass")
+            .action;
+        let seq = bidel.view(Seat::South).seq;
+        bidel.act(seq, action).expect("a legal pass");
+        assert_eq!(bidel.turn(), Turn::Bot);
+
+        for game in [Game::Hokm, Game::Shelem, Game::Bidel] {
+            let mut hand = AnyGame::new(game, Some(7), Difficulty::Normal);
+            play_to_idle(&mut hand);
+            assert_eq!(
+                hand.view(Seat::South).phase,
+                Phase::HandComplete,
+                "{game:?}: one hand under the match target ends the hand"
+            );
+            assert_eq!(
+                hand.turn(),
+                Turn::Idle,
+                "{game:?}: nobody owes a decision at HandComplete"
+            );
+
+            let mut matched = match game {
+                Game::Hokm => AnyGame::Hokm(crate::hokm::GameState::with_target(
+                    Some(7),
+                    Difficulty::Normal,
+                    1,
+                )),
+                Game::Shelem => AnyGame::Shelem(crate::shelem::GameState::with_target(
+                    Some(7),
+                    Difficulty::Normal,
+                    1,
+                )),
+                Game::Bidel => AnyGame::new(Game::Bidel, Some(7), Difficulty::Normal),
+            };
+            let mut hands = 0;
+            loop {
+                hands += 1;
+                assert!(hands < 40, "{game:?}: the match target is reached");
+                play_to_idle(&mut matched);
+                let view = matched.view(Seat::South);
+                if view.phase == Phase::MatchComplete {
+                    break;
+                }
+                assert_eq!(view.phase, Phase::HandComplete, "{game:?}: hand over");
+                matched
+                    .act(view.seq, Action::BeginNextHand)
+                    .expect("the next hand starts");
+            }
+            assert_eq!(
+                matched.turn(),
+                Turn::Idle,
+                "{game:?}: nobody owes a decision at MatchComplete"
+            );
+        }
+    }
+
+    #[test]
+    fn envelope_serialises_turn_and_the_tagged_state_together() {
+        let game = AnyGame::new(Game::Hokm, Some(7), Difficulty::Normal);
+        let legacy = game.view(Seat::South);
+        let view = crate::api::View {
+            seq: legacy.seq,
+            turn: game.turn(),
+            difficulty: legacy.difficulty,
+            state: game.state(Seat::South),
+        };
+        let json = serde_json::to_value(&view).expect("envelope serialises");
+        assert_eq!(
+            json["turn"],
+            serde_json::to_value(game.turn()).expect("turn serialises")
+        );
+        assert_eq!(json["difficulty"], serde_json::json!("normal"));
+        assert_eq!(json["state"]["game"], serde_json::json!("hokm"));
+        assert!(json["state"].get("phase").is_some());
     }
 }
