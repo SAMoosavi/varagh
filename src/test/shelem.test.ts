@@ -6,7 +6,7 @@ import type { HandSummary, ShelemHand } from '../ipc/types'
 // The panel reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { HandSummaryPanel } = await import('../components/HandSummaryPanel')
+const { HandSummaryPanel } = await import('../games/legacy/HandSummaryPanel')
 
 /**
  * The summary exactly as the engine serializes it (`ShelemHand` in the contract), so this test is

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { Card } from '../cards'
-import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
-import { useLocale } from '../i18n/useLocale'
-import type { PassDirection } from '../ipc/types'
+import type { Card } from '../../cards'
+import { t } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { useLocale } from '../../i18n/useLocale'
+import type { PassDirection } from '../../ipc/types'
 
 export interface PassingPanelProps {
   chosen: readonly Card[]

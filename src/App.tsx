@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { PauseSheet } from './components/PauseSheet'
-import { Table } from './components/Table'
-import type { SeatInfo, SeatPosition } from './components/Seat'
+import { Frame } from './components/Frame'
+import { HandRail } from './components/HandRail'
+import { Seats } from './components/Seats'
+import type { SeatView } from './components/Seat'
+import { TrickArea } from './components/TrickArea'
 import { hasLiveHand, useKeepAwake } from './game/keepAwake'
 import { useMatch } from './game/useMatch'
 import { t } from './i18n'
@@ -11,26 +14,44 @@ import { Help } from './screens/Help'
 import { Match } from './screens/Match'
 import { Menu, rememberGame } from './screens/Menu'
 
-const sampleSeats = (): Record<SeatPosition, SeatInfo> => ({
-  south: {
-    name: t('seat.you'),
-    team: 'a',
-    tricks: 3,
-    active: true,
-    hakem: false,
-    marker: t('seat.yourTurn'),
-  },
-  north: {
+const sampleSeats = (): SeatView[] => [
+  {
+    side: 'north',
     name: t('seat.partner'),
-    team: 'a',
     tricks: 3,
     active: false,
-    hakem: true,
+    mark: true,
     marker: t('seat.hakem'),
+    own: true,
   },
-  east: { name: t('seat.opponentRight'), team: 'b', tricks: 2, active: false, hakem: false, marker: '' },
-  west: { name: t('seat.opponentLeft'), team: 'b', tricks: 2, active: false, hakem: false, marker: '' },
-})
+  {
+    side: 'west',
+    name: t('seat.opponentLeft'),
+    tricks: 2,
+    active: false,
+    mark: false,
+    marker: '',
+    own: false,
+  },
+  {
+    side: 'east',
+    name: t('seat.opponentRight'),
+    tricks: 2,
+    active: false,
+    mark: false,
+    marker: '',
+    own: false,
+  },
+  {
+    side: 'south',
+    name: t('seat.you'),
+    tricks: 3,
+    active: true,
+    mark: false,
+    marker: t('seat.yourTurn'),
+    own: true,
+  },
+]
 
 type Route = 'menu' | 'match' | 'table' | 'cards' | 'help' | 'pause'
 type Origin = 'menu' | 'pause' | 'match'
@@ -90,7 +111,13 @@ export function App() {
           onHelp={() => navigate('#/help?from=match')}
         />
       ) : route === 'table' ? (
-        <Table title={t('table.title')} seats={sampleSeats()} score={{ yourTeam: 2, theirTeam: 1 }} />
+        <Frame title={t('table.title')} score={{ yourTeam: 2, theirTeam: 1 }}>
+          <Seats
+            seats={sampleSeats()}
+            center={<TrickArea />}
+            rail={<HandRail />}
+          />
+        </Frame>
       ) : route === 'cards' ? (
         <CardsGallery />
       ) : route === 'help' ? (

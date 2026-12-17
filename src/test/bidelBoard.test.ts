@@ -7,11 +7,11 @@ import type { HandSummary, MatchView, Seat } from '../ipc/types'
 // The board reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { HandSummaryPanel } = await import('../components/HandSummaryPanel')
-const { PassingPanel } = await import('../components/PassingPanel')
-const { MatchEnd } = await import('../screens/MatchEnd')
-const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../screens/Match')
-const { announcementOf } = await import('../game/announce')
+const { HandSummaryPanel } = await import('../games/legacy/HandSummaryPanel')
+const { PassingPanel } = await import('../games/legacy/PassingPanel')
+const { MatchEnd } = await import('../games/legacy/MatchEnd')
+const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../games/legacy/LegacyBoard')
+const { announcementOf } = await import('../games/legacy/announce')
 const { setLocale } = await import('../i18n')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({

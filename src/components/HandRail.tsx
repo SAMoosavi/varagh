@@ -12,11 +12,11 @@ export interface HandRailProps {
     legal: readonly Card[]
     onPlay: (card: Card) => void
     dimUnplayable?: boolean
-    /** The widow exchange or Bidel's pass: every card is selectable and a tap toggles it (AC-16). */
+    /** The exchange: every card is selectable and a tap toggles it (AC-16). */
     select?: {
       chosen: readonly Card[]
       onToggle: (card: Card) => void
-      /** The choice is sent: keep the marks, but no card may change again (Bidel's atomic pass). */
+      /** The choice is sent: keep the marks, but no card may change again. */
       locked?: boolean
     } | undefined
   } | undefined
@@ -37,7 +37,7 @@ const GAP = 4
 
 /**
  * The board width in CSS px, read from its token so the fan cannot disagree with the layout.
- * `clientWidth` rather than `innerWidth`: when a transient tall panel (the auction) puts a
+ * `clientWidth` rather than `innerWidth`: when a transient tall panel puts a
  * scrollbar on the page, the hand must be measured without it or eight cards wrap into a third row.
  */
 const boardWidth = (): number => {

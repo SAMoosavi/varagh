@@ -1,10 +1,10 @@
-import { Scoreboard } from '../components/Scoreboard'
-import { HandSummaryPanel } from '../components/HandSummaryPanel'
-import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../game/seats'
-import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
-import { useLocale } from '../i18n/useLocale'
-import { SEATS, type MatchView } from '../ipc/types'
+import { Scoreboard } from '../../components/Scoreboard'
+import { HandSummaryPanel } from './HandSummaryPanel'
+import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import { t } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { useLocale } from '../../i18n/useLocale'
+import { SEATS, type MatchView } from '../../ipc/types'
 
 export interface MatchEndProps {
   view: MatchView

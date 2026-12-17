@@ -1,6 +1,6 @@
 [package]
 name = "varagh"
-version = "0.2.3"
+version = "0.2.4"
 description = "Varagh — Hokm on a green-felt table"
 edition = "2021"
 
