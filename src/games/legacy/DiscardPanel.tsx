@@ -1,7 +1,7 @@
-import type { Card } from '../cards'
-import { t } from '../i18n'
-import { formatNumber } from '../i18n/format'
-import { useLocale } from '../i18n/useLocale'
+import type { Card } from '../../cards'
+import { t } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { useLocale } from '../../i18n/useLocale'
 
 export interface DiscardPanelProps {
   chosen: readonly Card[]

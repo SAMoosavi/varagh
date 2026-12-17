@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { cardName } from '../cards/cardName'
-import { DICTS, type Key, type Locale } from '../i18n'
-import { formatNumber, isolateLtr } from '../i18n/format'
-import { useLocale } from '../i18n/useLocale'
-import { SEATS, type MatchView } from '../ipc/types'
-import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from './seats'
+import { cardName } from '../../cards/cardName'
+import { DICTS, type Key, type Locale } from '../../i18n'
+import { formatNumber, isolateLtr } from '../../i18n/format'
+import { useLocale } from '../../i18n/useLocale'
+import { SEATS, type MatchView } from '../../ipc/types'
+import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 
 /** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
  *  The locale is explicit because a sentence must be spoken in the language the player chose, not in

@@ -131,7 +131,7 @@
   box-shadow: inset 0 0 0 2px var(--accent-gold);
 }
 
-.seat[data-hakem='true'] .seat__name {
+.seat[data-mark='true'] .seat__name {
   padding-bottom: 1px;
   border-bottom: 1px solid var(--accent-gold-soft);
 }

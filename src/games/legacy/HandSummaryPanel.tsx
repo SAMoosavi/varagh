@@ -1,8 +1,8 @@
-import { formatNumber, formatScore } from '../i18n/format'
-import { t } from '../i18n'
-import { useLocale } from '../i18n/useLocale'
-import { NAME_OF, ofTeam, otherTeam } from '../game/seats'
-import { SEATS, type HandSummary, type Team } from '../ipc/types'
+import { formatNumber, formatScore } from '../../i18n/format'
+import { t } from '../../i18n'
+import { useLocale } from '../../i18n/useLocale'
+import { NAME_OF, ofTeam, otherTeam } from '../../game/ring'
+import { SEATS, type HandSummary, type Team } from '../../ipc/types'
 
 export interface HandSummaryPanelProps {
   hand: HandSummary

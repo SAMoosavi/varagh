@@ -1,6 +1,6 @@
 [package]
 name = "hokm-engine"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2021"
 description = "Hokm rules engine and wire contract (lib + devbridge)"
 

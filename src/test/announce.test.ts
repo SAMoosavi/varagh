@@ -4,7 +4,7 @@ import type { MatchView } from '../ipc/types'
 // announce.ts reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { announcementOf } = await import('../game/announce')
+const { announcementOf } = await import('../games/legacy/announce')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({
   seq: 1,
