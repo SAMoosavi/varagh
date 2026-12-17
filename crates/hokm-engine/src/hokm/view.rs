@@ -3,24 +3,46 @@
 //! A view is built for exactly one seat: `your_hand` is that seat's cards and `legal` is filled
 //! only when that seat is on turn, so a screen or a policy can never reach another hand.
 
-use crate::api::{BotObservation, Game, MatchView, Phase, TrickView};
-use crate::core::card::Card;
-use crate::core::seat::Seat;
+use serde::{Deserialize, Serialize};
+
+use crate::api::{
+    BotObservation, CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn,
+};
+use crate::core::card::{Card, Suit};
+use crate::core::seat::{Seat, Team};
 use crate::core::trick::legal_cards;
 use crate::hokm::state::GameState;
 
+/// Hokm's own board state (plan D1, T3): the envelope carries this as `state`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct View {
+    pub phase: Phase,
+    pub target: u16,
+    pub scores: [u16; 2],
+    pub hand_no: u16,
+    pub hakem: Seat,
+    pub dealer: Seat,
+    pub trump: Option<Suit>,
+    pub current: Seat,
+    pub trick: Option<TrickView>,
+    pub last_trick: Option<CompletedTrick>,
+    pub your_hand: Vec<Card>,
+    pub legal: Vec<Card>,
+    pub hand_counts: [u8; 4],
+    pub tricks_won: [u8; 2],
+    pub last_hand: Option<HandSummary>,
+    pub winner: Option<Team>,
+}
+
 impl GameState {
-    pub fn view(&self, seat: Seat) -> MatchView {
-        MatchView {
-            seq: self.seq,
+    /// The game's own fields for one seat, with the envelope's `seq`/`difficulty`/`turn` left out.
+    pub fn payload(&self, seat: Seat) -> View {
+        View {
             phase: self.phase,
-            game: Game::Hokm,
-            you: seat,
-            difficulty: self.difficulty,
             target: u16::from(self.target),
             scores: [u16::from(self.scores[0]), u16::from(self.scores[1])],
             hand_no: self.hand_no,
-            hakem: Some(self.hakem),
+            hakem: self.hakem,
             dealer: self.dealer,
             trump: self.trump,
             current: self.current,
@@ -35,8 +57,35 @@ impl GameState {
             hand_counts: self.hand_counts(),
             tricks_won: self.tricks_won,
             last_hand: self.last_hand.clone(),
-            auction: None,
             winner: self.winner,
+        }
+    }
+
+    /// The flat wire view, derived from the payload so the shipped fixture stays byte-identical.
+    pub fn legacy_view(&self, seat: Seat) -> MatchView {
+        let state = self.payload(seat);
+        MatchView {
+            seq: self.seq,
+            phase: state.phase,
+            game: Game::Hokm,
+            you: seat,
+            difficulty: self.difficulty,
+            target: state.target,
+            scores: state.scores,
+            hand_no: state.hand_no,
+            hakem: Some(state.hakem),
+            dealer: state.dealer,
+            trump: state.trump,
+            current: state.current,
+            trick: state.trick,
+            last_trick: state.last_trick,
+            your_hand: state.your_hand,
+            legal: state.legal,
+            hand_counts: state.hand_counts,
+            tricks_won: state.tricks_won,
+            last_hand: state.last_hand,
+            auction: None,
+            winner: state.winner,
             bidel_winner: None,
             // Hokm keeps two team scores; `penalties` is Bidel's four-seat column (plan D2).
             penalties: [0; 4],
@@ -45,6 +94,28 @@ impl GameState {
             first_trick: false,
             // Hokm has no exchange, so there is no pass direction (plan D2).
             pass_direction: None,
+        }
+    }
+
+    pub fn view(&self, seat: Seat) -> MatchView {
+        self.legacy_view(seat)
+    }
+
+    /// Who owes the next decision (plan D1): the game derives it from its own phase and seat.
+    pub fn turn(&self) -> Turn {
+        match self.phase {
+            Phase::TrumpCall | Phase::Playing => {
+                if self.current == crate::hokm::LOCAL {
+                    Turn::Human
+                } else {
+                    Turn::Bot
+                }
+            }
+            Phase::Auction
+            | Phase::Passing
+            | Phase::Discard
+            | Phase::HandComplete
+            | Phase::MatchComplete => Turn::Idle,
         }
     }
 

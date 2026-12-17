@@ -11,3 +11,9 @@ pub mod state;
 pub mod view;
 
 pub use state::GameState;
+pub use view::View;
+
+use crate::core::seat::Seat;
+
+/// The local human's seat in Bidel (plan D4): the game owns its own constant.
+pub const LOCAL: Seat = Seat::South;
