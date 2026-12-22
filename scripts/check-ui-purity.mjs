@@ -24,7 +24,6 @@ const GAME_NAME_ALLOWLIST = new Set([
   'src/game/keepAwake.ts', // T3: flat MatchView's live-phase set
   'src/game/useMatch.ts', // T3: flat MatchView's turn-phase loop
   'src/ipc/types.ts', // T3/T7: flat MatchView and shared phase/game unions
-  'src/screens/Help.tsx', // T4b–T6b: per-game help sections
   'src/screens/Menu.tsx', // T4b–T6b: per-game menu copy and last-played default
 ])
 // AC-8's Rust half is nonzero today: the flat envelope still carries fixed arrays and T2 does not

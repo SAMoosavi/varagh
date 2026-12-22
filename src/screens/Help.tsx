@@ -1,47 +1,12 @@
-import { SuitGlyph, type Suit } from '../cards'
+import { SuitGlyph } from '../cards'
 import { GAME_IDS, REGISTRY, type GameHelp } from '../games/registry'
-import { t, type Key } from '../i18n'
+import { t } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
 
 export interface HelpProps {
   /** AC-42/44: the caller owns the origin, so Back can return to the menu or the pause sheet. */
   onBack: () => void
 }
-
-interface VocabularyRow {
-  /** Persian term and Latin gloss carry no translation; only the sense column is localised. */
-  fa: string
-  latin: string
-  suit?: Suit
-  sense: Key
-}
-
-// research/card-games-rules.md, "Shelem (Rok)"; every sentence maps to a shipped rule and an AC.
-const SHELEM: GameHelp = {
-  id: 'help-shelem',
-  title: 'help.shelem.title',
-  sections: [
-    { id: 'help-shelem-deal', title: 'help.shelem.deal.title', body: 'help.shelem.deal.body' },
-    {
-      id: 'help-shelem-bidding',
-      title: 'help.shelem.bidding.title',
-      body: 'help.shelem.bidding.body',
-    },
-    { id: 'help-shelem-score', title: 'help.shelem.score.title', body: 'help.shelem.score.body' },
-  ],
-  vocabulary: [],
-}
-
-// AC-43 / AC-11: Shelem's vocabulary, spelled exactly as in the research table, until T5b adds
-// its Help to the registry.
-const LEGACY_VOCABULARY: ReadonlyArray<VocabularyRow> = [
-  // Shelem's own words, spelled as the board spells them (AC-45).
-  { fa: 'حراج', latin: 'haraj', sense: 'help.vocab.haraj' },
-  { fa: 'زمین', latin: 'zamin', sense: 'help.vocab.zamin' },
-  { fa: 'اعلام‌کننده', latin: 'elâm-konande', sense: 'help.vocab.declarer' },
-  { fa: 'پاس', latin: 'pâs', sense: 'help.vocab.pas' },
-  { fa: 'رسید / نرسید', latin: 'resid / naresid', sense: 'help.vocab.result' },
-]
 
 function Prose({ group }: { group: GameHelp }) {
   return (
@@ -63,18 +28,11 @@ export function Help({ onBack }: HelpProps) {
   useLocale()
 
   // AC-13: a game's Help prose and vocabulary come from its registry entry; no game is named here.
-  const groups = GAME_IDS.flatMap((id) => {
-    const help = REGISTRY[id]?.help
-    return help === undefined ? [] : [help]
-  })
+  const groups = GAME_IDS.map((id) => REGISTRY[id].help)
   // The first game's prose opens the page, the shared vocabulary table follows it, then the
   // remaining games in menu order (the last game's scoring ends the page, as help.spec asserts).
   const [intro, ...rest] = groups
-  const vocabulary = [
-    ...(intro === undefined ? [] : intro.vocabulary),
-    ...LEGACY_VOCABULARY,
-    ...rest.flatMap((group) => group.vocabulary),
-  ]
+  const vocabulary = groups.flatMap((group) => group.vocabulary)
 
   // The index jumps within the page, so these are buttons: the app's route lives in the hash and
   // an `<a href="#...">` would navigate away from Help.
@@ -83,7 +41,6 @@ export function Help({ onBack }: HelpProps) {
       ? []
       : intro.sections.map((section) => ({ id: section.id, title: section.title }))),
     { id: 'help-vocab', title: 'help.vocab.title' as const },
-    ...SHELEM.sections.map((section) => ({ id: section.id, title: section.title })),
     ...rest.flatMap((group) =>
       group.sections.map((section) => ({ id: section.id, title: section.title })),
     ),
@@ -142,8 +99,6 @@ export function Help({ onBack }: HelpProps) {
             ))}
           </tbody>
         </table>
-
-        <Prose group={SHELEM} />
 
         {rest.map((group) => (
           <Prose key={group.id} group={group} />

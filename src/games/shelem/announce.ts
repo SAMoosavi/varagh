@@ -1,6 +1,6 @@
+import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import { DICTS, type Key, type Locale } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
-import { NAME_OF, ofTeam, otherTeam, SEATS, TEAM_OF } from '../../game/ring'
 import type { MatchView } from '../../ipc/types'
 
 /** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
@@ -31,25 +31,21 @@ export function announcementOf(
 
   if (next.phase === 'hand_complete' && previous.phase !== 'hand_complete') {
     const hand = next.last_hand
-    if (hand === null) return null
+    if (hand === null || hand.shelem === null) return null
     // Shelem's hand is a contract, so its result is the news: made, failed, and a slam if it was
     // one (AC-41). No card is ever named.
-    if (hand.shelem !== null) {
-      const { declarer, bid, made, slam } = hand.shelem
-      const result = fill(
-        made ? 'announce.shelemMade' : 'announce.shelemFailed',
-        {
-          name: say(NAME_OF[declarer]),
-          value: formatNumber(bid, locale),
-          ours: formatNumber(ofTeam(hand.points, myTeam), locale),
-          theirs: formatNumber(ofTeam(hand.points, otherTeam(myTeam)), locale),
-        },
-        locale,
-      )
-      return slam ? `${say('announce.slam')} ${result}` : result
-    }
-    // Hokm's plain hand result moved to `src/games/hokm/announce.ts` (T6b).
-    return null
+    const { declarer, bid, made, slam } = hand.shelem
+    const result = fill(
+      made ? 'announce.shelemMade' : 'announce.shelemFailed',
+      {
+        name: say(NAME_OF[declarer]),
+        value: formatNumber(bid, locale),
+        ours: formatNumber(ofTeam(hand.points, myTeam), locale),
+        theirs: formatNumber(ofTeam(hand.points, otherTeam(myTeam)), locale),
+      },
+      locale,
+    )
+    return slam ? `${say('announce.slam')} ${result}` : result
   }
 
   // The auction: our own turn first (focus is already in the bid grid, AC-14), the forced opening
@@ -73,8 +69,9 @@ export function announcementOf(
         locale,
       )
     }
-    for (let index = 0; index < SEATS.length; index += 1) {
-      const seat = SEATS[index]
+    const seats = ['south', 'east', 'north', 'west'] as const
+    for (let index = 0; index < seats.length; index += 1) {
+      const seat = seats[index]
       const was = previous.auction.bids[index]
       const now = next.auction.bids[index]
       if (seat === undefined || now === undefined) continue
@@ -110,8 +107,7 @@ export function announcementOf(
     }, locale)
   }
 
-  const turn = next.phase === 'trump_call' || next.phase === 'playing'
-  if (turn && next.current === next.you && previous.current !== next.you) {
+  if (next.phase === 'playing' && next.current === next.you && previous.current !== next.you) {
     return say('announce.yourTurn')
   }
 

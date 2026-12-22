@@ -12,8 +12,8 @@ const { PassingPanel } = await import('../games/bidel/PassingPanel')
 const { MatchEnd } = await import('../games/bidel/End')
 const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../games/bidel/BidelBoard')
 const { announcementOf } = await import('../games/bidel/announce')
-const { seatsOf: legacySeatsOf } = await import('../games/legacy/LegacyBoard')
-const { MatchEnd: LegacyMatchEnd } = await import('../games/legacy/MatchEnd')
+const { seatsOf: hokmSeatsOf } = await import('../games/hokm/Board')
+const { MatchEnd: HokmMatchEnd } = await import('../games/hokm/MatchEnd')
 const { setLocale } = await import('../i18n')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({
@@ -107,7 +107,7 @@ describe('Bidel board (AC-12, AC-13)', () => {
   })
 
   it('still shows the trick count in the team games', () => {
-    const seats = legacySeatsOf(view({ game: 'hokm', tricks_won: [7, 2] }))
+    const seats = hokmSeatsOf(view({ game: 'hokm', tricks_won: [7, 2] }))
     expect(seats.north.tricks, 'north is on your team').toBe(7)
     expect(seats.east.tricks, 'east is an opponent').toBe(2)
     expect(seats.east.marker).toBe('')
@@ -165,7 +165,7 @@ describe('Bidel end screen (AC-13)', () => {
 
   it('leaves the team games exactly as they were', () => {
     const hokm = view({ game: 'hokm', phase: 'match_complete', winner: 'a', scores: [7, 3] })
-    const markup = endOf(hokm, LegacyMatchEnd)
+    const markup = endOf(hokm, HokmMatchEnd)
     expect(markup).toContain('You won the match')
     expect(markup).toContain('scoreboard')
     expect(markup).not.toContain('bidel-totals')

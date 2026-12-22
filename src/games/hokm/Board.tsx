@@ -14,7 +14,7 @@ import type { MatchView } from '../../ipc/types'
 import { HandSummary } from './HandSummary'
 
 /** The Hokm board for one seat (plan D2, D3): seats, trick, score and hand come from the view. */
-function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
+export function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
   const onTurn = view.phase === 'trump_call' || view.phase === 'playing'
   const seat = (side: SeatPosition): SeatView => {
     const turn = onTurn && view.current === side

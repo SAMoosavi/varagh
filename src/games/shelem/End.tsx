@@ -1,19 +1,13 @@
 import { Scoreboard } from '../../components/Scoreboard'
-import { HandSummaryPanel } from './HandSummaryPanel'
 import { ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import { t } from '../../i18n'
-import type { MatchView } from '../../ipc/types'
-
-export interface MatchEndProps {
-  view: MatchView
-  /** AC-48: the final-result sentence, spoken from this surface's status region. */
-  announcement?: string | undefined
-  onReplay: () => void
-  onMenu: () => void
-}
+import { useLocale } from '../../i18n/useLocale'
+import type { GameEndProps } from '../registry'
+import { Summary } from './Summary'
 
 /** AC-22: winner, final score, the hand it was won on, and the two ways out. */
-export function MatchEnd({ view, announcement = '', onReplay, onMenu }: MatchEndProps) {
+export function End({ view, announcement = '', onReplay, onMenu }: GameEndProps) {
+  useLocale()
   const myTeam = TEAM_OF[view.you]
   const hand = view.last_hand
   const won = view.winner === myTeam
@@ -40,7 +34,7 @@ export function MatchEnd({ view, announcement = '', onReplay, onMenu }: MatchEnd
       {hand === null ? null : (
         <div className="match-end__hand">
           <p className="match-end__label">{t('matchend.hand')}</p>
-          <HandSummaryPanel hand={hand} myTeam={myTeam} />
+          <Summary hand={hand} myTeam={myTeam} />
         </div>
       )}
 

@@ -14,11 +14,28 @@ const walk = (dir) =>
 
 const lines = (file) => readFileSync(file, 'utf8').split('\n')
 
-const dictEntries = (fileLines) =>
-  fileLines.flatMap((line, index) => {
-    const match = /^\s*'([\w.-]+)':\s*(.*?),?\s*$/.exec(line)
-    return match ? [{ line: index + 1, key: match[1], value: match[2] }] : []
-  })
+const isQuoted = (value) =>
+  (value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))
+
+// A value may wrap onto the next line when it is long; join continuation lines so the string
+// checks below see the whole value.
+const dictEntries = (fileLines) => {
+  const entries = []
+  for (let index = 0; index < fileLines.length; index += 1) {
+    const match = /^\s*'([\w.-]+)':\s*(.*?),?\s*$/.exec(fileLines[index])
+    if (!match) continue
+    const line = index + 1
+    let value = match[2]
+    while (!isQuoted(value) && index + 1 < fileLines.length) {
+      const next = fileLines[index + 1].trim()
+      if (next === '' || next.startsWith('//') || /^'[\w.-]+':/.test(next)) break
+      index += 1
+      value = (value === '' ? '' : `${value} `) + next.replace(/,?$/, '')
+    }
+    entries.push({ line, key: match[1], value: value.replace(/,$/, '') })
+  }
+  return entries
+}
 
 // A game partial holds both languages in one file; the shared base uses one file per language.
 const splitGamePartial = (file) => {
@@ -38,9 +55,6 @@ const gamePartials = readdirSync('src/games', { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => join('src/games', entry.name, 'i18n.ts'))
   .filter((file) => existsSync(file))
-
-const isQuoted = (value) =>
-  (value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))
 
 const problems = []
 

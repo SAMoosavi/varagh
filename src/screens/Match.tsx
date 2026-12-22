@@ -1,9 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { PauseSheet } from '../components/PauseSheet'
 import { useAnnouncement } from '../game/useAnnouncement'
-import { announcementOf as legacyAnnouncementOf } from '../games/legacy/announce'
-import { LegacyBoard } from '../games/legacy/LegacyBoard'
-import { MatchEnd as LegacyMatchEnd } from '../games/legacy/MatchEnd'
 import { REGISTRY } from '../games/registry'
 import type { Match as MatchState } from '../game/useMatch'
 import { t } from '../i18n'
@@ -29,9 +26,8 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   }, [match.paused])
   // AC-48: one sentence per transition, rendered in the single polite status region below. The hook
   // runs before the early returns so the final result is announced on the MatchEnd surface too.
-  // A game with no registry entry yet keeps its legacy announcer.
   const entry = view === null ? null : REGISTRY[view.game]
-  const announcement = useAnnouncement(view, entry?.announce ?? legacyAnnouncementOf)
+  const announcement = useAnnouncement(view, entry?.announce ?? null)
 
   // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
   if (view === null && match.starting) {
@@ -56,7 +52,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   }
 
   if (view.phase === 'match_complete') {
-    const End = entry?.MatchEnd ?? LegacyMatchEnd
+    const End = REGISTRY[view.game].MatchEnd
     return (
       <End
         view={view}
@@ -67,7 +63,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
     )
   }
 
-  const Board = entry?.Board
+  const Board = REGISTRY[view.game].Board
 
   return (
     <>
@@ -75,11 +71,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       <p className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </p>
-      {Board === undefined ? (
-        <LegacyBoard match={match} view={view} pauseRef={pauseButton} />
-      ) : (
-        <Board match={match} view={view} pauseRef={pauseButton} />
-      )}
+      <Board match={match} view={view} pauseRef={pauseButton} />
 
       {match.paused ? (
         <div className="match-overlay">

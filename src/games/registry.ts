@@ -27,6 +27,11 @@ import { Board as HokmBoard } from './hokm/Board'
 import { help as hokmHelp } from './hokm/help'
 import { en as hokmEn, fa as hokmFa } from './hokm/i18n'
 import { MatchEnd as HokmMatchEnd } from './hokm/MatchEnd'
+import { announcementOf as shelemAnnounce } from './shelem/announce'
+import { Board as ShelemBoard } from './shelem/Board'
+import { End as ShelemMatchEnd } from './shelem/End'
+import { help as shelemHelp } from './shelem/help'
+import { en as shelemEn, fa as shelemFa } from './shelem/i18n'
 
 /** Registry ids, in menu order; the Rust `Game` enum is the wire authority. */
 export const GAME_IDS = ['hokm', 'shelem', 'bidel'] as const
@@ -151,9 +156,9 @@ export interface GameEntry {
   i18n: { en: Record<string, string>; fa: Record<string, string> }
 }
 
-// Hokm and Bidel own their board, end screen, announcements, Help and strings. Shelem still
-// renders through `src/games/legacy/` until T5b adds its entry here.
-export const REGISTRY: Partial<Record<GameId, GameEntry>> = {
+// Every game owns its board, end screen, announcements, Help and strings; no game has a legacy
+// fallback any more.
+export const REGISTRY: Record<GameId, GameEntry> = {
   hokm: {
     id: 'hokm',
     nameKey: 'game.hokm',
@@ -162,6 +167,15 @@ export const REGISTRY: Partial<Record<GameId, GameEntry>> = {
     announce: hokmAnnounce,
     help: hokmHelp,
     i18n: { en: hokmEn, fa: hokmFa },
+  },
+  shelem: {
+    id: 'shelem',
+    nameKey: 'game.shelem',
+    Board: ShelemBoard,
+    MatchEnd: ShelemMatchEnd,
+    announce: shelemAnnounce,
+    help: shelemHelp,
+    i18n: { en: shelemEn, fa: shelemFa },
   },
   bidel: {
     id: 'bidel',

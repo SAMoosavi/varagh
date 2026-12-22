@@ -6,7 +6,7 @@ import type { HandSummary, ShelemHand } from '../ipc/types'
 // The panel reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { HandSummaryPanel } = await import('../games/legacy/HandSummaryPanel')
+const { Summary } = await import('../games/shelem/Summary')
 
 /**
  * The summary exactly as the engine serializes it (`ShelemHand` in the contract), so this test is
@@ -41,7 +41,7 @@ const failed: HandSummary = {
 }
 
 const render = (hand: HandSummary): { markup: string; rows: number[][] } => {
-  const markup = renderToStaticMarkup(createElement(HandSummaryPanel, { hand, myTeam: 'a' }))
+  const markup = renderToStaticMarkup(createElement(Summary, { hand, myTeam: 'a' }))
   const rows = [...markup.matchAll(/<dd[^>]*>([^<]*)<\/dd>/g)].map((match) =>
     (match[1] ?? '')
       .split('\u2009\u2013\u2009')

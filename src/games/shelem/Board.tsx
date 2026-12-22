@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cardKey, SuitGlyph, type Card } from '../../cards'
 import { Frame } from '../../components/Frame'
 import { HandRail } from '../../components/HandRail'
@@ -6,34 +6,28 @@ import { Seats } from '../../components/Seats'
 import type { SeatPosition, SeatView } from '../../components/Seat'
 import { TrickArea } from '../../components/TrickArea'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
-import type { Match } from '../../game/useMatch'
 import { t } from '../../i18n'
 import { formatNumber, formatScore } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
 import type { MatchView } from '../../ipc/types'
+import type { BoardProps } from '../registry'
 import { AuctionPanel } from './AuctionPanel'
 import { DiscardPanel } from './DiscardPanel'
-import { HandSummaryPanel } from './HandSummaryPanel'
+import { Summary } from './Summary'
 
-/** The board for one seat: seats, trick, score, trump and hand all come from the view (plan D2).
- *  Exported for the board test: the per-seat number is the one place a score could leak a team. */
-export function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
-  const onTurn =
-    view.phase === 'trump_call' ||
-    view.phase === 'playing' ||
-    view.phase === 'auction' ||
-    view.phase === 'discard'
+/** The seats on a Shelem table: two teams, no hâkem, and the declarer is named in the header. */
+const seatsOf = (view: MatchView): Record<SeatPosition, SeatView> => {
+  const onTurn = view.phase === 'auction' || view.phase === 'discard' || view.phase === 'playing'
   const seat = (side: SeatPosition): SeatView => {
     const turn = onTurn && view.current === side
-    const marker = turn && side === view.you ? t('seat.yourTurn') : ''
     return {
       side,
       name: t(NAME_OF[side]),
       tricks: ofTeam(view.tricks_won, TEAM_OF[side]),
       // The turn ring is the only directional cue and it mirrors with the board (design brief).
       active: turn,
-      mark: view.hakem === side,
-      marker,
+      mark: false,
+      marker: turn && side === view.you ? t('seat.yourTurn') : '',
       own: TEAM_OF[side] === TEAM_OF.south,
     }
   }
@@ -46,14 +40,7 @@ export function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
   }
 }
 
-export interface LegacyBoardProps {
-  match: Match
-  view: MatchView
-  /** AC-51: the shell focuses the pause control on Resume; the board renders it. */
-  pauseRef: RefObject<HTMLButtonElement | null>
-}
-
-export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
+export function Board({ match, view, pauseRef }: BoardProps) {
   const locale = useLocale()
 
   // The exchange's selection (AC-4, AC-16): four of sixteen for the widow, held here because the
@@ -109,21 +96,20 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
   // are not playable and must not sit under the summary as a lone dimmed face.
   const cards = view.phase === 'hand_complete' ? [] : view.your_hand
 
-  // No pill under the hand summary. Hokm has none before its call; Shelem says out loud that trump
-  // is not set until the declarer leads (AC-18), with a shape as well as the words.
+  // No pill under the hand summary. Shelem says out loud that trump is not set until the declarer
+  // leads (AC-18), with a shape as well as the words.
   const trump =
     view.phase === 'hand_complete' ? null : view.trump !== null ? (
       <p className="trump-pill" data-testid="trump-pill">
         <SuitGlyph suit={view.trump} size={16} />
         <span>{t(`suit.${view.trump}`)}</span>
       </p>
-    ) : view.game === 'shelem' ? (
+    ) : (
       <p className="trump-pill trump-pill--unset" data-testid="trump-pill">
         <span className="trump-pill__shape" aria-hidden="true" />
         <span>{t('trump.unset')}</span>
       </p>
-    ) : null
-  const pill = trump
+    )
 
   const auction =
     view.phase === 'auction' ? (
@@ -144,20 +130,19 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         cards: holds ? cards.filter((held) => cardKey(held) !== cardKey(card)) : [...cards, card],
       }
     })
-  const discard =
-    discarding ? (
-      <DiscardPanel
-        chosen={chosen}
-        onUndo={() => setChoice({ hand: exchange, cards: [] })}
-        onConfirm={() => {
-          const [first, second, third, fourth] = chosen
-          if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
-            return
-          }
-          match.act({ type: 'discard', cards: [first, second, third, fourth] })
-        }}
-      />
-    ) : null
+  const discard = discarding ? (
+    <DiscardPanel
+      chosen={chosen}
+      onUndo={() => setChoice({ hand: exchange, cards: [] })}
+      onConfirm={() => {
+        const [first, second, third, fourth] = chosen
+        if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
+          return
+        }
+        match.act({ type: 'discard', cards: [first, second, third, fourth] })
+      }}
+    />
+  ) : null
 
   // The summary waits for the hold: on a hand's last trick the finished frame is still on the
   // table, and putting the panel in the rail mid-hold would shrink the trick row and move the
@@ -168,7 +153,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         <h2 className="hand-panel__title" id="hand-panel-title">
           {t('summary.title')}
         </h2>
-        <HandSummaryPanel hand={summary} myTeam={myTeam} />
+        <Summary hand={summary} myTeam={myTeam} />
         <button
           type="button"
           className="hand-panel__action"
@@ -228,7 +213,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
     >
       <Seats
         seats={seatViews}
-        center={<TrickArea plays={trick} pill={pill} winner={winner} />}
+        center={<TrickArea plays={trick} pill={trump} winner={winner} />}
         rail={
           <>
             {error}
