@@ -636,6 +636,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         row.penalty.map(|points| -(points as i16)),
         "the scores carry over (AC-12)"
     );
+    step(&mut steps, &mut engine, Request::View);
     let mut pasur = step(
         &mut steps,
         &mut engine,
@@ -741,6 +742,11 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 }
             }
             saw_sweep |= !last.sweep.is_empty();
+            assert_eq!(
+                last.sweeper.is_some(),
+                !last.sweep.is_empty(),
+                "sweeper is set exactly when the sweep is non-empty"
+            );
         }
     }
     assert!(

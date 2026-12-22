@@ -29,6 +29,7 @@ interface WireLastAction {
   sur: boolean
   no_sur: 'jack' | 'last' | null
   sweep: WireCard[]
+  sweeper: number | null
   dealt: boolean
 }
 

@@ -508,13 +508,28 @@ describe('engine contract fixture', () => {
       .map((state) => state.last_action)
       .filter(isObject)
     expect(lastActions.length).toBeGreaterThan(0)
-    expect(keysOf(lastActions[0]).join()).toBe('card,dealt,no_sur,seat,sur,sweep,take')
+    expect(keysOf(lastActions[0]).join()).toBe(
+      'card,dealt,no_sur,seat,sur,sweep,sweeper,take',
+    )
     const noSurs = new Set(lastActions.map((action) => action.no_sur))
     expect(noSurs.has(null)).toBe(true)
     expect(noSurs).toEqual(new Set<NoSur | null>([null, 'jack', 'last']))
     expect(lastActions.some((action) => action.sur === true)).toBe(true)
     expect(lastActions.some((action) => action.dealt === true)).toBe(true)
     expect(lastActions.some((action) => Array.isArray(action.sweep) && action.sweep.length > 0)).toBe(true)
+    // `sweeper` names the receiver exactly when the sweep is non-empty, and is null otherwise.
+    expect(
+      lastActions.every(
+        (action) =>
+          (action.sweeper !== null) ===
+          (Array.isArray(action.sweep) && action.sweep.length > 0),
+      ),
+    ).toBe(true)
+    expect(
+      lastActions
+        .filter((action) => action.sweeper !== null)
+        .every((action) => action.sweeper === 0 || action.sweeper === 1),
+    ).toBe(true)
     // `sur` and `no_sur` are exclusive: a clear is either a sur or says why it was not one.
     expect(
       lastActions.every((action) => !(action.sur === true && action.no_sur !== null)),

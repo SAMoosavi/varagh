@@ -296,10 +296,7 @@ mod tests {
         let kh = card(Rank::King, Suit::Hearts);
         assert_eq!(
             options(&[qc, kh, qh], card(Rank::Queen, Suit::Diamonds)),
-            vec![
-                vec![kh].into_iter().filter(|_| false).chain([qc]).collect(),
-                vec![qh]
-            ]
+            vec![vec![qc], vec![qh]]
         );
         assert_eq!(
             options(&[qc, qh], card(Rank::King, Suit::Spades)),

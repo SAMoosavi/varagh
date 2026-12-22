@@ -30,6 +30,8 @@ pub struct LastAction {
     pub sur: bool,
     pub no_sur: Option<NoSur>,
     pub sweep: Vec<Card>,
+    /// Who received the sweep; `Some` exactly when `sweep` is non-empty.
+    pub sweeper: Option<u8>,
     pub dealt: bool,
 }
 

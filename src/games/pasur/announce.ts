@@ -19,23 +19,32 @@ export const seatName = (seat: number, locale: Locale): string =>
 const cardList = (cards: readonly Card[], locale: Locale): string =>
   cards.map((card) => cardName(card, locale)).join(locale === 'fa' ? '، ' : ', ')
 
-/**
- * Who received a deal-end sweep. `last_action.seat` is only the player of the final card; when that
- * card made no capture, the pile delta names the last capturer the engine swept to.
- */
-export const sweeperOf = (
-  action: LastAction,
-  beforePiles: readonly [number, number] | null | undefined,
-  afterPiles: readonly [number, number],
-): number => {
-  if (action.take.length > 0) return action.seat
-  if (beforePiles != null) {
-    for (const seat of [0, 1] as const) {
-      const own = action.seat === seat ? 1 : 0
-      if (afterPiles[seat] - (beforePiles[seat] ?? 0) - own >= action.sweep.length) return seat
-    }
+/** The final card's sweep and/or last-wave no-sur sentence, when the engine named them. */
+const finalConsequences = (action: LastAction | null, locale: Locale): string[] => {
+  if (action === null) return []
+  const lines: string[] = []
+  if (action.no_sur === 'last') {
+    lines.push(
+      fill(
+        'announce.pasurNoSurLast',
+        { name: seatName(action.seat, locale), card: cardName(action.card, locale) },
+        locale,
+      ),
+    )
   }
-  return 1 - action.seat
+  if (action.sweep.length > 0 && action.sweeper !== null) {
+    lines.push(
+      fill(
+        'announce.pasurSweep',
+        {
+          name: seatName(action.sweeper, locale),
+          count: formatNumber(action.sweep.length, locale),
+        },
+        locale,
+      ),
+    )
+  }
+  return lines
 }
 
 /** One Pasur sentence for a view transition, or null when nothing worth saying happened (AC-48). */
@@ -44,19 +53,25 @@ export function announcementOf(previous: View, next: View, locale: Locale): stri
   const after = next.state
   if (before.game !== 'pasur' || after.game !== 'pasur') return null
   const say = (key: Key): string => DICTS[locale][key]
+  const action = after.last_action
 
   if (after.phase === 'match_complete' && before.phase !== 'match_complete') {
     const ours = formatNumber(after.scores[0], locale)
     const theirs = formatNumber(after.scores[1], locale)
-    if (after.winner === 0) return fill('announce.pasurMatchWon', { ours, theirs }, locale)
-    if (after.winner === 1) return fill('announce.pasurMatchLost', { theirs, ours }, locale)
-    return null
+    const result =
+      after.winner === 0
+        ? fill('announce.pasurMatchWon', { ours, theirs }, locale)
+        : after.winner === 1
+          ? fill('announce.pasurMatchLost', { theirs, ours }, locale)
+          : null
+    if (result === null) return null
+    return [result, ...finalConsequences(action, locale)].join(' ')
   }
 
   if (after.phase === 'deal_complete' && before.phase !== 'deal_complete') {
     const deal = after.last_deal
     if (deal === null) return null
-    return fill(
+    const sentence = fill(
       'announce.pasurDeal',
       {
         ours: formatNumber(deal.scores[0].total, locale),
@@ -66,20 +81,20 @@ export function announcementOf(previous: View, next: View, locale: Locale): stri
       },
       locale,
     )
+    return [sentence, ...finalConsequences(action, locale)].join(' ')
   }
 
-  const action = after.last_action
   if (action !== null && next.seq > previous.seq) {
     const who = seatName(action.seat, locale)
     const card = cardName(action.card, locale)
     if (action.sur) return fill('announce.pasurSur', { name: who, card }, locale)
     if (action.no_sur === 'jack') return fill('announce.pasurNoSurJack', { name: who, card }, locale)
     if (action.no_sur === 'last') return fill('announce.pasurNoSurLast', { name: who, card }, locale)
-    if (action.sweep.length > 0) {
+    if (action.sweep.length > 0 && action.sweeper !== null) {
       return fill(
         'announce.pasurSweep',
         {
-          name: seatName(sweeperOf(action, before.pile_counts, after.pile_counts), locale),
+          name: seatName(action.sweeper, locale),
           count: formatNumber(action.sweep.length, locale),
         },
         locale,

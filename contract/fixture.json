@@ -37741,6 +37741,166 @@
   },
   {
     "request": {
+      "type": "view"
+    },
+    "response": {
+      "view": {
+        "seq": 57,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "bidel",
+          "phase": "passing",
+          "target": 100,
+          "hand_no": 2,
+          "dealer": "north",
+          "current": "south",
+          "trick": null,
+          "last_trick": null,
+          "your_hand": [
+            {
+              "rank": "2",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            },
+            {
+              "rank": "J",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "K",
+              "suit": "hearts"
+            },
+            {
+              "rank": "J",
+              "suit": "clubs"
+            },
+            {
+              "rank": "6",
+              "suit": "clubs"
+            },
+            {
+              "rank": "5",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "clubs"
+            },
+            {
+              "rank": "5",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [
+            {
+              "rank": "2",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            },
+            {
+              "rank": "J",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "K",
+              "suit": "hearts"
+            },
+            {
+              "rank": "J",
+              "suit": "clubs"
+            },
+            {
+              "rank": "6",
+              "suit": "clubs"
+            },
+            {
+              "rank": "5",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "clubs"
+            },
+            {
+              "rank": "5",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "diamonds"
+            }
+          ],
+          "hand_counts": [
+            13,
+            13,
+            13,
+            13
+          ],
+          "last_hand": {
+            "hand_no": 1,
+            "next_dealer": "north",
+            "bidel": {
+              "penalty": [
+                6,
+                14,
+                0,
+                6
+              ],
+              "moon": null
+            }
+          },
+          "penalties": [
+            -6,
+            -14,
+            0,
+            -6
+          ],
+          "bidel_winner": null,
+          "hearts_broken": false,
+          "first_trick": true,
+          "pass_direction": "left"
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
       "type": "start_match",
       "game": "pasur",
       "seed": 5,
@@ -37967,6 +38127,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38052,6 +38213,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38182,6 +38344,7 @@
             "sur": true,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38262,6 +38425,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38330,6 +38494,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38443,6 +38608,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38527,6 +38693,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38599,6 +38766,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38709,6 +38877,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38796,6 +38965,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -38871,6 +39041,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39027,6 +39198,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": true
           },
           "last_deal": null,
@@ -39135,6 +39307,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39231,6 +39404,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39391,6 +39565,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39495,6 +39670,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39587,6 +39763,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39734,6 +39911,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39844,6 +40022,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -39937,6 +40116,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40068,6 +40248,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40173,6 +40354,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40261,6 +40443,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40461,6 +40644,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": true
           },
           "last_deal": null,
@@ -40571,6 +40755,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40664,6 +40849,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40811,6 +40997,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40907,6 +41094,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -40991,6 +41179,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41127,6 +41316,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41219,6 +41409,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41299,6 +41490,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41417,6 +41609,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41512,6 +41705,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41595,6 +41789,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -41966,6 +42161,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": true
           },
           "last_deal": null,
@@ -42088,6 +42284,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42189,6 +42386,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42379,6 +42577,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42481,6 +42680,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42566,6 +42766,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42703,6 +42904,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42791,6 +42993,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42867,6 +43070,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -42986,6 +43190,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43079,6 +43284,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43155,6 +43361,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43344,6 +43551,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": true
           },
           "last_deal": null,
@@ -43442,6 +43650,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43523,6 +43732,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43681,6 +43891,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43775,6 +43986,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43852,6 +44064,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -43982,6 +44195,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44079,6 +44293,7 @@
             "sur": false,
             "no_sur": "jack",
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44151,6 +44366,7 @@
             "sur": false,
             "no_sur": "jack",
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44249,6 +44465,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44324,6 +44541,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44387,6 +44605,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44556,6 +44775,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": true
           },
           "last_deal": null,
@@ -44654,6 +44874,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44735,6 +44956,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44877,6 +45099,7 @@
             "sur": false,
             "no_sur": "jack",
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -44957,6 +45180,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45025,6 +45249,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45144,6 +45369,7 @@
             "sur": false,
             "no_sur": "last",
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45220,6 +45446,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45284,6 +45511,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45392,6 +45620,7 @@
             "sur": false,
             "no_sur": "last",
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45463,6 +45692,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45522,6 +45752,7 @@
             "sur": false,
             "no_sur": null,
             "sweep": [],
+            "sweeper": null,
             "dealt": false
           },
           "last_deal": null,
@@ -45611,6 +45842,7 @@
                 "suit": "diamonds"
               }
             ],
+            "sweeper": 1,
             "dealt": false
           },
           "last_deal": {

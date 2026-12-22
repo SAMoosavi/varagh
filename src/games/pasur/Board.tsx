@@ -1,3 +1,4 @@
+import './pasur.css'
 import { useEffect, useRef, useState } from 'react'
 import {
   cardKey,
@@ -12,7 +13,7 @@ import { t, type Locale } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
 import type { BoardProps, LegalMove, PasurState } from '../registry'
-import { seatName, sweeperOf } from './announce'
+import { seatName } from './announce'
 import { DealSummaryPanel } from './Summary'
 
 const fillNotice = (template: string, params: Record<string, string>): string =>
@@ -66,32 +67,11 @@ function SeatStats({
   )
 }
 
-interface Tracked {
-  seq: number
-  before: [number, number] | undefined
-  piles: [number, number]
-}
-
 function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: PasurState }) {
   const locale = useLocale()
   const [pending, setPending] = useState<Pending | null>(null)
   const activePending = pending !== null && pending.seq === view.seq ? pending : null
   const firstOption = useRef<HTMLButtonElement>(null)
-
-  // Previous pile counts, so a deal-end sweep can name the seat that received it. A new match
-  // starts at seq 0, so the old match's counts never leak into its first view.
-  const [tracked, setTracked] = useState<Tracked>({
-    seq: -1,
-    before: undefined,
-    piles: [0, 0],
-  })
-  let beforePiles: [number, number] | undefined
-  if (tracked.seq !== view.seq) {
-    beforePiles = view.seq === 0 ? undefined : tracked.piles
-    setTracked({ seq: view.seq, before: beforePiles, piles: state.pile_counts })
-  } else {
-    beforePiles = tracked.before
-  }
 
   useEffect(() => {
     if (activePending !== null) firstOption.current?.focus()
@@ -134,11 +114,11 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
     }
     if (action.no_sur === 'jack') notices.push(t('pasur.noSurJack'))
     if (action.no_sur === 'last') notices.push(t('pasur.noSurLast'))
-    if (action.sweep.length > 0) {
+    if (action.sweep.length > 0 && action.sweeper !== null) {
       notices.push(
         fillNotice(t('pasur.sweep'), {
           count: formatNumber(action.sweep.length, locale),
-          name: seatName(sweeperOf(action, beforePiles, state.pile_counts), locale),
+          name: seatName(action.sweeper, locale),
         }),
       )
     }

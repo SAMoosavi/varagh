@@ -1,3 +1,4 @@
+import './pasur.css'
 import { t } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'

@@ -6,7 +6,7 @@ import type { View } from '../ipc/types'
 // Board and announce reach i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { announcementOf, sweeperOf } = await import('../games/pasur/announce')
+const { announcementOf } = await import('../games/pasur/announce')
 const { optionsFor } = await import('../games/pasur/Board')
 
 const C = (rank: Card['rank'], suit: Card['suit']): Card => ({ rank, suit })
@@ -45,6 +45,7 @@ const action = (over: Partial<LastAction> = {}): LastAction => ({
   sur: false,
   no_sur: null,
   sweep: [],
+  sweeper: null,
   dealt: false,
   ...over,
 })
@@ -97,13 +98,33 @@ describe('Pasur helpers', () => {
     expect(optionsFor(state, C('A', 'hearts'))).toEqual([])
   })
 
-  it('names the sweep receiver from the capture or the pile delta, never the final card alone', () => {
-    expect(sweeperOf(action({ seat: 1, take: [C('6', 'clubs')] }), [0, 0], [0, 2])).toBe(1)
-    // Seat 1 put down the last card; the sweep went to seat 0 (delta 3 on seat 0).
-    expect(sweeperOf(action({ seat: 1 }), [10, 20], [13, 20])).toBe(0)
-    // Seat 0 put down the last card; the sweep went to seat 1 (delta 3 on seat 1).
-    expect(sweeperOf(action({ seat: 0 }), [10, 20], [10, 23])).toBe(1)
-    expect(sweeperOf(action({ seat: 0 }), undefined, [10, 20])).toBe(1)
+  it('announces a sweep to the seat the engine named, and stays quiet with nothing swept', () => {
+    const swept = (sweeper: number | null) =>
+      view(
+        {
+          current: 1,
+          last_action: action({
+            seat: 0,
+            sweep: [C('2', 'clubs'), C('8', 'diamonds'), C('5', 'clubs')],
+            sweeper,
+          }),
+        },
+        2,
+      )
+    // The actor played the final card and receives the sweep itself.
+    expect(announcementOf(view({ current: 1 }), swept(0), 'en')).toBe(
+      'Table swept to You: 3 cards.',
+    )
+    // The opponent received the sweep.
+    expect(announcementOf(view({ current: 1 }), swept(1), 'en')).toBe(
+      'Table swept to Opponent: 3 cards.',
+    )
+    // An empty table/sweep is a no-op: never guess the other seat.
+    const empty = view(
+      { current: 1, last_action: action({ seat: 0, sweep: [], sweeper: null }) },
+      2,
+    )
+    expect(announcementOf(view({ current: 1 }), empty, 'en')).toBeNull()
   })
 
   it('announces the sur and both no-sur reasons with the card and seat named', () => {
@@ -146,5 +167,60 @@ describe('Pasur helpers', () => {
     expect(announcementOf(view(), lost, 'en')).toBe('Match over: the opponent won, 73 to 7.')
 
     expect(announcementOf(view({ current: 1 }), view({ current: 0 }, 2), 'en')).toBe('Your turn.')
+  })
+
+  it('announces the final action on a deal end and a match end', () => {
+    const sweepAction = action({
+      seat: 0,
+      sweep: [C('2', 'clubs'), C('8', 'diamonds'), C('5', 'clubs')],
+      sweeper: 1,
+    })
+    const dealEnd = view(
+      {
+        phase: 'deal_complete',
+        scores: [1, 24],
+        last_deal: deal(),
+        last_action: sweepAction,
+      },
+      2,
+    )
+    expect(announcementOf(view(), dealEnd, 'en')).toBe(
+      'Deal over: 1 to 24. Match: 1 to 24. Table swept to Opponent: 3 cards.',
+    )
+    expect(announcementOf(view(), dealEnd, 'fa')).toBe(
+      'دست تمام شد: ۱ به ۲۴. مسابقه: ۱ به ۲۴. میز به حریف جارو شد: ۳ ورق.',
+    )
+
+    const lastNoSur = action({
+      seat: 0,
+      card: C('K', 'spades'),
+      take: [C('2', 'clubs')],
+      no_sur: 'last',
+    })
+    const noSurDealEnd = view(
+      {
+        phase: 'deal_complete',
+        scores: [1, 24],
+        last_deal: deal(),
+        last_action: lastNoSur,
+      },
+      2,
+    )
+    expect(announcementOf(view(), noSurDealEnd, 'en')).toBe(
+      'Deal over: 1 to 24. Match: 1 to 24. You cleared the table with King of Spades on the last wave — no sur.',
+    )
+
+    const matchEnd = view(
+      {
+        phase: 'match_complete',
+        winner: 0,
+        scores: [62, 40],
+        last_action: sweepAction,
+      },
+      2,
+    )
+    expect(announcementOf(view(), matchEnd, 'en')).toBe(
+      'Match over: you won, 62 to 40. Table swept to Opponent: 3 cards.',
+    )
   })
 })

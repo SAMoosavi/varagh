@@ -227,6 +227,7 @@ export interface LastAction {
   sur: boolean
   no_sur: NoSur | null
   sweep: Card[]
+  sweeper: number | null
   dealt: boolean
 }
 

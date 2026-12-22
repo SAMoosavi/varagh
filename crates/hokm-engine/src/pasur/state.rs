@@ -177,6 +177,7 @@ impl GameState {
 
         self.current = 1 - seat;
         let mut sweep = Vec::new();
+        let mut sweeper = None;
         let mut dealt = false;
         if self.hands.iter().all(Vec::is_empty) {
             if !self.deck.is_empty() {
@@ -189,6 +190,7 @@ impl GameState {
                         sweep = self.table.clone();
                         self.caps[usize::from(capturer) % SEATS].extend(sweep.iter().copied());
                         self.table.clear();
+                        sweeper = Some(capturer);
                     }
                 }
                 self.finish_deal();
@@ -201,6 +203,7 @@ impl GameState {
             sur,
             no_sur,
             sweep,
+            sweeper,
             dealt,
         });
         Ok(())
@@ -457,6 +460,11 @@ mod tests {
             )
             .expect("the single take is automatic");
         assert_eq!(state.caps[0], vec![six, five]);
+        assert_eq!(
+            state.last_action.as_ref().and_then(|action| action.sweeper),
+            None,
+            "a mid-deal take sweeps nothing"
+        );
 
         let seven = card(Rank::Seven, Suit::Clubs);
         let table_two = card(Rank::Two, Suit::Clubs);
@@ -663,6 +671,7 @@ mod tests {
             vec![table_two, table_eight, last_six],
             "the remainder goes to the last capturer"
         );
+        assert_eq!(action.sweeper, Some(0), "the receiver is on the wire");
         assert!(!action.sur);
         assert_eq!(state.surs, [0, 0], "a sweep is never a sur");
         assert!(state.table.is_empty());
@@ -671,6 +680,92 @@ mod tests {
             vec![table_two, table_eight, last_six],
             "the swept cards are in the capturer's pile"
         );
+        assert_eq!(state.phase, Phase::DealComplete);
+    }
+
+    #[test]
+    fn sweep_names_the_actor_or_the_opponent_whichever_last_captured() {
+        let last_six = card(Rank::Six, Suit::Clubs);
+        let table_two = card(Rank::Two, Suit::Clubs);
+        let table_eight = card(Rank::Eight, Suit::Diamonds);
+
+        // The actor (seat 0) plays the final card and also holds last_cap: [10, 20] -> [13, 20].
+        let mut state = staged(vec![table_two, table_eight], vec![last_six], vec![], vec![]);
+        state.caps = [
+            vec![card(Rank::Four, Suit::Hearts); 10],
+            vec![card(Rank::Five, Suit::Spades); 20],
+        ];
+        state.last_cap = Some(0);
+        state
+            .act(
+                state.seq,
+                Action::PlayCard {
+                    card: last_six,
+                    take: vec![],
+                },
+            )
+            .expect("last card places");
+        let action = state.last_action.clone().expect("last action");
+        assert_eq!(action.sweeper, Some(0), "the actor received the sweep");
+        assert_eq!(action.sweep.len(), 3);
+        assert_eq!(
+            (state.caps[0].len(), state.caps[1].len()),
+            (13, 20),
+            "the sweep goes to the actor's pile"
+        );
+
+        // Seat 0 plays the final card, but seat 1 was the last capturer: [10, 20] -> [10, 23].
+        let mut state = staged(vec![table_two, table_eight], vec![last_six], vec![], vec![]);
+        state.caps = [
+            vec![card(Rank::Four, Suit::Hearts); 10],
+            vec![card(Rank::Five, Suit::Spades); 20],
+        ];
+        state.last_cap = Some(1);
+        state
+            .act(
+                state.seq,
+                Action::PlayCard {
+                    card: last_six,
+                    take: vec![],
+                },
+            )
+            .expect("last card places");
+        let action = state.last_action.clone().expect("last action");
+        assert_eq!(
+            action.sweeper,
+            Some(1),
+            "the sweep goes to the last capturer"
+        );
+        assert_eq!(action.sweep.len(), 3);
+        assert_eq!(
+            (state.caps[0].len(), state.caps[1].len()),
+            (10, 23),
+            "the sweep goes to the opponent's pile"
+        );
+    }
+
+    #[test]
+    fn an_empty_table_has_no_sweep_and_no_sweeper() {
+        let ace = card(Rank::Ace, Suit::Hearts);
+        let ten = card(Rank::Ten, Suit::Clubs);
+        let mut state = staged(vec![ace], vec![ten], vec![], vec![]);
+        state.last_cap = Some(1);
+        state
+            .act(
+                state.seq,
+                Action::PlayCard {
+                    card: ten,
+                    take: vec![ace],
+                },
+            )
+            .expect("last card clears the table");
+        let action = state.last_action.clone().expect("last action");
+        assert!(action.sweep.is_empty());
+        assert_eq!(
+            action.sweeper, None,
+            "nothing was swept, so nobody is named"
+        );
+        assert_eq!(action.no_sur, Some(NoSur::Last));
         assert_eq!(state.phase, Phase::DealComplete);
     }
 
