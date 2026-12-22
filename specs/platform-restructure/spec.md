@@ -186,8 +186,12 @@ out cheaply.
 5. Any card game, including **non-trick** and **solitaire**, is in scope. Chogan's 17 card games are the
    roster (see Roster); Pasur is the first real one and is no longer a deleted spike.
 6. A reviewed Pasur **ships** rather than being deleted, so AC-4 was revised accordingly.
+7. **T8 Pasur match shape (2026-12-22): first to 62.** Deal scores accumulate (clubs majority 7, 10♦
+   3, 2♣ 2, each ace 1, each jack 1, each sur 5); after a deal, if either seat has 62 or more the
+   match ends and the higher total wins; level totals play another deal. The first player alternates
+   each deal; the local human starts deal 1. Chogan's engine is a single deal and is the rules
+   reference for the deal itself, not for the match end.
 
-Decision log: 2026-12-15 — scope fixed to per-game contract + board, incremental, one game per release;
-non-trick and solitaire games in scope; Bidel's score correction separate and first; Chogan's structure
-adopted, its implementation not; rules out of scope because they are already isolated.
+Decision log: 2026-12-22 — Pasur match ends at 62 (higher total wins; tie plays another deal), local
+human leads deal 1 and first alternates each deal.
 
