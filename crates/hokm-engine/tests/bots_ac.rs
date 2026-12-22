@@ -3,11 +3,11 @@
 
 use std::process::Command;
 
-use hokm_engine::api::{bot_turn, think_ms, Action, Difficulty, Engine, Game, Phase, Request};
-use hokm_engine::bot::for_level;
+use hokm_engine::api::{think_ms, Difficulty, Engine, Game, Phase, Request};
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::Seat;
-use hokm_engine::hokm::GameState;
+use hokm_engine::hokm::bot::for_level;
+use hokm_engine::hokm::{Action, GameState};
 use hokm_engine::rng::Rng;
 
 const LEVELS: [Difficulty; 3] = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard];
@@ -128,10 +128,11 @@ fn rejected_decisions(seed: u64, level: Difficulty) -> u32 {
             break;
         }
         let seat = view.current;
-        let Some(turn) = bot_turn(&state, seat, level) else {
+        let Some(turn) = state.bot_turn(seat, level) else {
             return rejected + 1;
         };
-        if state.act(view.seq, turn.action).is_err() {
+        let action = Action::try_from(turn.action).expect("a Hokm bot returns a Hokm action");
+        if state.act(view.seq, action).is_err() {
             rejected += 1;
         }
     }
@@ -199,9 +200,12 @@ fn ac31_observation_json_has_only_own_hand() {
             state.played().len(),
             "one seat field per played card, plus the observer's own seat"
         );
-        let turn = bot_turn(&state, seat, Difficulty::Hard).expect("a decision is offered");
+        let turn = state
+            .bot_turn(seat, Difficulty::Hard)
+            .expect("a decision is offered");
+        let action = Action::try_from(turn.action).expect("a Hokm bot returns a Hokm action");
         state
-            .act(state.view(seat).seq, turn.action)
+            .act(state.view(seat).seq, action)
             .expect("legal decision");
     }
 }

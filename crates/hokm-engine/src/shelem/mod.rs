@@ -3,6 +3,7 @@
 //! T4 completes the game: scoring (the bid is a floor, a slam pays 330), the full hand summary,
 //! dealer rotation and the 1200-point match (AC-21…AC-28). T10 adds the bidding bots.
 
+pub mod bot;
 pub mod deal;
 pub mod scoring;
 pub mod state;

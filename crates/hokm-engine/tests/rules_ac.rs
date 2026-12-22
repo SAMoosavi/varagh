@@ -251,10 +251,10 @@ fn ac28_a_seed_plus_the_deal_is_reproducible_end_to_end() {
 // --- T7: Hokm state machine (deal, trump, play, hand end, rotation) -------------------------
 
 use hokm_engine::api::{
-    Action, BotObservation, Difficulty, Engine, EngineError, Game, Phase, Request,
+    Action as WireAction, Difficulty, Engine, EngineError, Game, Phase, Request,
 };
-use hokm_engine::hokm::{GameState, TRICKS_TO_WIN_HAND};
-use hokm_engine::MATCH_TARGET;
+use hokm_engine::hokm::bot::Observation;
+use hokm_engine::hokm::{Action, GameState, MATCH_TARGET, TRICKS_TO_WIN_HAND};
 use std::collections::BTreeSet;
 
 fn new_state(seed: u64) -> GameState {
@@ -623,7 +623,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
         assert_eq!(
             engine.handle(Request::Act {
                 seq: stale,
-                action: Action::CallTrump { suit: Suit::Clubs },
+                action: WireAction::CallTrump { suit: Suit::Clubs },
             }),
             Err(EngineError::StaleSeq)
         );
@@ -637,7 +637,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
     let called = engine
         .handle(Request::Act {
             seq: 0,
-            action: Action::CallTrump { suit: Suit::Clubs },
+            action: WireAction::CallTrump { suit: Suit::Clubs },
         })
         .expect("accepted");
     assert_eq!(called.view.seq, 1, "only an accepted action bumps seq");
@@ -645,7 +645,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
     assert_eq!(
         engine.handle(Request::Act {
             seq: 1,
-            action: Action::CallTrump { suit: Suit::Hearts },
+            action: WireAction::CallTrump { suit: Suit::Hearts },
         }),
         Err(EngineError::WrongPhase)
     );
@@ -741,7 +741,7 @@ fn ac28_the_same_seed_and_actions_are_byte_identical_over_a_full_hand() {
                 let response = engine
                     .handle(Request::Act {
                         seq,
-                        action: *action,
+                        action: (*action).into(),
                     })
                     .expect("the script is legal");
                 seq = response.view.seq;
@@ -807,7 +807,7 @@ fn ac31_an_observation_holds_one_seats_cards_and_only_public_history() {
     }
 
     // The observation type is the only way a policy sees state, and it is not a `GameState`.
-    let observation: BotObservation<'_> = state.observe(observer);
+    let observation: Observation<'_> = state.observe(observer);
     assert_eq!(json_of(&observation), text);
 }
 
@@ -851,8 +851,8 @@ fn ac20_a_played_hand_scores_one_point_and_records_its_summary() {
 
 #[test]
 fn ac20_the_kot_label_is_kot_by_the_hakem_and_hakem_koti_against() {
-    use hokm_engine::api::Kot;
     use hokm_engine::hokm::scoring::score_hand;
+    use hokm_engine::hokm::Kot;
 
     let hakem = Team::A;
     assert_eq!(

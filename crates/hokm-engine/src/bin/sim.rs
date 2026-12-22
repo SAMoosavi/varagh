@@ -17,13 +17,12 @@ use std::fs;
 use serde::Serialize;
 
 use hokm_engine::api::{
-    bot_turn, Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView,
-    Phase,
+    Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView, Phase,
 };
 use hokm_engine::bidel;
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::{Seat, SEATS};
-use hokm_engine::hokm::{deal, GameState, TRICKS_TO_WIN_HAND};
+use hokm_engine::hokm::{self, sim::Row, GameState};
 use hokm_engine::shelem;
 
 /// FNV-1a 64: the deal fingerprint, stable across platforms and versions.
@@ -71,15 +70,6 @@ impl Default for Args {
             record: None,
         }
     }
-}
-
-struct Row {
-    name: String,
-    games: u64,
-    /// Wins by level: `[first named, second named]`.
-    wins: [u64; 2],
-    illegal: u64,
-    deal_hash: u64,
 }
 
 /// A Shelem pairing's row (AC-30): the hand win rate, plus the contract each level took and made.
@@ -134,7 +124,9 @@ fn main() {
             let rows: Vec<Row> = args
                 .pairings
                 .iter()
-                .map(|&(first, second)| play_pairing(args.seed, args.deals, first, second))
+                .map(|&(first, second)| {
+                    hokm::sim::play_pairing(args.seed, args.deals, first, second)
+                })
                 .collect();
             println!("varagh hokm sim");
             println!("deals {}", args.deals);
@@ -165,65 +157,6 @@ fn main() {
             print_bidel_table(&rows);
         }
     }
-}
-
-fn play_pairing(seed: u64, deals: u64, first: Difficulty, second: Difficulty) -> Row {
-    let mut wins = [0u64; 2];
-    let mut illegal = 0u64;
-    let mut hash = FNV_OFFSET;
-    for index in 0..deals {
-        let deal_seed = seed.wrapping_add(index);
-        // The same deal twice, sides swapped: a deal that favours a seat favours each level once.
-        for levels in [[first, second], [second, first]] {
-            let (winner, bad) = play_hand(deal_seed, levels);
-            illegal += bad;
-            if let Some(team) = winner {
-                wins[usize::from(levels[team] == second)] += 1;
-            }
-        }
-        hash = hash_deal(hash, deal_seed);
-    }
-    Row {
-        name: format!("{}:{}", label(first), label(second)),
-        games: deals.saturating_mul(2),
-        wins,
-        illegal,
-        deal_hash: hash,
-    }
-}
-
-/// Plays one hand with the seats on each team driven by their level; returns the winning team and
-/// how many decisions the engine rejected (a policy bug, so the count must stay 0 — AC-26).
-fn play_hand(deal_seed: u64, levels: [Difficulty; 2]) -> (Option<usize>, u64) {
-    // The match-level difficulty is a label only; each decision is passed its own seat's level.
-    let mut state = GameState::new_match(Some(deal_seed), levels[0]);
-    let mut illegal = 0;
-    loop {
-        let view = state.view(Seat::South);
-        match view.phase {
-            Phase::TrumpCall | Phase::Playing => {
-                let seat = view.current;
-                let Some(turn) = bot_turn(&state, seat, levels[seat.team().index()]) else {
-                    illegal += 1; // no decision offered on a seat that is on turn
-                    break;
-                };
-                if state.act(view.seq, turn.action).is_err() {
-                    illegal += 1;
-                    break;
-                }
-            }
-            // One deal = one hand; the next hand belongs to a different deal. Hokm never enters the
-            // Shelem or Bidel phases (the other sims are T10 and T7), but the shared enum can.
-            Phase::HandComplete | Phase::MatchComplete => break,
-            Phase::Auction | Phase::Passing | Phase::Discard => break,
-        }
-    }
-    let view = state.view(Seat::South);
-    let winner = view
-        .tricks_won
-        .iter()
-        .position(|tricks| *tricks >= TRICKS_TO_WIN_HAND);
-    (winner, illegal)
 }
 
 /// Plays one Shelem hand per deal: the auction, the exchange and the thirteen tricks, all bot.
@@ -316,7 +249,7 @@ fn play_shelem_pairing(seed: u64, deals: u64, first: Difficulty, second: Difficu
                 }
             }
         }
-        row.deal_hash = hash_deal(row.deal_hash, deal_seed);
+        row.deal_hash = hokm::sim::hash_deal(row.deal_hash, deal_seed);
     }
     row
 }
@@ -360,17 +293,6 @@ fn print_shelem_table(rows: &[ShelemRow]) {
             row.deal_hash,
         );
     }
-}
-
-fn hash_deal(hash: u64, deal_seed: u64) -> u64 {
-    let mut hash = hash;
-    for Card { rank, suit } in deal::deck_for(deal_seed, 1) {
-        for byte in [rank as u8, suit as u8] {
-            hash ^= u64::from(byte);
-            hash = hash.wrapping_mul(FNV_PRIME);
-        }
-    }
-    hash
 }
 
 /// Wilson score interval for `wins / games` at 95%. The normal approximation fails exactly where
@@ -651,7 +573,9 @@ impl Any {
 
     fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
         match self {
-            Self::Hokm(state) => state.act(seq, action),
+            Self::Hokm(state) => {
+                hokm::Action::try_from(action).and_then(|action| state.act(seq, action))
+            }
             Self::Shelem(state) => {
                 shelem::Action::try_from(action).and_then(|action| state.act(seq, action))
             }
@@ -663,7 +587,7 @@ impl Any {
 
     fn bot(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
-            Self::Hokm(state) => bot_turn(state, seat, level),
+            Self::Hokm(state) => state.bot_turn(seat, level),
             Self::Shelem(state) => state.bot_turn(seat, level),
             Self::Bidel(state) => state.bot_turn(seat, level),
         }

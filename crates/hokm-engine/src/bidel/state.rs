@@ -372,8 +372,8 @@ impl GameState {
 
     /// Everything a Bidel policy may see: its own hand and the public table (AC-15). The three other
     /// hands have no field here, so a policy cannot read one even deliberately.
-    pub fn observe(&self, seat: Seat) -> crate::bot::bidel::Observation<'_> {
-        crate::bot::bidel::Observation {
+    pub fn observe(&self, seat: Seat) -> crate::bidel::bot::Observation<'_> {
+        crate::bidel::bot::Observation {
             seat,
             hand: &self.hands[seat as usize],
             tricks: &self.tricks,
@@ -390,7 +390,7 @@ impl GameState {
             return None;
         }
         let observation = self.observe(seat);
-        let policy = crate::bot::bidel::for_level(level);
+        let policy = crate::bidel::bot::for_level(level);
         // Derived from `(seed, seq, seat)`, never advanced: polling twice returns the same move.
         let mut rng = Rng::derive(self.seed, view.seq, seat);
         let action = match view.phase {

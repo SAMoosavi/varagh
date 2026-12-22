@@ -8,13 +8,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{
-    BotObservation, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase, TrickView,
-};
+use crate::api::{BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase, TrickView};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team, SEATS};
 use crate::core::trick::{is_legal, legal_cards, PlayedCard, Trick};
 use crate::rng::Rng;
+use crate::shelem::bot::Observation;
 use crate::shelem::deal::{self, Hands};
 use crate::shelem::scoring::{self, card_points};
 use crate::shelem::view::{AuctionView, Bid, ShelemHand};
@@ -471,8 +470,8 @@ impl GameState {
 
     /// Everything a policy may see: its own hand plus public information (AC-31, plan D3). The
     /// widow and the discard have no field here, so a policy cannot read them even deliberately.
-    pub fn observe(&self, seat: Seat) -> BotObservation<'_> {
-        BotObservation {
+    pub fn observe(&self, seat: Seat) -> Observation<'_> {
+        Observation {
             seat,
             hand: &self.hands[seat as usize],
             trick: self.trick_view(),
@@ -494,7 +493,7 @@ impl GameState {
             return None;
         }
         let observation = self.observe(seat);
-        let policy = crate::bot::for_level(level);
+        let policy = crate::shelem::bot::for_level(level);
         let mut rng = Rng::derive(self.seed, view.seq, seat);
         let action = match view.phase {
             Phase::Auction => {
@@ -584,7 +583,7 @@ mod tests {
     }
 
     /// AC-31: a decision sees its own seat's cards and public history only. The widow, another
-    /// seat's hand and the discarded cards have no field in `BotObservation`, so this asserts the
+    /// seat's hand and the discarded cards have no field in `Observation`, so this asserts the
     /// half that could regress: what an observation carries is exactly what everyone can see.
     #[test]
     fn ac31_the_observation_carries_only_public_information() {
@@ -718,7 +717,7 @@ mod match_tests {
         let state = GameState::new_match(Some(1), Difficulty::Normal);
         assert_eq!(state.target, 1200);
         assert_eq!(state.target, crate::shelem::MATCH_TARGET);
-        assert_eq!(crate::MATCH_TARGET, 7, "Hokm's target is independent");
+        assert_eq!(crate::hokm::MATCH_TARGET, 7, "Hokm's target is independent");
     }
 
     #[test]

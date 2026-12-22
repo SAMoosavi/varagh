@@ -9,6 +9,3 @@ pub mod games;
 pub mod hokm;
 pub mod rng;
 pub mod shelem;
-
-/// First team to this many points wins a Hokm match (AC-24).
-pub const MATCH_TARGET: u8 = 7;

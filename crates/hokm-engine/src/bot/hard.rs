@@ -5,13 +5,12 @@
 //! supersedes it as the level: the count is the rollout policy and the trump call, and the search
 //! is what makes "hard" measurably harder.
 
-use crate::api::BotObservation;
 use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
 
 use super::{
     cheapness, current_winner, is_leading, lowest, name_trump, shortest_suit_highest, strength,
-    suit_lengths, wins_with,
+    suit_lengths, wins_with, Sight,
 };
 
 /// `voids[seat][suit]`: that seat discarded when `suit` was led, so it cannot follow it.
@@ -22,13 +21,13 @@ pub(crate) type Voids = [[bool; 4]; 4];
 pub(crate) struct Counter;
 
 impl Counter {
-    pub(crate) fn call_trump(&self, obs: &BotObservation<'_>) -> Suit {
-        let lengths = suit_lengths(obs.hand);
+    pub(crate) fn call_trump<O: Sight + ?Sized>(&self, obs: &O) -> Suit {
+        let lengths = suit_lengths(obs.hand());
         Suit::ALL
             .into_iter()
             .max_by_key(|suit| {
                 let quality: u16 = obs
-                    .hand
+                    .hand()
                     .iter()
                     .filter(|card| card.suit == *suit)
                     .map(|card| u16::from(strength(*card)))
@@ -43,12 +42,12 @@ impl Counter {
     }
 
     /// `None` only when the seat holds no legal card, which cannot happen in play (AC-23).
-    pub(crate) fn choose(&self, obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
+    pub(crate) fn choose<O: Sight + ?Sized>(&self, obs: &O, legal: &[Card]) -> Option<Card> {
         self.pick(obs, legal)
     }
 
-    fn pick(&self, obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
-        let trump = obs.trump;
+    fn pick<O: Sight + ?Sized>(&self, obs: &O, legal: &[Card]) -> Option<Card> {
+        let trump = obs.trump();
         // The declarer's opening lead names the trump (AC-19), so it is a suit choice, not a trick.
         if trump.is_none() {
             return name_trump(obs, legal);
@@ -57,7 +56,7 @@ impl Counter {
             return lead(obs, legal, &voids(obs), trumps_unseen(obs));
         }
         // The partner holds the trick: do not overtake it, shed the cheapest card.
-        if current_winner(obs).is_some_and(|winner| winner.team() == obs.seat.team()) {
+        if current_winner(obs).is_some_and(|winner| winner.team() == obs.seat().team()) {
             return lowest(legal, trump);
         }
         // Opponents hold it: take it with the cheapest winning card, a low card before a trump.
@@ -70,8 +69,8 @@ impl Counter {
     }
 }
 
-fn lead(obs: &BotObservation<'_>, legal: &[Card], voids: &Voids, unseen: u8) -> Option<Card> {
-    let trump = obs.trump;
+fn lead<O: Sight + ?Sized>(obs: &O, legal: &[Card], voids: &Voids, unseen: u8) -> Option<Card> {
+    let trump = obs.trump();
     // 1. Cash a boss nobody can ruff: only a trump could take it from us.
     if let Some(card) = legal
         .iter()
@@ -97,8 +96,8 @@ fn lead(obs: &BotObservation<'_>, legal: &[Card], voids: &Voids, unseen: u8) -> 
 }
 
 /// A low card of a suit the partner has shown out of, while trumps are still unseen.
-fn partner_ruff(
-    obs: &BotObservation<'_>,
+fn partner_ruff<O: Sight + ?Sized>(
+    obs: &O,
     legal: &[Card],
     voids: &Voids,
     unseen: u8,
@@ -106,24 +105,24 @@ fn partner_ruff(
     if unseen == 0 {
         return None;
     }
-    let partner = obs.seat.partner();
+    let partner = obs.seat().partner();
     legal
         .iter()
         .copied()
-        .filter(|card| Some(card.suit) != obs.trump)
+        .filter(|card| Some(card.suit) != obs.trump())
         .filter(|card| voids[partner as usize][card.suit as usize])
         .min_by_key(|card| strength(*card))
 }
 
 /// Cards of `card`'s suit that still beat it and are not in our own hand or already played.
-fn unseen_higher(obs: &BotObservation<'_>, card: Card) -> u8 {
+fn unseen_higher<O: Sight + ?Sized>(obs: &O, card: Card) -> u8 {
     let played_higher = obs
-        .played
+        .played()
         .iter()
         .filter(|played| played.card.suit == card.suit && played.card.rank > card.rank)
         .count() as u8;
     let ours_higher = obs
-        .hand
+        .hand()
         .iter()
         .filter(|held| held.suit == card.suit && held.rank > card.rank)
         .count() as u8;
@@ -133,19 +132,19 @@ fn unseen_higher(obs: &BotObservation<'_>, card: Card) -> u8 {
 }
 
 /// Could an opponent take a trick of `suit` with a trump?
-fn ruffable(obs: &BotObservation<'_>, voids: &Voids, unseen: u8, suit: Suit) -> bool {
-    Some(suit) != obs.trump
+fn ruffable<O: Sight + ?Sized>(obs: &O, voids: &Voids, unseen: u8, suit: Suit) -> bool {
+    Some(suit) != obs.trump()
         && unseen > 0
         && Seat::ALL
             .into_iter()
-            .filter(|seat| seat.team() != obs.seat.team())
+            .filter(|seat| seat.team() != obs.seat().team())
             .any(|seat| voids[seat as usize][suit as usize])
 }
 
 /// `voids[seat][suit]` from the public history: a seat that discarded off-suit could not follow.
-pub(crate) fn voids(obs: &BotObservation<'_>) -> Voids {
+pub(crate) fn voids<O: Sight + ?Sized>(obs: &O) -> Voids {
     let mut voids = [[false; 4]; 4];
-    for trick in obs.played.chunks(4) {
+    for trick in obs.played().chunks(4) {
         let Some(led) = trick.first() else {
             continue;
         };
@@ -159,16 +158,16 @@ pub(crate) fn voids(obs: &BotObservation<'_>) -> Voids {
 }
 
 /// Trumps not in our hand and not yet played.
-fn trumps_unseen(obs: &BotObservation<'_>) -> u8 {
+fn trumps_unseen<O: Sight + ?Sized>(obs: &O) -> u8 {
     let own = obs
-        .hand
+        .hand()
         .iter()
-        .filter(|card| Some(card.suit) == obs.trump)
+        .filter(|card| Some(card.suit) == obs.trump())
         .count() as u8;
     let played = obs
-        .played
+        .played()
         .iter()
-        .filter(|played| Some(played.card.suit) == obs.trump)
+        .filter(|played| Some(played.card.suit) == obs.trump())
         .count() as u8;
     13u8.saturating_sub(own).saturating_sub(played)
 }

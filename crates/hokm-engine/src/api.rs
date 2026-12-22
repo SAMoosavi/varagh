@@ -6,10 +6,11 @@ use serde::{Deserialize, Serialize};
 use crate::core::card::{Card, Suit};
 pub use crate::core::seat::Seat;
 use crate::core::seat::Team;
-use crate::core::trick::PlayedCard;
 use crate::games::{AnyAction, AnyGame, AnyState};
-use crate::hokm::GameState;
 use crate::rng::Rng;
+// Hokm's kot lives in `hokm/` (T6a); re-exported here while the flat union lasts (T7 deletes this
+// line with `MatchView`/`HandSummary`).
+pub use crate::hokm::Kot;
 // Shelem's auction and hand-summary payload types live in `shelem/` (T5a); re-exported here while
 // the flat union lasts (T7 deletes this line with `MatchView`/`HandSummary`).
 pub use crate::shelem::{AuctionView, Bid, ShelemHand};
@@ -60,14 +61,6 @@ pub enum Phase {
     Playing,
     HandComplete,
     MatchComplete,
-}
-
-/// Kot labels (AC-20): the hâkem's team took every trick, or the opponents took seven first.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Kot {
-    Kot,
-    HakemKoti,
 }
 
 /// One action, with the acting seat derived from state (plan D2) — never carried on the wire.
@@ -205,30 +198,6 @@ pub struct Response {
     pub bot: Option<BotTurn>,
 }
 
-/// Everything a bot policy may see: its own hand plus public information (plan D3, AC-31).
-///
-/// Private fields and built only by `GameState::observe(seat)`. It **physically cannot** hold
-/// another seat's hand: no field, method or constructor takes one, and `hand` is a slice of the
-/// observing seat's own cards, so a policy cannot read a hidden hand even deliberately.
-#[derive(Debug, Serialize)]
-pub struct BotObservation<'a> {
-    pub(crate) seat: Seat,
-    pub(crate) hand: &'a [Card],
-    /// The public trick, owned because `GameState` stores the core `Trick`: one source of truth,
-    /// and `None` for an empty trick (see `MatchView::trick`).
-    pub(crate) trick: Option<TrickView>,
-    /// Every card played this hand, in play order — public, so void tracking needs no memory.
-    pub(crate) played: &'a [PlayedCard],
-    /// `None` until the hâkem calls trump; a policy must not be told a suit that is not chosen.
-    pub(crate) trump: Option<Suit>,
-    pub(crate) hand_counts: [u8; 4],
-    pub(crate) tricks_won: &'a [u8; 2],
-    pub(crate) scores: [u16; 2],
-    /// The public auction in Shelem, `None` in Hokm. Bidding needs it; the widow stays
-    /// unrepresentable (plan D2, D3). Owned because the auction view is rebuilt per read.
-    pub(crate) auction: Option<AuctionView>,
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Request {
@@ -261,38 +230,6 @@ pub enum EngineError {
 #[derive(Debug, Default)]
 pub struct Engine {
     session: Option<AnyGame>,
-}
-
-/// One bot decision for the seat on turn, at the given level.
-///
-/// The RNG is *derived* from `(seed, seq, seat)` rather than advanced, so this is a pure function
-/// of the state: calling `bot_turn` twice returns the same move (plan D4, D5) and the sim replays
-/// exactly. `None` when the phase has no decision or it is not this seat's turn.
-pub fn bot_turn(state: &GameState, seat: Seat, level: Difficulty) -> Option<BotTurn> {
-    let view = state.view(seat);
-    if view.current != seat {
-        return None;
-    }
-    let observation = state.observe(seat);
-    let policy = crate::bot::for_level(level);
-    let mut rng = Rng::derive(state.seed(), view.seq, seat);
-    let action = match view.phase {
-        Phase::TrumpCall => Action::CallTrump {
-            suit: policy.call_trump(&observation, &mut rng),
-        },
-        Phase::Playing => Action::PlayCard {
-            card: policy.choose(&observation, &view.legal, &mut rng),
-        },
-        // Hokm never enters the Shelem or Bidel phases; their decisions belong to their modules.
-        Phase::Auction | Phase::Discard | Phase::Passing => return None,
-        Phase::HandComplete | Phase::MatchComplete => return None,
-    };
-    Some(BotTurn {
-        seat,
-        action,
-        think_ms: think_ms(state.seed(), view.seq, seat),
-        level,
-    })
 }
 
 /// Presentation time for one decision, in `350..=1500` ms (AC-32, assumption A7).
@@ -375,7 +312,7 @@ mod tests {
         assert_eq!(started.bot, None);
         let view = started.view;
         assert_eq!(view.game, Game::Hokm);
-        assert_eq!(view.target, u16::from(crate::MATCH_TARGET));
+        assert_eq!(view.target, u16::from(crate::hokm::MATCH_TARGET));
         assert_eq!(view.scores, [0, 0]);
         assert_eq!(view.seq, 0);
         assert_eq!(view.you, Seat::South);
@@ -494,7 +431,7 @@ mod tests {
             led_suit: Suit::Spades,
             plays: vec![(Seat::South, Card::new(Rank::Seven, Suit::Spades))],
         };
-        let observation = BotObservation {
+        let observation = crate::hokm::bot::Observation {
             seat: Seat::East,
             hand: &hand,
             trick: Some(trick),
@@ -503,7 +440,6 @@ mod tests {
             hand_counts: [1, 1, 0, 0],
             tricks_won: &[0, 0],
             scores: [0, 0],
-            auction: None,
         };
 
         assert_eq!(
@@ -514,7 +450,7 @@ mod tests {
                 r#""trick":{"led_by":"south","led_suit":"spades","#,
                 r#""plays":[["south",{"rank":"7","suit":"spades"}]]},"#,
                 r#""played":[],"trump":"hearts","hand_counts":[1,1,0,0],"tricks_won":[0,0],"#,
-                r#""scores":[0,0],"auction":null}"#
+                r#""scores":[0,0]}"#
             )
         );
     }

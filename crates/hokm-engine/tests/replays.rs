@@ -13,8 +13,7 @@ use std::path::PathBuf;
 use serde::Deserialize;
 
 use hokm_engine::api::{
-    bot_turn, Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView,
-    Phase,
+    Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView, Phase,
 };
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::{Seat, SEATS};
@@ -92,7 +91,9 @@ impl Any {
 
     fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
         match self {
-            Self::Hokm(state) => state.act(seq, action),
+            Self::Hokm(state) => {
+                hokm::Action::try_from(action).and_then(|action| state.act(seq, action))
+            }
             Self::Shelem(state) => {
                 shelem::Action::try_from(action).and_then(|action| state.act(seq, action))
             }
@@ -104,7 +105,7 @@ impl Any {
 
     fn bot(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
-            Self::Hokm(state) => bot_turn(state, seat, level),
+            Self::Hokm(state) => state.bot_turn(seat, level),
             Self::Shelem(state) => state.bot_turn(seat, level),
             Self::Bidel(state) => state.bot_turn(seat, level),
         }

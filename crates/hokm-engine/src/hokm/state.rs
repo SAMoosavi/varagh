@@ -3,7 +3,9 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::api::{Action, CompletedTrick, Difficulty, EngineError, HandSummary, Phase};
+use serde::{Deserialize, Serialize};
+
+use crate::api::{CompletedTrick, Difficulty, EngineError, HandSummary, Phase};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
 use crate::core::trick::{is_legal, PlayedCard, Trick};
@@ -13,6 +15,42 @@ use crate::rng::Rng;
 
 /// Tricks that end a hand: the first team to seven (research line 35).
 pub const TRICKS_TO_WIN_HAND: u8 = 7;
+
+/// One Hokm move, tagged by its type (plan D1, T6a): the seat on turn is derived from state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Action {
+    CallTrump { suit: Suit },
+    PlayCard { card: Card },
+    BeginNextHand,
+}
+
+impl From<Action> for crate::api::Action {
+    fn from(action: Action) -> Self {
+        match action {
+            Action::CallTrump { suit } => Self::CallTrump { suit },
+            Action::PlayCard { card } => Self::PlayCard { card },
+            Action::BeginNextHand => Self::BeginNextHand,
+        }
+    }
+}
+
+impl TryFrom<crate::api::Action> for Action {
+    type Error = EngineError;
+
+    fn try_from(action: crate::api::Action) -> Result<Self, Self::Error> {
+        match action {
+            crate::api::Action::CallTrump { suit } => Ok(Self::CallTrump { suit }),
+            crate::api::Action::PlayCard { card } => Ok(Self::PlayCard { card }),
+            crate::api::Action::BeginNextHand => Ok(Self::BeginNextHand),
+            // Shelem's auction and Bidel's exchange are not Hokm actions.
+            crate::api::Action::Bid { .. }
+            | crate::api::Action::Pass
+            | crate::api::Action::Discard { .. }
+            | crate::api::Action::PassCards { .. } => Err(EngineError::WrongPhase),
+        }
+    }
+}
 
 /// One Hokm match: the per-hand rules state plus the protocol counter (plan D2).
 #[derive(Debug)]
@@ -43,7 +81,7 @@ impl GameState {
     /// Starts a match and deals its first hand. The hâkem is random but seeded, so a seed replays
     /// the same match (AC-28); `None` takes the clock once and stores it for the decision log.
     pub fn new_match(seed: Option<u64>, difficulty: Difficulty) -> Self {
-        Self::with_target(seed, difficulty, crate::MATCH_TARGET)
+        Self::with_target(seed, difficulty, crate::hokm::MATCH_TARGET)
     }
 
     /// The same match at a different target. `new_match` is this with `MATCH_TARGET` (AC-24):
@@ -89,11 +127,6 @@ impl GameState {
             Action::CallTrump { suit } => self.call_trump(suit)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Actions that belong to another game: Hokm has no auction, discard or pass-cards.
-            Action::Bid { .. }
-            | Action::Pass
-            | Action::Discard { .. }
-            | Action::PassCards { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())

@@ -3,6 +3,7 @@
 //! T1 builds the module, the deal and the atomic four-way pass (AC-2…AC-4); T2 the card play and the
 //! trick (AC-5…AC-9); T3 the scoring and the 100-point match (AC-10…AC-13).
 
+pub mod bot;
 pub mod deal;
 pub mod passing;
 pub mod play;

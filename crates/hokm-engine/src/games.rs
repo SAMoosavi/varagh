@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{bot_turn, Action, BotTurn, Difficulty, EngineError, Game, MatchView, Seat, Turn};
+use crate::api::{Action, BotTurn, Difficulty, EngineError, Game, MatchView, Seat, Turn};
 use crate::bidel;
 use crate::hokm::{self, GameState};
 use crate::shelem;
@@ -31,7 +31,7 @@ pub enum AnyState {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "game", content = "action", rename_all = "lowercase")]
 pub enum AnyAction {
-    Hokm(Action),
+    Hokm(hokm::Action),
     Shelem(shelem::Action),
     Bidel(bidel::Action),
 }
@@ -42,7 +42,7 @@ impl AnyAction {
     /// refused here as `WrongPhase`, exactly as the game would refuse it.
     pub fn in_game(game: Game, action: Action) -> Result<Self, EngineError> {
         match game {
-            Game::Hokm => Ok(Self::Hokm(action)),
+            Game::Hokm => hokm::Action::try_from(action).map(Self::Hokm),
             Game::Shelem => shelem::Action::try_from(action).map(Self::Shelem),
             Game::Bidel => bidel::Action::try_from(action).map(Self::Bidel),
         }
@@ -107,7 +107,7 @@ impl AnyGame {
     /// card through its own levels (T7). Polling stays the same pure, idempotent read in every game.
     pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
         match self {
-            Self::Hokm(state) => bot_turn(state, seat, level),
+            Self::Hokm(state) => state.bot_turn(seat, level),
             Self::Shelem(state) => state.bot_turn(seat, level),
             Self::Bidel(state) => state.bot_turn(seat, level),
         }
@@ -300,7 +300,7 @@ mod tests {
 
     #[test]
     fn anyaction_carries_the_games_tag_beside_the_action() {
-        let any = AnyAction::Hokm(Action::CallTrump { suit: Suit::Hearts });
+        let any = AnyAction::Hokm(hokm::Action::CallTrump { suit: Suit::Hearts });
         assert_eq!(
             serde_json::to_string(&any).expect("AnyAction serialises"),
             r#"{"game":"hokm","action":{"type":"call_trump","suit":"hearts"}}"#
@@ -346,7 +346,7 @@ mod tests {
         assert_eq!(
             state.act(
                 before.seq,
-                AnyAction::Hokm(Action::CallTrump { suit: Suit::Hearts }),
+                AnyAction::Hokm(hokm::Action::CallTrump { suit: Suit::Hearts }),
             ),
             Ok(())
         );

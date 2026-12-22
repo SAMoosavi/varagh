@@ -6,12 +6,14 @@
 use serde::{Deserialize, Serialize};
 
 use crate::api::{
-    BotObservation, CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn,
+    BotTurn, CompletedTrick, Difficulty, Game, HandSummary, MatchView, Phase, TrickView, Turn,
 };
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
 use crate::core::trick::legal_cards;
-use crate::hokm::state::GameState;
+use crate::hokm::bot::Observation;
+use crate::hokm::state::{Action, GameState};
+use crate::rng::Rng;
 
 /// Hokm's own board state (plan D1, T3): the envelope carries this as `state`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,8 +121,8 @@ impl GameState {
         }
     }
 
-    pub fn observe(&self, seat: Seat) -> BotObservation<'_> {
-        BotObservation {
+    pub fn observe(&self, seat: Seat) -> Observation<'_> {
+        Observation {
             seat,
             hand: self.hand(seat),
             trick: self.trick_view(),
@@ -129,8 +131,34 @@ impl GameState {
             hand_counts: self.hand_counts(),
             tricks_won: &self.tricks_won,
             scores: [u16::from(self.scores[0]), u16::from(self.scores[1])],
-            auction: None,
         }
+    }
+
+    /// One bot decision for the seat on turn (plan D5, AC-25): the derived RNG and the policy map
+    /// make polling pure and repeatable.
+    pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+        let view = self.view(seat);
+        if view.current != seat {
+            return None;
+        }
+        let observation = self.observe(seat);
+        let policy = crate::hokm::bot::for_level(level);
+        let mut rng = Rng::derive(self.seed, view.seq, seat);
+        let action = match view.phase {
+            Phase::TrumpCall => Action::CallTrump {
+                suit: policy.call_trump(&observation, &mut rng),
+            },
+            Phase::Playing => Action::PlayCard {
+                card: policy.choose(&observation, &view.legal, &mut rng),
+            },
+            _ => return None,
+        };
+        Some(BotTurn {
+            seat,
+            action: action.into(),
+            think_ms: crate::api::think_ms(self.seed, view.seq, seat),
+            level,
+        })
     }
 
     fn hand(&self, seat: Seat) -> &[Card] {
