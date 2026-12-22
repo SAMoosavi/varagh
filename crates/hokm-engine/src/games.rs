@@ -25,6 +25,29 @@ pub enum AnyState {
     Bidel(bidel::View),
 }
 
+/// One action tagged by the game that owns it (plan D1, D2, T3): adjacent-tagged so each game's
+/// own action keeps its `type` tag. T4a–T6a replace the shared wire `Action` payload with the
+/// game's own action type; the tag already refuses a move aimed at another game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "game", content = "action", rename_all = "lowercase")]
+pub enum AnyAction {
+    Hokm(Action),
+    Shelem(Action),
+    Bidel(Action),
+}
+
+impl AnyAction {
+    /// T3 keeps the flat wire `Action`; the engine tags it with the live game before dispatch
+    /// (T7 makes the wire itself carry `AnyAction`).
+    pub fn in_game(game: Game, action: Action) -> Self {
+        match game {
+            Game::Hokm => Self::Hokm(action),
+            Game::Shelem => Self::Shelem(action),
+            Game::Bidel => Self::Bidel(action),
+        }
+    }
+}
+
 impl AnyGame {
     pub fn new(game: Game, seed: Option<u64>, difficulty: Difficulty) -> Self {
         match game {
@@ -68,11 +91,13 @@ impl AnyGame {
         }
     }
 
-    pub fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
-        match self {
-            Self::Hokm(state) => state.act(seq, action),
-            Self::Shelem(state) => state.act(seq, action),
-            Self::Bidel(state) => state.act(seq, action),
+    pub fn act(&mut self, seq: u32, action: AnyAction) -> Result<(), EngineError> {
+        match (self, action) {
+            (Self::Hokm(state), AnyAction::Hokm(action)) => state.act(seq, action),
+            (Self::Shelem(state), AnyAction::Shelem(action)) => state.act(seq, action),
+            (Self::Bidel(state), AnyAction::Bidel(action)) => state.act(seq, action),
+            // Another game's action is not legal in this phase (plan D2, D-note 2).
+            _ => Err(EngineError::WrongPhase),
         }
     }
 
@@ -92,6 +117,7 @@ impl AnyGame {
 mod tests {
     use super::*;
     use crate::api::Phase;
+    use crate::core::card::Suit;
 
     #[test]
     fn every_game_starts_at_seq_zero_in_its_own_view() {
@@ -149,7 +175,10 @@ mod tests {
                 .expect("the seat on turn owes a decision")
                 .action;
             let seq = state.view(Seat::South).seq;
-            state.act(seq, action).expect("a legal action");
+            let game = state.game();
+            state
+                .act(seq, AnyAction::in_game(game, action))
+                .expect("a legal action");
             steps += 1;
             assert!(steps < 1_000, "the hand ends");
         }
@@ -195,7 +224,9 @@ mod tests {
             .expect("the pass")
             .action;
         let seq = bidel.view(Seat::South).seq;
-        bidel.act(seq, action).expect("a legal pass");
+        bidel
+            .act(seq, AnyAction::in_game(Game::Bidel, action))
+            .expect("a legal pass");
         assert_eq!(bidel.turn(), Turn::Bot);
 
         for game in [Game::Hokm, Game::Shelem, Game::Bidel] {
@@ -235,8 +266,9 @@ mod tests {
                     break;
                 }
                 assert_eq!(view.phase, Phase::HandComplete, "{game:?}: hand over");
+                let game = matched.game();
                 matched
-                    .act(view.seq, Action::BeginNextHand)
+                    .act(view.seq, AnyAction::in_game(game, Action::BeginNextHand))
                     .expect("the next hand starts");
             }
             assert_eq!(
@@ -265,5 +297,40 @@ mod tests {
         assert_eq!(json["difficulty"], serde_json::json!("normal"));
         assert_eq!(json["state"]["game"], serde_json::json!("hokm"));
         assert!(json["state"].get("phase").is_some());
+    }
+
+    #[test]
+    fn anyaction_carries_the_games_tag_beside_the_action() {
+        let any = AnyAction::Hokm(Action::CallTrump { suit: Suit::Hearts });
+        assert_eq!(
+            serde_json::to_string(&any).expect("AnyAction serialises"),
+            r#"{"game":"hokm","action":{"type":"call_trump","suit":"hearts"}}"#
+        );
+        let round_trip: AnyAction =
+            serde_json::from_str(r#"{"game":"shelem","action":{"type":"bid","amount":105}}"#)
+                .expect("round-trips");
+        assert_eq!(round_trip, AnyAction::Shelem(Action::Bid { amount: 105 }));
+    }
+
+    #[test]
+    fn an_action_tagged_for_another_game_is_refused_without_mutating() {
+        let mut state = AnyGame::new(Game::Hokm, Some(7), Difficulty::Normal);
+        let before = state.view(Seat::South);
+        assert_eq!(
+            state.act(before.seq, AnyAction::Shelem(Action::Pass)),
+            Err(EngineError::WrongPhase)
+        );
+        assert_eq!(
+            state.view(Seat::South),
+            before,
+            "a refused action leaves the state untouched"
+        );
+        assert_eq!(
+            state.act(
+                before.seq,
+                AnyAction::Hokm(Action::CallTrump { suit: Suit::Hearts }),
+            ),
+            Ok(())
+        );
     }
 }

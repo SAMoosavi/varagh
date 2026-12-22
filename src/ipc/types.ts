@@ -2,11 +2,15 @@
 // emits; `src/test/contract.test.ts` pins this file to `contract/fixture.json`, which the Rust
 // side regenerates, so a field or enum rename on either side fails `pnpm test`.
 import type { Card, Suit } from '../cards/types'
+import { GAME_IDS } from '../games/registry'
+import type { AnyState, GameId } from '../games/registry'
 
 export type Seat = 'south' | 'east' | 'north' | 'west'
 export type Team = 'a' | 'b'
 export type Difficulty = 'easy' | 'normal' | 'hard'
-export type Game = 'hokm' | 'shelem' | 'bidel'
+export type Game = GameId
+/** Who owes the next decision (plan D1): the envelope's `turn`. */
+export type Turn = 'human' | 'bot' | 'idle'
 /** Bidel's pass direction (AC-3), the engine's cycle rather than one the board re-derives. */
 export type PassDirection = 'right' | 'left' | 'across'
 export type Phase =
@@ -144,6 +148,17 @@ export interface Response {
   bot: BotTurn | null
 }
 
+/**
+ * The envelope beside the flat view (plan D1, T3): one game-specific field, `state`, tagged by
+ * registry id. `Response.view` stays the flat `MatchView` until T7 deletes the union.
+ */
+export interface View {
+  seq: number
+  turn: Turn
+  difficulty: Difficulty
+  state: AnyState
+}
+
 export type Action =
   | { type: 'call_trump'; suit: Suit }
   | { type: 'bid'; amount: number }
@@ -175,7 +190,7 @@ export const REQUESTS = [
 ] as const satisfies readonly Request['type'][]
 
 // Runtime domain lists, so the contract test can reject a wire value this file does not model.
-export const GAMES = ['hokm', 'shelem', 'bidel'] as const satisfies readonly Game[]
+export const GAMES = GAME_IDS satisfies readonly Game[]
 export const PHASES = [
   'trump_call',
   'auction',

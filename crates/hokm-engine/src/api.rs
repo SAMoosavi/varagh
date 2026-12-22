@@ -7,7 +7,7 @@ use crate::core::card::{Card, Suit};
 pub use crate::core::seat::Seat;
 use crate::core::seat::Team;
 use crate::core::trick::PlayedCard;
-use crate::games::{AnyGame, AnyState};
+use crate::games::{AnyAction, AnyGame, AnyState};
 use crate::hokm::GameState;
 use crate::rng::Rng;
 
@@ -354,10 +354,9 @@ impl Engine {
                 self.session = Some(AnyGame::new(game, seed, difficulty));
             }
             Request::Act { seq, action } => {
-                self.session
-                    .as_mut()
-                    .ok_or(EngineError::NoMatch)?
-                    .act(seq, action)?;
+                let session = self.session.as_mut().ok_or(EngineError::NoMatch)?;
+                let tagged = AnyAction::in_game(session.game(), action);
+                session.act(seq, tagged)?;
             }
             Request::BotTurn | Request::View => {}
         }
