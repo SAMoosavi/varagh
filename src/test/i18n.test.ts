@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { en } from '../i18n/en'
-import { fa } from '../i18n/fa'
+import { en, fa } from '../i18n/dict'
 import { formatNumber, formatScore } from '../i18n/format'
 
 const source = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8')

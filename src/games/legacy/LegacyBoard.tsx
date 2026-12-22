@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { cardKey, SuitGlyph, SUITS, type Card } from '../../cards'
+import { cardKey, SuitGlyph, type Card } from '../../cards'
 import { Frame } from '../../components/Frame'
 import { HandRail } from '../../components/HandRail'
 import { Seats } from '../../components/Seats'
@@ -255,28 +255,6 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
       />
     )
 
-  const trumpChooser =
-    view.phase === 'trump_call' && view.current === view.you ? (
-      <section className="trump-choose" data-testid="trump-choose" aria-labelledby="trump-title">
-        <h2 className="trump-choose__title" id="trump-title">
-          {t('trump.title')}
-        </h2>
-        <div className="trump-choose__grid" role="group" aria-labelledby="trump-title">
-          {SUITS.map((suit) => (
-            <button
-              key={suit}
-              type="button"
-              className="trump-choose__option"
-              onClick={() => match.act({ type: 'call_trump', suit })}
-            >
-              <SuitGlyph suit={suit} size={18} />
-              <span>{t(`suit.${suit}`)}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-    ) : null
-
   // The summary waits for the hold: on a hand's last trick the finished frame is still on the
   // table, and putting the panel in the rail mid-hold would shrink the trick row and move the
   // cards the player is reading (AC-33). It appears when the trick clears.
@@ -287,11 +265,6 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
           {t('summary.title')}
         </h2>
         <HandSummaryPanel hand={summary} myTeam={myTeam} />
-        {summary.next_hakem === null ? null : (
-          <p className="hand-panel__next">
-            {t('summary.nextHakem')}: {t(NAME_OF[summary.next_hakem])}
-          </p>
-        )}
         <button
           type="button"
           className="hand-panel__action"
@@ -365,7 +338,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         rail={
           <>
             {error}
-            {auction ?? discard ?? passing ?? trumpChooser ?? handDone ?? firstTrick}
+            {auction ?? discard ?? passing ?? handDone ?? firstTrick}
             <HandRail
               hand={{
                 cards,

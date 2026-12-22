@@ -1,5 +1,4 @@
-import { en, type Dict, type Key } from './en'
-import { fa } from './fa'
+import { en, fa, type Dict, type Key } from './dict'
 
 export type { Dict, Key }
 export type Locale = 'en' | 'fa'
@@ -43,6 +42,8 @@ let locale: Locale = detectLocale()
 const listeners = new Set<() => void>()
 
 const applyDocument = (): void => {
+  // Node unit tests import this module through the registry without a DOM (contract test).
+  if (typeof document === 'undefined') return
   document.documentElement.lang = locale
   document.documentElement.dir = locale === 'fa' ? 'rtl' : 'ltr'
 }

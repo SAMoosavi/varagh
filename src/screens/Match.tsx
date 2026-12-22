@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import { PauseSheet } from '../components/PauseSheet'
 import { useAnnouncement } from '../games/legacy/announce'
 import { LegacyBoard } from '../games/legacy/LegacyBoard'
-import { MatchEnd } from '../games/legacy/MatchEnd'
+import { MatchEnd as LegacyMatchEnd } from '../games/legacy/MatchEnd'
+import { REGISTRY } from '../games/registry'
 import type { Match as MatchState } from '../game/useMatch'
 import { t } from '../i18n'
 
@@ -51,9 +52,12 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
     )
   }
 
+  const entry = REGISTRY[view.game]
+
   if (view.phase === 'match_complete') {
+    const End = entry?.MatchEnd ?? LegacyMatchEnd
     return (
-      <MatchEnd
+      <End
         view={view}
         announcement={announcement}
         onReplay={() => match.start(view.game, view.difficulty)}
@@ -62,13 +66,19 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
     )
   }
 
+  const Board = entry?.Board
+
   return (
     <>
       {/* AC-48: one polite status region for the whole board; errors use the alert above instead. */}
       <p className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </p>
-      <LegacyBoard match={match} view={view} pauseRef={pauseButton} />
+      {Board === undefined ? (
+        <LegacyBoard match={match} view={view} pauseRef={pauseButton} />
+      ) : (
+        <Board match={match} view={view} pauseRef={pauseButton} />
+      )}
 
       {match.paused ? (
         <div className="match-overlay">

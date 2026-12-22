@@ -3,8 +3,9 @@ import { cardName } from '../../cards/cardName'
 import { DICTS, type Key, type Locale } from '../../i18n'
 import { formatNumber, isolateLtr } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
-import { SEATS, type MatchView } from '../../ipc/types'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import { SEATS, type MatchView } from '../../ipc/types'
+import { REGISTRY } from '../registry'
 
 /** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
  *  The locale is explicit because a sentence must be spoken in the language the player chose, not in
@@ -94,12 +95,8 @@ export function announcementOf(
       )
       return slam ? `${say('announce.slam')} ${result}` : result
     }
-    return fill('announce.hand', {
-      ours: formatNumber(ofTeam(hand.tricks, myTeam), locale),
-      theirs: formatNumber(ofTeam(hand.tricks, otherTeam(myTeam)), locale),
-      ourScore: formatNumber(ofTeam(next.scores, myTeam), locale),
-      theirScore: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
-    }, locale)
+    // Hokm's plain hand result moved to `src/games/hokm/announce.ts` (T6b).
+    return null
   }
 
   // The auction: our own turn first (focus is already in the bid grid, AC-14), the forced opening
@@ -194,12 +191,19 @@ interface Transition {
  * "information from previous renders" (an effect would blank the region for a frame on every
  * view, and a language switch must re-say the sentence in the new language).
  */
+/** A game's own announcer when it has a registry entry (T6b), never the legacy one as fallback: a
+ *  registered game owns all its announcements, including saying nothing. */
+const announce = (before: MatchView, after: MatchView, locale: Locale): string | null => {
+  const entry = REGISTRY[after.game]
+  return entry === undefined ? announcementOf(before, after, locale) : entry.announce(before, after, locale)
+}
+
 export function useAnnouncement(view: MatchView | null): string {
   const locale = useLocale()
   const [last, setLast] = useState<Transition | null>(null)
   const [seen, setSeen] = useState<MatchView | null>(null)
 
-  const text = last === null ? '' : (announcementOf(last.before, last.after, locale) ?? '')
+  const text = last === null ? '' : (announce(last.before, last.after, locale) ?? '')
 
   if (view !== seen) {
     setSeen(view)
@@ -207,7 +211,7 @@ export function useAnnouncement(view: MatchView | null): string {
     // no action taken yet says that in both games, without naming either game's opening phase.
     if (view !== null && seen !== null) {
       if (view.hand_no === 1 && view.seq === 0) setLast(null)
-      else if (announcementOf(seen, view, locale) !== null) setLast({ before: seen, after: view })
+      else if (announce(seen, view, locale) !== null) setLast({ before: seen, after: view })
     }
   }
 

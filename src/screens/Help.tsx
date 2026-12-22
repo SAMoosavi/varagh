@@ -1,23 +1,11 @@
 import { SuitGlyph, type Suit } from '../cards'
+import { GAME_IDS, REGISTRY, type GameHelp } from '../games/registry'
 import { t, type Key } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
 
 export interface HelpProps {
   /** AC-42/44: the caller owns the origin, so Back can return to the menu or the pause sheet. */
   onBack: () => void
-}
-
-interface ProseSection {
-  id: string
-  title: Key
-  body: Key
-}
-
-interface ProseGroup {
-  /** Index label; the same string the section heading shows. */
-  id: string
-  title: Key
-  sections: ReadonlyArray<ProseSection>
 }
 
 interface VocabularyRow {
@@ -28,22 +16,8 @@ interface VocabularyRow {
   sense: Key
 }
 
-// research/card-games-rules.md, "Hokm — 4 players, 2 fixed partnerships": every sentence in the
-// dictionary bodies maps to a line of that section, in order.
-const HOKM: ProseGroup = {
-  id: 'help-hokm',
-  title: 'help.hokm.title',
-  sections: [
-    { id: 'help-deal', title: 'help.deal.title', body: 'help.deal.body' },
-    { id: 'help-trump', title: 'help.trump.title', body: 'help.trump.body' },
-    { id: 'help-play', title: 'help.play.title', body: 'help.play.body' },
-    { id: 'help-score', title: 'help.score.title', body: 'help.score.body' },
-    { id: 'help-rotation', title: 'help.rotation.title', body: 'help.rotation.body' },
-  ],
-}
-
 // research/card-games-rules.md, "Shelem (Rok)"; every sentence maps to a shipped rule and an AC.
-const SHELEM: ProseGroup = {
+const SHELEM: GameHelp = {
   id: 'help-shelem',
   title: 'help.shelem.title',
   sections: [
@@ -55,10 +29,11 @@ const SHELEM: ProseGroup = {
     },
     { id: 'help-shelem-score', title: 'help.shelem.score.title', body: 'help.shelem.score.body' },
   ],
+  vocabulary: [],
 }
 
 // specs/bidel/help-copy.md: the third game, in Shelem's shape — deal, play, scoring (AC-19).
-const BIDEL: ProseGroup = {
+const BIDEL: GameHelp = {
   id: 'help-bidel',
   title: 'help.bidel.title',
   sections: [
@@ -66,22 +41,11 @@ const BIDEL: ProseGroup = {
     { id: 'help-bidel-play', title: 'help.bidel.play.title', body: 'help.bidel.play.body' },
     { id: 'help-bidel-score', title: 'help.bidel.score.title', body: 'help.bidel.score.body' },
   ],
+  vocabulary: [],
 }
 
 // AC-43 / AC-11: the researched vocabulary, spelled exactly as in the research table.
-const VOCABULARY: ReadonlyArray<VocabularyRow> = [
-  { fa: 'حاکم', latin: 'hâkem', sense: 'help.vocab.hakem' },
-  { fa: 'حکم', latin: 'hokm', sense: 'help.vocab.hokm' },
-  { fa: 'کت', latin: 'kot', sense: 'help.vocab.kot' },
-  { fa: 'حکم‌کتی', latin: 'hâkem-koti', sense: 'help.vocab.hokmKoti' },
-  { fa: 'دل', latin: 'del', suit: 'hearts', sense: 'help.vocab.hearts' },
-  { fa: 'خشت', latin: 'khesht', suit: 'diamonds', sense: 'help.vocab.diamonds' },
-  { fa: 'پیک', latin: 'pik', suit: 'spades', sense: 'help.vocab.spades' },
-  { fa: 'گشنیز', latin: 'geshniz', suit: 'clubs', sense: 'help.vocab.clubs' },
-  { fa: 'آس / تک', latin: 'âs / tak', sense: 'help.vocab.ace' },
-  { fa: 'شاه', latin: 'shâh', sense: 'help.vocab.king' },
-  { fa: 'بی‌بی', latin: 'bibi', sense: 'help.vocab.queen' },
-  { fa: 'سرباز', latin: 'sarbâz', sense: 'help.vocab.jack' },
+const LEGACY_VOCABULARY: ReadonlyArray<VocabularyRow> = [
   // Shelem's own words, spelled as the board spells them (AC-45).
   { fa: 'حراج', latin: 'haraj', sense: 'help.vocab.haraj' },
   { fa: 'زمین', latin: 'zamin', sense: 'help.vocab.zamin' },
@@ -97,7 +61,7 @@ const VOCABULARY: ReadonlyArray<VocabularyRow> = [
   { fa: 'شلیک', latin: 'shoot the moon', sense: 'help.vocab.shootMoon' },
 ]
 
-function Prose({ group }: { group: ProseGroup }) {
+function Prose({ group }: { group: GameHelp }) {
   return (
     <>
       <h2 className="help__part" id={group.id}>
@@ -116,10 +80,17 @@ function Prose({ group }: { group: ProseGroup }) {
 export function Help({ onBack }: HelpProps) {
   useLocale()
 
+  // AC-13: a game's Help prose and vocabulary come from its registry entry; no game is named here.
+  const groups = GAME_IDS.flatMap((id) => {
+    const help = REGISTRY[id]?.help
+    return help === undefined ? [] : [help]
+  })
+  const vocabulary = [...groups.flatMap((group) => group.vocabulary), ...LEGACY_VOCABULARY]
+
   // The index jumps within the page, so these are buttons: the app's route lives in the hash and
   // an `<a href="#...">` would navigate away from Help.
   const index = [
-    ...HOKM.sections.map((section) => ({ id: section.id, title: section.title })),
+    ...groups.flatMap((group) => group.sections.map((section) => ({ id: section.id, title: section.title }))),
     { id: 'help-vocab', title: 'help.vocab.title' as const },
     ...SHELEM.sections.map((section) => ({ id: section.id, title: section.title })),
     ...BIDEL.sections.map((section) => ({ id: section.id, title: section.title })),
@@ -149,7 +120,9 @@ export function Help({ onBack }: HelpProps) {
       </div>
 
       <article className="help__article">
-        <Prose group={HOKM} />
+        {groups.map((group) => (
+          <Prose key={group.id} group={group} />
+        ))}
 
         <h2 className="help__part" id="help-vocab">
           {t('help.vocab.title')}
@@ -162,7 +135,7 @@ export function Help({ onBack }: HelpProps) {
             </tr>
           </thead>
           <tbody>
-            {VOCABULARY.map((row) => (
+            {vocabulary.map((row) => (
               <tr key={row.latin}>
                 <td>
                   <span className="help__term">

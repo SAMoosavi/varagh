@@ -1,5 +1,6 @@
-// Source-of-truth dictionary. `fa` is typed against this key set, so a missing or extra key
-// fails `pnpm build` (AC-10); never add a runtime fallback that would hide one.
+// Shared shell dictionary. Game-owned strings live in `src/games/<id>/i18n.ts` and are merged in
+// `dict.ts`; `fa` is typed against this key set, so a missing or extra key fails `pnpm build`.
+// Never add a runtime fallback that would hide one.
 export const en = {
   'menu.play': 'Play',
   'menu.help': 'Help',
@@ -7,7 +8,6 @@ export const en = {
   'menu.difficulty': 'Bot difficulty',
   'menu.language': 'Language',
 
-  'game.hokm': 'Hokm',
   'game.shelem': 'Shelem',
   'game.bidel': 'Bidel',
 
@@ -66,8 +66,6 @@ export const en = {
   'rank.queen': 'Queen',
   'rank.jack': 'Jack',
   'card.name': '{rank} of {suit}',
-  'score.kot': 'Kot',
-  'score.hakemKoti': 'Hakem-koti',
 
   // Dev proof surface for the deck; card ranks stay Latin on the painted face (AC-12).
   'gallery.title': 'Card gallery',
@@ -80,38 +78,9 @@ export const en = {
   'help.title': 'Help',
   'help.back': 'Back',
   'help.index': 'Sections',
-  'help.hokm.title': 'Hokm',
-
-  'help.deal.title': 'Deal and hâkem',
-  'help.deal.body': 'Hokm is a trick-taking game for four players in two fixed partnerships, with partners sitting opposite each other. It uses a 52-card deck, ranked A K Q J 10 down to 2, and the ace is high. Play runs anticlockwise. The first hâkem is chosen at random and receives the first cards. The 52 cards are dealt in three rounds: 5 to each player, then 4, then 4.',
-
-  'help.trump.title': 'Calling trump',
-  'help.trump.body': 'The hâkem declares trump after seeing only the first 5 cards. The deal pauses for the call, and the remaining 8 cards are dealt afterwards.',
-
-  'help.play.title': 'Playing a trick',
-  'help.play.body': 'The hâkem leads the first trick. A player who holds a card of the suit led must follow suit; only a player with no card of that suit may play any card. The highest trump wins the trick. If no trump was played, the highest card of the suit led wins, and the winner leads the next trick.',
-
-  'help.score.title': 'Scoring',
-  'help.score.body': "A hand is 13 tricks and ends as soon as one team has won 7. A kot is the hâkem's team taking the first 7 tricks with the opponents taking none, and it scores 2 points. A hâkem-koti is the opponents taking the first 7 tricks, and it scores 3 points. Any other win scores 1 point. The first team to 7 points wins the match.",
-
-  'help.rotation.title': 'Hâkem rotation',
-  'help.rotation.body': "If the hâkem's team wins the hand, the hâkem keeps the role and the same dealer deals the next hand. If the other team wins, the role passes to the next seat anticlockwise and the previous hâkem deals.",
-
   'help.vocab.title': 'Card vocabulary',
   'help.vocab.term': 'Card term',
   'help.vocab.meaning': 'Meaning',
-  'help.vocab.hakem': 'The trump caller; takes the first cards, calls trump and leads the first trick.',
-  'help.vocab.hokm': 'The trump suit the hâkem calls; also called rang.',
-  'help.vocab.kot': "The hâkem's team taking the first 7 tricks with the opponents taking none; 2 points.",
-  'help.vocab.hokmKoti': 'Kot against the hâkem team; 3 points.',
-  'help.vocab.hearts': 'Hearts.',
-  'help.vocab.diamonds': 'Diamonds.',
-  'help.vocab.spades': 'Spades.',
-  'help.vocab.clubs': 'Clubs; also called khâj.',
-  'help.vocab.ace': 'Ace, the highest card.',
-  'help.vocab.king': 'King, next after the ace.',
-  'help.vocab.queen': 'Queen, next after the king.',
-  'help.vocab.jack': 'Jack, next after the queen.',
   'help.vocab.haraj': 'The auction that sets the hand\'s contract: bids in fifths from 100 to 165, or a pass.',
   'help.vocab.zamin': 'The widow: the four cards left after the deal. The declarer takes them and discards four face down.',
   'help.vocab.declarer': 'The declarer: the highest bidder, whose team must reach the bid.',
@@ -154,11 +123,10 @@ export const en = {
   'match.noMatch': 'No match in play.',
   'match.dealing': 'Dealing…',
   'match.error': 'That move was refused. Try again.',
-  'trump.title': 'Choose trump',
   'trump.unset': 'Trump not set',
 
-  // AC-48: one spoken sentence per view transition; `{…}` names are filled by
-  // src/games/legacy/announce.ts, so the whole sentence still lives in the dictionary.
+  // AC-48: one spoken sentence per view transition; `{…}` names are filled by the game's own
+  // announce module, so the whole sentence still lives in the dictionary.
   'announce.trump': 'Trump is {suit}.',
   'announce.yourTurn': 'Your turn.',
   'announce.bid': '{name} bid {value}.',
@@ -172,7 +140,6 @@ export const en = {
   'announce.bidelTrick': '{seat} won the trick with {card}.',
   'announce.teamYou': 'your team',
   'announce.teamThem': 'the opponents',
-  'announce.hand': 'Hand over: {ours} tricks to {theirs}. Match {ourScore} to {theirScore}.',
   'announce.shelemMade': '{name} made the bid of {value}. Hand points {ours} to {theirs}.',
   'announce.shelemFailed': '{name} failed the bid of {value}. Hand points {ours} to {theirs}.',
   'announce.slam': 'Slam.',
@@ -184,8 +151,6 @@ export const en = {
 
   'summary.title': 'Hand complete',
   'summary.tricks': 'Tricks',
-  'summary.points': 'Points',
-  'summary.nextHakem': 'Next hakem',
   'summary.shelem.cardPoints': 'Card points',
   'summary.shelem.trickPoints': 'Trick points',
   'summary.shelem.score': 'Hand score',

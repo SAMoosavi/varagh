@@ -5,6 +5,7 @@ import type { MatchView } from '../ipc/types'
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
 const { announcementOf } = await import('../games/legacy/announce')
+const { announcementOf: hokmAnnouncementOf } = await import('../games/hokm/announce')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({
   seq: 1,
@@ -55,14 +56,14 @@ const shelem = (over: Partial<MatchView> = {}): MatchView =>
 
 describe('live announcements (AC-48)', () => {
   it('says the trump once, in the current language', () => {
-    expect(announcementOf(view({ trump: null }), view({ trump: 'hearts' }), 'en')).toBe(
+    expect(hokmAnnouncementOf(view({ trump: null }), view({ trump: 'hearts' }), 'en')).toBe(
       'Trump is Hearts.',
     )
   })
 
   it('says whose turn it is when it becomes yours', () => {
     const before = view({ current: 'east' })
-    expect(announcementOf(before, view({ current: 'south' }), 'en')).toBe('Your turn.')
+    expect(hokmAnnouncementOf(before, view({ current: 'south' }), 'en')).toBe('Your turn.')
   })
 
   it('names the trick winner, the side and the running count', () => {
@@ -80,7 +81,7 @@ describe('live announcements (AC-48)', () => {
       },
       tricks_won: [1, 2],
     })
-    expect(announcementOf(before, after, 'en')).toBe('Parisa won the trick for the opponents. Tricks: 2.')
+    expect(hokmAnnouncementOf(before, after, 'en')).toBe('Parisa won the trick for the opponents. Tricks: 2.')
   })
 
   it('reports the hand and the score, then the match result', () => {
@@ -95,13 +96,13 @@ describe('live announcements (AC-48)', () => {
       bidel: null,
     }
     const ended = view({ phase: 'hand_complete', last_hand: hand, scores: [1, 0] })
-    expect(announcementOf(view(), ended, 'en')).toBe(
+    expect(hokmAnnouncementOf(view(), ended, 'en')).toBe(
       'Hand over: 7 tricks to 5. Match 1 to 0.',
     )
 
     const over = view({ phase: 'match_complete', winner: 'a', scores: [7, 3] })
-    expect(announcementOf(ended, over, 'en')).toBe('Match over: you won, 7 to 3.')
-    expect(announcementOf(ended, view({ phase: 'match_complete', winner: 'b', scores: [3, 7] }), 'en')).toBe(
+    expect(hokmAnnouncementOf(ended, over, 'en')).toBe('Match over: you won, 7 to 3.')
+    expect(hokmAnnouncementOf(ended, view({ phase: 'match_complete', winner: 'b', scores: [3, 7] }), 'en')).toBe(
       'Match over: the opponents won, 7 to 3.',
     )
   })
@@ -168,7 +169,7 @@ describe('live announcements (AC-48)', () => {
       },
       tricks_won: [1, 2],
     })
-    const said = announcementOf(before, after, 'fa') ?? ''
+    const said = hokmAnnouncementOf(before, after, 'fa') ?? ''
     expect(said).toContain('دست را برای')
     expect(said).toContain('تیم مقابل')
     expect(said, 'Persian digits in a spoken count').toContain('۲')
@@ -178,7 +179,7 @@ describe('live announcements (AC-48)', () => {
     // Trump called and the turn became yours in the same view: the call is the news.
     const before = view({ trump: null, current: 'east' })
     const after = view({ trump: 'hearts', current: 'south' })
-    expect(announcementOf(before, after, 'en')).toBe('Trump is Hearts.')
+    expect(hokmAnnouncementOf(before, after, 'en')).toBe('Trump is Hearts.')
 
     // The hand ended on the trick just played: the summary is the news, not that trick.
     const hand = {
@@ -193,7 +194,7 @@ describe('live announcements (AC-48)', () => {
     }
     const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })
-    expect(announcementOf(played, ended, 'en')).toContain('Hand over')
+    expect(hokmAnnouncementOf(played, ended, 'en')).toContain('Hand over')
   })
 
   it('announces the auction in words a player can act on (AC-41)', () => {
@@ -249,8 +250,8 @@ describe('live announcements (AC-48)', () => {
   })
 
   it('stays silent when nothing worth saying changed', () => {
-    expect(announcementOf(view(), view(), 'en')).toBeNull()
-    expect(announcementOf(view({ hand_no: 2 }), view({ hand_no: 2 }), 'en')).toBeNull()
+    expect(hokmAnnouncementOf(view(), view(), 'en')).toBeNull()
+    expect(hokmAnnouncementOf(view({ hand_no: 2 }), view({ hand_no: 2 }), 'en')).toBeNull()
   })
 })
 

@@ -1,7 +1,8 @@
 // T3 gate: (1) no empty dictionary value and no `t('key')` that the dictionary lacks — key-set
-// parity itself is TypeScript's job, this catches the runtime shapes TS cannot see; (2) the
-// stylesheet speaks logical properties only, so RTL mirrors for free (AC-7, AC-10).
-import { readdirSync, readFileSync } from 'node:fs'
+// parity itself is TypeScript's job, this catches the runtime shapes TS cannot see; game strings
+// live in `src/games/*/i18n.ts` as `{ en, fa }` partials (plan D6), so those files are scanned too;
+// (2) the stylesheet speaks logical properties only, so RTL mirrors for free (AC-7, AC-10).
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const walk = (dir) =>
@@ -11,24 +12,66 @@ const walk = (dir) =>
 
 const lines = (file) => readFileSync(file, 'utf8').split('\n')
 
-const dictEntries = (file) =>
-  lines(file).flatMap((line, index) => {
+const dictEntries = (fileLines) =>
+  fileLines.flatMap((line, index) => {
     const match = /^\s*'([\w.-]+)':\s*(.*?),?\s*$/.exec(line)
     return match ? [{ line: index + 1, key: match[1], value: match[2] }] : []
   })
 
-const DICTIONARIES = ['src/i18n/en.ts', 'src/i18n/fa.ts']
+// A game partial holds both languages in one file; the shared base uses one file per language.
+const splitGamePartial = (file) => {
+  const fileLines = lines(file)
+  const boundary = fileLines.findIndex((line) => /^export const fa\b/.test(line))
+  if (boundary === -1) return { en: dictEntries(fileLines), fa: [] }
+  return {
+    en: dictEntries(fileLines.slice(0, boundary)),
+    fa: dictEntries(fileLines.slice(boundary)).map((entry) => ({
+      ...entry,
+      line: entry.line + boundary,
+    })),
+  }
+}
+
+const gamePartials = readdirSync('src/games', { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => join('src/games', entry.name, 'i18n.ts'))
+  .filter((file) => existsSync(file))
+
 const problems = []
 
-for (const file of DICTIONARIES) {
-  for (const entry of dictEntries(file)) {
+const keysOf = (file, entries) => {
+  for (const entry of entries) {
     if (entry.value === "''" || entry.value === '""') {
       problems.push(`${file}:${entry.line}: empty value for '${entry.key}'`)
     }
   }
+  return new Set(entries.map((entry) => entry.key))
 }
 
-const known = new Set(dictEntries('src/i18n/en.ts').map((entry) => entry.key))
+const sharedEn = keysOf('src/i18n/en.ts', dictEntries(lines('src/i18n/en.ts')))
+const sharedFa = keysOf('src/i18n/fa.ts', dictEntries(lines('src/i18n/fa.ts')))
+for (const key of sharedFa) if (!sharedEn.has(key)) problems.push(`en is missing '${key}'`)
+for (const key of sharedEn) if (!sharedFa.has(key)) problems.push(`fa is missing '${key}'`)
+
+const known = new Set(sharedEn)
+const knownFa = new Set(sharedFa)
+
+for (const file of gamePartials) {
+  const { en, fa } = splitGamePartial(file)
+  const localEn = keysOf(file, en)
+  const localFa = keysOf(file, fa)
+  for (const key of localEn) {
+    if (known.has(key)) problems.push(`${file}: '${key}' is already in the shared dictionary`)
+    known.add(key)
+  }
+  for (const key of localFa) {
+    if (knownFa.has(key)) problems.push(`${file}: '${key}' is already in the shared fa dictionary`)
+    knownFa.add(key)
+  }
+  for (const key of localEn) if (!localFa.has(key)) problems.push(`${file}: '${key}' is missing from fa`)
+  for (const key of localFa) if (!localEn.has(key)) problems.push(`${file}: '${key}' is missing from en`)
+}
+
 const sources = walk('src').filter((file) => /\.tsx?$/.test(file) && !file.startsWith('src/i18n/'))
 
 for (const file of sources) {
