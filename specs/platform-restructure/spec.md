@@ -198,7 +198,8 @@ out cheaply.
    `sim.rs`, `replays.rs`, `contract_fixture.rs`, `contract/fixture.json`,
    `contract/replays/pasur.json`), the frontend registry and its merged dictionary entry
    (`registry.ts`, `dict.ts`), a hold guard in `useMatch.ts` when the game has no trick, per-game
-   e2e/a11y/i18n/help specs, the dev/e2e port configs, and the purity gate's game-name lists. Not
+   e2e/a11y/i18n/help specs, the dev/e2e port configs, the purity gate's game-name lists, and the
+   i18n gate's CSS scan covering every stylesheet under `src` (so a game's own CSS stays gated). Not
    allowed: editing any Hokm, Shelem or Bidel file or any shared component under `src/components/**`;
    a game's own CSS lives in its own folder. Pass = the diff contains no existing game folder or
    shared component edit, and every shared line is one of these seams.
