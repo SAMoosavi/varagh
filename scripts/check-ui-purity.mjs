@@ -17,7 +17,7 @@ import { join, sep } from 'node:path'
 const unbecoming = [/\.suit\s*===/, /\.rank\s*===/]
 const forbidden = [...unbecoming, /\bisLegal\b/, /\brankValue\b/]
 const colourLiteral = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/
-const gameName = /hokm|shelem|bidel|kot|hakem|penalt|hearts_broken|trump_call|auction|passing|discard/i
+const gameName = /hokm|shelem|bidel|pasur|kot|hakem|penalt|hearts_broken|trump_call|auction|passing|discard/i
 const gameBranch = /\bgame\s*[!=]==\s*['"`]/
 const fixedArray = /\[(?:u8|u16|u32); *[0-9]+\]/
 
@@ -104,7 +104,7 @@ const rustFiles = files(RUST_SRC).filter((file) => file.endsWith('.rs'))
 const rustSharedFiles = rustFiles.filter((file) => {
   const rel = file.slice(RUST_SRC.length + 1).split(sep).join('/')
   return (
-    !['hokm/', 'shelem/', 'bidel/'].some((dir) => rel.startsWith(dir)) &&
+    !['hokm/', 'shelem/', 'bidel/', 'pasur/'].some((dir) => rel.startsWith(dir)) &&
     rel !== 'games.rs' &&
     rel !== 'lib.rs' &&
     !rel.startsWith('bin/')

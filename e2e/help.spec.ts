@@ -29,6 +29,11 @@ const TERMS = [
   'بی‌بی پیک',
   'دل شکستن',
   'شلیک',
+  // Pasur's own words (T8).
+  'پاسور',
+  'سور',
+  'دسته',
+  'یازده',
 ]
 
 const help = (page: Page) => page.getByTestId('help')
@@ -100,8 +105,8 @@ test('help scrolls to the bottom at 360x640 in en and fa, with no coming-soon ba
   await expect(page.locator('.help__badge')).toHaveCount(0)
   await expect(page.getByText('Coming soon')).toHaveCount(0)
   await help(page).evaluate((element) => element.scrollTo(0, element.scrollHeight))
-  // Bidel's scoring is the last thing on the page now, so the bottom is where it lands.
-  await expect(page.locator('#help-bidel-score')).toBeInViewport()
+  // Pasur's scoring is the last thing on the page now, so the bottom is where it lands.
+  await expect(page.locator('#help-pasur-score')).toBeInViewport()
 
   await help(page).evaluate((element) => element.scrollTo(0, 0))
   await page.screenshot({ path: 'e2e/__screenshots__/help-en-360x640.png' })
@@ -118,7 +123,7 @@ test('help scrolls to the bottom at 360x640 in en and fa, with no coming-soon ba
   await expect(page.getByText('به‌زودی')).toHaveCount(0)
 
   await help(page).evaluate((element) => element.scrollTo(0, element.scrollHeight))
-  await expect(page.locator('#help-bidel-score')).toBeInViewport()
+  await expect(page.locator('#help-pasur-score')).toBeInViewport()
 
   await help(page).evaluate((element) => element.scrollTo(0, 0))
   await page.screenshot({ path: 'e2e/__screenshots__/help-fa-360x640.png' })
@@ -155,7 +160,7 @@ test('the vocabulary table carries the researched terms and four suit glyphs (AC
 }) => {
   await openHelpFromMenu(page)
   const table = page.locator('.help__vocab')
-  await expect(table.locator('tbody tr')).toHaveCount(22)
+  await expect(table.locator('tbody tr')).toHaveCount(26)
   await expect(table.locator('svg')).toHaveCount(4)
 
   const text = (await table.textContent()) ?? ''
@@ -271,5 +276,98 @@ test('the Bidel help describes the rules the app plays, in both languages (AC-19
   const table = (await page.locator('.help__vocab').textContent()) ?? ''
   for (const gloss of ['Bidel', 'queen of spades', 'hearts broken', 'pass', 'shoot the moon']) {
     expect(table, `a ${gloss} row`).toContain(gloss)
+  }
+})
+
+/** The three Pasur bodies, in reading order. */
+const pasurText = (page: Page): Promise<string> =>
+  page.locator('#help-pasur-deal, #help-pasur-play, #help-pasur-score').allInnerTexts()
+    .then((parts) => parts.join(' '))
+
+/**
+ * T8: Pasur's three sections say the deal rules this app plays — four cards each and four on the
+ * table, jacks off the table, numbers summing to 11, jacks/queens/kings, sur and no-sur, the deal
+ * scoring, the sweep and first-to-62 — in both languages, and its four words sit in the one table.
+ */
+test('the Pasur help describes the rules the app plays, in both languages (T8)', async ({ page }) => {
+  await openHelpFromMenu(page)
+  const english = (await pasurText(page)).replace(/\s+/g, ' ')
+  for (const phrase of [
+    'two players with a 52-card deck',
+    'four cards are dealt face up to the table',
+    'goes back to the bottom of the deck',
+    'five more times',
+    'six waves in all',
+    'values add to 11',
+    'ace 1, two to ten face value',
+    'when more than one subset fits you choose the one to take',
+    'A jack takes every table card except queens and kings',
+    'a queen takes one queen',
+    'a king takes one king',
+    'that clear is a sur when the card is not a jack and the deck still holds cards',
+    'seven or more clubs score 7',
+    'the ten of diamonds 3',
+    'the two of clubs 2',
+    'each ace and each jack 1',
+    'Each sur adds 5',
+    'does not score a sur',
+    'Scores add up from deal to deal',
+    'reaches 62 or more',
+    'the higher total wins',
+    'level totals at 62 or more play another deal',
+  ]) {
+    expect(english, `en: ${phrase}`).toContain(phrase)
+  }
+  expect(english, 'en: no rule from the other games').not.toMatch(
+    /trump|auction|bidder|declarer|hâkem|hakem/i,
+  )
+
+  await page.goto('/#/menu')
+  await page.getByRole('button', { name: 'فارسی' }).click()
+  await page.getByRole('button', { name: 'راهنما' }).click()
+  await expect(help(page)).toBeVisible()
+  const persian = (await pasurText(page)).replace(/\s+/g, ' ')
+  for (const phrase of [
+    'دو نفر با ۵۲ ورق',
+    'چهار ورق رو‌به‌رو روی میز',
+    'به ته دستهٔ ورق برمی‌گردد',
+    'پنج بار دیگر',
+    'شش موج',
+    'به ۱۱ برسد',
+    'آس ۱',
+    'بیش از یک مجموعه جور باشد خودت یکی را انتخاب می‌کنی',
+    'سرباز هر ورق روی میز را جز بی‌بی و شاه برمی‌دارد',
+    'بی‌بی یک بی‌بی می‌برد و شاه یک شاه',
+    'به شرط آنکه ورق سرباز نباشد و هنوز ورقی در دسته مانده باشد',
+    'هفت گشنیز یا بیشتر ۷ امتیاز',
+    'ده خشت ۳',
+    'دو گشنیز ۲',
+    'هر آس و هر سرباز ۱',
+    'هر سور هم ۵ امتیاز',
+    'سور حساب نمی‌شود',
+    'امتیازها از دستی به دست دیگر جمع می‌شوند',
+    'به ۶۲ یا بیشتر برسد',
+    'امتیاز بیشتر برنده است',
+    'اگر امتیازها در ۶۲ یا بیشتر برابر باشند یک دست دیگر بازی می‌شود',
+  ]) {
+    expect(persian, `fa: ${phrase}`).toContain(phrase)
+  }
+
+  // T8: the four Pasur words, each with the Latin gloss the board and the reader share.
+  const rows = await page.locator('.help__vocab tbody tr').evaluateAll((trs) =>
+    trs.map((tr) => ({
+      term: (tr.querySelector('.help__term')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+      row: (tr.textContent ?? '').replace(/\s+/g, ' '),
+    })),
+  )
+  for (const pair of [
+    ['پاسور', 'pasur'],
+    ['سور', 'sur'],
+    ['دسته', 'pile'],
+    ['یازده', 'eleven'],
+  ]) {
+    const found = rows.find((entry) => entry.term === pair[0])
+    expect(found, `a ${pair[0]} row`).toBeDefined()
+    expect(found?.row, `the ${pair[0]} gloss`).toContain(pair[1] ?? '')
   }
 })

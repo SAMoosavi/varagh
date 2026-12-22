@@ -21,13 +21,19 @@ interface ScanResult {
 
 async function measure(page: Page): Promise<ScanResult> {
   const cards = await page.locator('.card-button').count()
-  const pageResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).exclude('.card-button').analyze()
+  const cardLike = await page.locator('.card-button, .pasur__option').count()
+  const pageResults = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .exclude('.card-button')
+    .exclude('.pasur__option')
+    .analyze()
   const cardResults =
-    cards === 0
+    cardLike === 0
       ? null
       : await new AxeBuilder({ page })
           .withTags(WCAG_TAGS)
           .include('.card-button')
+          .include('.pasur__option')
           .disableRules(['label-content-name-mismatch'])
           .analyze()
 
@@ -44,15 +50,18 @@ async function measure(page: Page): Promise<ScanResult> {
 }
 
 /**
- * One axe scan, split into two node-scoped passes so nothing outside the cards is excused:
+ * One axe scan, split into two node-scoped passes so nothing outside the card drawings is excused:
  *
- * - everything except `.card-button` runs every WCAG 2.2 AA rule;
- * - the card buttons run every rule but `label-content-name-mismatch`, which cannot be satisfied by a
- *   glyph-only face: the `aria-hidden` drawing's two mirrored rank glyphs ("QQ") are not a label, and
- *   AC-47 requires the accessible name to spell the card ("Queen of Hearts" / «بی‌بی دل»). The rule is
- *   disabled for that subtree only, and the name is asserted directly by the keyboard/target checks.
+ * - everything except `.card-button` and `.pasur__option` runs every WCAG 2.2 AA rule;
+ * - the card drawings (the hand cards and Pasur's capture-option buttons) run every rule but
+ *   `label-content-name-mismatch`, which cannot be satisfied by a glyph-only face: the `aria-hidden`
+ *   drawing's two mirrored rank glyphs ("QQ") are not a label, and AC-47 requires the accessible
+ *   name to spell the card ("Queen of Hearts" / «بی‌بی دل»). The rule is disabled for those
+ *   subtrees only, and the names are asserted directly by the keyboard/target checks and
+ *   `pasur.spec.ts`.
  *
- * No rule is disabled page-wide, so the same rule still catches a real mismatch on any other control.
+ * No rule is disabled page-wide, so the same rule still catches a real mismatch on any other
+ * control.
  */
 async function scan(page: Page, label: string): Promise<void> {
   const result = await measure(page)
@@ -520,6 +529,94 @@ for (const locale of ['en', 'fa'] as const) {
     await expect(page.getByTestId('bidel-totals')).toBeVisible()
     await scan(page, `bidel match end (${locale})`)
     await expectTapTargets(page, `bidel match end (${locale})`)
+  })
+}
+
+/** The menu, with Pasur chosen, and a fixed seed so the picker and the deal summary are reached. */
+async function startPasur(page: Page, locale: 'en' | 'fa'): Promise<void> {
+  const fa = locale === 'fa'
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/__engine', (route) => {
+    const request = route.request()
+    const original = request.postData()
+    if (original !== null) {
+      const parsed = JSON.parse(original) as { type?: string; seed?: number | null }
+      if (parsed.type === 'start_match') {
+        parsed.seed = 20
+        return route.continue({ postData: JSON.stringify(parsed) })
+      }
+    }
+    return route.continue()
+  })
+  await page.goto('/?think=0#/menu')
+  if (fa) await page.getByRole('button', { name: 'فارسی' }).click()
+  await page.getByRole('button', { name: fa ? 'پاسور' : 'Pasur', exact: true }).click()
+  const next = page.locator('.menu__secondary')
+  if ((await next.count()) > 0) await next.click()
+  else await page.getByRole('button', { name: fa ? 'بازی' : 'Play', exact: true }).click()
+  await expect(page.getByTestId('table')).toBeVisible()
+  await expect(page.getByTestId('table')).toHaveAttribute('data-game', 'pasur')
+}
+
+/**
+ * AC-46 for the game Pasur added: the board, the capture picker, the deal summary and the end
+ * screen, in both locales, with the same rule set and the same card-button exclusion as the other
+ * sweeps. Seed 20's first-legal-card walk reaches two multi-option captures and both deal ends.
+ */
+for (const locale of ['en', 'fa'] as const) {
+  test(`every Pasur phase has zero axe violations and full-size controls in ${locale} (AC-46)`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000)
+    await startPasur(page, locale)
+    await scan(page, `pasur board (${locale})`)
+    await expectTapTargets(page, `pasur board (${locale})`)
+
+    let pickerScanned = false
+    let summaryScanned = false
+    const deadline = Date.now() + 180_000
+    while (Date.now() < deadline) {
+      if (await page.getByTestId('match-end').isVisible()) break
+      if (await page.getByTestId('capture-picker').isVisible()) {
+        if (!pickerScanned) {
+          await scan(page, `pasur picker (${locale})`)
+          await expectTapTargets(page, `pasur picker (${locale})`)
+          pickerScanned = true
+        }
+        await page.evaluate(() => {
+          document.querySelector<HTMLButtonElement>('[data-testid="capture-option"]')?.click()
+        })
+        await page.waitForTimeout(15)
+        continue
+      }
+      if (await page.getByTestId('hand-summary').isVisible()) {
+        if (!summaryScanned) {
+          await scan(page, `pasur summary (${locale})`)
+          await expectTapTargets(page, `pasur summary (${locale})`)
+          summaryScanned = true
+        }
+        await page.evaluate(() => {
+          document.querySelector<HTMLButtonElement>('[data-testid="begin-next-deal"]')?.click()
+        })
+        await page.waitForTimeout(15)
+        continue
+      }
+      const played = await page.evaluate(() => {
+        const card = document.querySelector<HTMLButtonElement>(
+          '[data-testid="hand-rail"] .card-button[data-legal="true"]',
+        )
+        if (card === null) return false
+        card.click()
+        return true
+      })
+      if (!played) await page.waitForTimeout(15)
+    }
+
+    await expect(page.getByTestId('match-end')).toBeVisible({ timeout: 20_000 })
+    await scan(page, `pasur match end (${locale})`)
+    await expectTapTargets(page, `pasur match end (${locale})`)
+    expect(pickerScanned, 'the capture picker was scanned').toBe(true)
+    expect(summaryScanned, 'the deal summary was scanned').toBe(true)
   })
 }
 

@@ -18,7 +18,7 @@ use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::{Seat, SEATS};
 use hokm_engine::core::trick::CompletedTrick;
 use hokm_engine::games::{AnyAction, AnyState};
-use hokm_engine::{bidel, hokm, shelem};
+use hokm_engine::{bidel, hokm, pasur, shelem};
 
 /// A recorded file. The shapes mirror `bin/sim.rs`'s writer field for field; nothing here reads a
 /// byte offset, so the recorder may rename or nest as long as these values stay.
@@ -60,6 +60,9 @@ struct StepReplay {
     phase: serde_json::Value,
     seat: Seat,
     legal: Vec<Card>,
+    /// Pasur's full legal set, capture subsets included; absent in the older recordings.
+    #[serde(default)]
+    legal_moves: Vec<pasur::LegalMove>,
     legal_bids: Vec<u16>,
     may_pass: Option<bool>,
     hand_counts: [u8; 4],
@@ -72,6 +75,7 @@ enum Any {
     Hokm(hokm::GameState),
     Shelem(shelem::GameState),
     Bidel(bidel::GameState),
+    Pasur(pasur::GameState),
 }
 
 impl Any {
@@ -80,6 +84,7 @@ impl Any {
             "hokm" => Self::Hokm(hokm::GameState::new_match(Some(seed), level)),
             "shelem" => Self::Shelem(shelem::GameState::new_match(Some(seed), level)),
             "bidel" => Self::Bidel(bidel::GameState::new_match(Some(seed), level)),
+            "pasur" => Self::Pasur(pasur::GameState::new_match(Some(seed), level)),
             other => panic!("no replay for game {other}"),
         }
     }
@@ -89,6 +94,7 @@ impl Any {
             Self::Hokm(state) => AnyState::Hokm(state.view(seat)),
             Self::Shelem(state) => AnyState::Shelem(state.view(seat)),
             Self::Bidel(state) => AnyState::Bidel(state.view(seat)),
+            Self::Pasur(state) => AnyState::Pasur(state.view(pasur_seat_index(seat))),
         }
     }
 
@@ -97,6 +103,7 @@ impl Any {
             Self::Hokm(state) => state.seq(),
             Self::Shelem(state) => state.seq(),
             Self::Bidel(state) => state.seq(),
+            Self::Pasur(state) => state.seq(),
         }
     }
 
@@ -105,6 +112,7 @@ impl Any {
             Self::Hokm(state) => state.difficulty(),
             Self::Shelem(state) => state.difficulty(),
             Self::Bidel(state) => state.difficulty(),
+            Self::Pasur(state) => state.difficulty(),
         }
     }
 
@@ -113,6 +121,7 @@ impl Any {
             Self::Hokm(state) => state.turn(),
             Self::Shelem(state) => state.turn(),
             Self::Bidel(state) => state.turn(),
+            Self::Pasur(state) => state.turn(),
         }
     }
 
@@ -130,6 +139,7 @@ impl Any {
             (Self::Hokm(state), AnyAction::Hokm(action)) => state.act(seq, action),
             (Self::Shelem(state), AnyAction::Shelem(action)) => state.act(seq, action),
             (Self::Bidel(state), AnyAction::Bidel(action)) => state.act(seq, action),
+            (Self::Pasur(state), AnyAction::Pasur(action)) => state.act(seq, action),
             _ => Err(EngineError::WrongPhase),
         }
     }
@@ -139,6 +149,7 @@ impl Any {
             Self::Hokm(state) => state.bot_turn(level),
             Self::Shelem(state) => state.bot_turn(level),
             Self::Bidel(state) => state.bot_turn(level),
+            Self::Pasur(state) => state.bot_turn(level),
         }
     }
 }
@@ -147,11 +158,29 @@ fn json<T: Serialize>(value: &T) -> serde_json::Value {
     serde_json::to_value(value).unwrap_or_else(|error| panic!("serialising failed: {error}"))
 }
 
+/// Pasur's two seats share the record's four-seat shape: seat 0 is South, seat 1 is North.
+fn pasur_seat_index(seat: Seat) -> u8 {
+    if seat == Seat::North {
+        1
+    } else {
+        0
+    }
+}
+
+fn pasur_seat(seat: u8) -> Seat {
+    if seat == 0 {
+        Seat::South
+    } else {
+        Seat::North
+    }
+}
+
 fn your_hand(state: &AnyState) -> &[Card] {
     match state {
         AnyState::Hokm(view) => &view.your_hand,
         AnyState::Shelem(view) => &view.your_hand,
         AnyState::Bidel(view) => &view.your_hand,
+        AnyState::Pasur(view) => &view.your_hand,
     }
 }
 
@@ -160,14 +189,31 @@ fn current(state: &AnyState) -> Seat {
         AnyState::Hokm(view) => view.current,
         AnyState::Shelem(view) => view.current,
         AnyState::Bidel(view) => view.current,
+        AnyState::Pasur(view) => pasur_seat(view.current),
     }
 }
 
-fn legal(state: &AnyState) -> &[Card] {
+fn legal(state: &AnyState) -> Vec<Card> {
     match state {
-        AnyState::Hokm(view) => &view.legal,
-        AnyState::Shelem(view) => &view.legal,
-        AnyState::Bidel(view) => &view.legal,
+        AnyState::Hokm(view) => view.legal.clone(),
+        AnyState::Shelem(view) => view.legal.clone(),
+        AnyState::Bidel(view) => view.legal.clone(),
+        AnyState::Pasur(view) => {
+            let mut cards: Vec<Card> = Vec::new();
+            for legal in &view.legal {
+                if !cards.contains(&legal.card) {
+                    cards.push(legal.card);
+                }
+            }
+            cards
+        }
+    }
+}
+
+fn legal_moves(state: &AnyState) -> Vec<pasur::LegalMove> {
+    match state {
+        AnyState::Pasur(view) => view.legal.clone(),
+        _ => Vec::new(),
     }
 }
 
@@ -176,6 +222,7 @@ fn hand_counts(state: &AnyState) -> [u8; 4] {
         AnyState::Hokm(view) => view.hand_counts,
         AnyState::Shelem(view) => view.hand_counts,
         AnyState::Bidel(view) => view.hand_counts,
+        AnyState::Pasur(view) => [view.hand_counts[0], 0, view.hand_counts[1], 0],
     }
 }
 
@@ -184,6 +231,7 @@ fn phase_json(state: &AnyState) -> serde_json::Value {
         AnyState::Hokm(view) => json(&view.phase),
         AnyState::Shelem(view) => json(&view.phase),
         AnyState::Bidel(view) => json(&view.phase),
+        AnyState::Pasur(view) => json(&view.phase),
     }
 }
 
@@ -192,6 +240,7 @@ fn last_hand_json(state: &AnyState) -> Option<serde_json::Value> {
         AnyState::Hokm(view) => view.last_hand.as_ref().map(json),
         AnyState::Shelem(view) => view.last_hand.as_ref().map(json),
         AnyState::Bidel(view) => view.last_hand.as_ref().map(json),
+        AnyState::Pasur(view) => view.last_deal.as_ref().map(json),
     }
 }
 
@@ -200,6 +249,7 @@ fn last_trick_of(state: &AnyState) -> Option<&CompletedTrick> {
         AnyState::Hokm(view) => view.last_trick.as_ref(),
         AnyState::Shelem(view) => view.last_trick.as_ref(),
         AnyState::Bidel(view) => view.last_trick.as_ref(),
+        AnyState::Pasur(_) => None,
     }
 }
 
@@ -217,6 +267,10 @@ fn is_hand_over(state: &AnyState) -> bool {
             view.phase,
             bidel::Phase::HandComplete | bidel::Phase::MatchComplete
         ),
+        AnyState::Pasur(view) => matches!(
+            view.phase,
+            pasur::Phase::DealComplete | pasur::Phase::MatchComplete
+        ),
     }
 }
 
@@ -225,6 +279,19 @@ fn is_match_over(state: &AnyState) -> bool {
         AnyState::Hokm(view) => view.phase == hokm::Phase::MatchComplete,
         AnyState::Shelem(view) => view.phase == shelem::Phase::MatchComplete,
         AnyState::Bidel(view) => view.phase == bidel::Phase::MatchComplete,
+        AnyState::Pasur(view) => view.phase == pasur::Phase::MatchComplete,
+    }
+}
+
+fn recorded_deal(state: &Any) -> [Vec<Card>; SEATS] {
+    match state {
+        Any::Pasur(state) => {
+            let mut seats: [Vec<Card>; SEATS] = std::array::from_fn(|_| Vec::new());
+            seats[Seat::South as usize] = state.view(0).your_hand;
+            seats[Seat::North as usize] = state.view(1).your_hand;
+            seats
+        }
+        _ => std::array::from_fn(|index| your_hand(&state.state(Seat::ALL[index])).to_vec()),
     }
 }
 
@@ -233,6 +300,7 @@ fn begin_next(game: &str) -> AnyAction {
         "hokm" => AnyAction::Hokm(hokm::Action::BeginNextHand),
         "shelem" => AnyAction::Shelem(shelem::Action::BeginNextHand),
         "bidel" => AnyAction::Bidel(bidel::Action::BeginNextHand),
+        "pasur" => AnyAction::Pasur(pasur::Action::BeginNextDeal),
         other => panic!("no replay for game {other}"),
     }
 }
@@ -250,6 +318,11 @@ fn shelem_replays_identically() {
 #[test]
 fn bidel_replays_identically() {
     replay("bidel");
+}
+
+#[test]
+fn pasur_replays_identically() {
+    replay("pasur");
 }
 
 fn replay(game: &str) {
@@ -295,8 +368,7 @@ fn play(game: &str, matched: &MatchReplay, level: Difficulty) {
     let mut state = Any::start(game, matched.seed, level);
     for (position, hand) in matched.hands.iter().enumerate() {
         let hand_no = position + 1;
-        let deal: [Vec<Card>; SEATS] =
-            std::array::from_fn(|index| your_hand(&state.state(Seat::ALL[index])).to_vec());
+        let deal = recorded_deal(&state);
         assert_eq!(deal, hand.deal, "{game} {level:?} hand {hand_no}: the deal");
 
         let mut tricks = Vec::new();
@@ -307,8 +379,13 @@ fn play(game: &str, matched: &MatchReplay, level: Difficulty) {
             assert_eq!(state.seq(), step.seq, "{at}: sequence number");
             assert_eq!(phase_json(&seen), step.phase, "{at}: phase");
             assert_eq!(current(&seen), step.seat, "{at}: the seat on turn");
-            assert_eq!(legal(&seen), step.legal.as_slice(), "{at}: the legal set");
+            assert_eq!(legal(&seen), step.legal, "{at}: the legal set");
             assert_eq!(hand_counts(&seen), step.hand_counts, "{at}: hand counts");
+            assert_eq!(
+                legal_moves(&seen),
+                step.legal_moves,
+                "{at}: the full legal move set"
+            );
             if let AnyState::Shelem(view) = &seen {
                 assert_eq!(
                     view.auction.legal_bids, step.legal_bids,
@@ -317,12 +394,12 @@ fn play(game: &str, matched: &MatchReplay, level: Difficulty) {
                 assert_eq!(Some(view.auction.may_pass), step.may_pass, "{at}: may pass");
             }
             assert_eq!(
-                state.bot(level).map(|turn| turn.action),
-                Some(step.action),
+                state.bot(level).map(|turn| turn.action.clone()),
+                Some(step.action.clone()),
                 "{at}: the bot's choice"
             );
             state
-                .act(step.seq, step.action)
+                .act(step.seq, step.action.clone())
                 .unwrap_or_else(|error| panic!("{at}: the engine refused: {error:?}"));
 
             // `last_trick` is Some from the first completed trick on, so a new value is a new trick.

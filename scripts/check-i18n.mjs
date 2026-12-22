@@ -129,7 +129,7 @@ for (const file of sources) {
 const PHYSICAL =
   /margin-left|margin-right|padding-left|padding-right|border-left|border-right|text-align:\s*(left|right)|(?:^|[^-\w])(?:left|right)\s*:/
 
-for (const file of walk('src/styles')) {
+for (const file of walk('src').filter((path) => /\.css$/.test(path))) {
   lines(file).forEach((line, index) => {
     if (PHYSICAL.test(line)) problems.push(`${file}:${index + 1}: ${line.trim()}`)
   })

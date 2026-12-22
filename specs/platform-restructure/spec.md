@@ -69,8 +69,9 @@ a trick, a trump, a deal, or turn order.
 4. **Addable.** The first new game — **Pasur**, 2 seats, capture, no trick, no trump, one per-seat
    pile count — is built on a branch touching no Hokm, Shelem, Bidel or shared component file, and
    **ships** (revised 2026-12-15: the user asked for Chogan's card games, so Pasur is the first
-   release rather than a spike that is deleted). **Pass:** `git diff --name-only main` lists only the
-   new game's folder, the registry entry and the manifest; the three existing suites pass unchanged;
+   release rather than a spike that is deleted). **Pass:** `git diff --name-only main` lists the
+   new game's folders, its registry entry and only the seams Decisions #8 allows — no Hokm, Shelem,
+   Bidel or shared component file; the three existing suites pass unchanged;
    Pasur plays a full match against a bot and its own axe/i18n/keyboard specs pass. The recipe is
    still written as a repo document a stranger can follow, because the next thirteen games follow it.
 5. **Shared shell surface is closed.** The shared UI offers only card face and back, table and seat
@@ -117,7 +118,7 @@ a trick, a trump, a deal, or turn order.
 
 ## Out of scope
 
-- Implementing Pasur or any fourth game; the spike is reviewed and deleted.
+- Any game outside the fifteen-game roster; Pasur is in scope and ships (Decisions #6–#8).
 - Changing Hokm, Shelem or Bidel rules, bots, or copy. Bidel's score correction is a separate small
   change; this spec only guarantees its value is a single per-game constant.
 - Any server, online play, accounts or network; any new runtime dependency.
@@ -186,8 +187,23 @@ out cheaply.
 5. Any card game, including **non-trick** and **solitaire**, is in scope. Chogan's 17 card games are the
    roster (see Roster); Pasur is the first real one and is no longer a deleted spike.
 6. A reviewed Pasur **ships** rather than being deleted, so AC-4 was revised accordingly.
+7. **T8 Pasur match shape (2026-12-22): first to 62.** Deal scores accumulate (clubs majority 7, 10♦
+   3, 2♣ 2, each ace 1, each jack 1, each sur 5); after a deal, if either seat has 62 or more the
+   match ends and the higher total wins; level totals play another deal. The first player alternates
+   each deal; the local human starts deal 1. Chogan's engine is a single deal and is the rules
+   reference for the deal itself, not for the match end.
+8. **AC-4's "registry entry and manifest" seam (T8 evidence, 2026-12-22).** A new game necessarily
+   touches the wiring every registry entry relies on, and those edits are allowed: the Rust dispatch
+   and contract harness (`games.rs`, `lib.rs`, `api.rs` derive if the new action is not `Copy`,
+   `sim.rs`, `replays.rs`, `contract_fixture.rs`, `contract/fixture.json`,
+   `contract/replays/pasur.json`), the frontend registry and its merged dictionary entry
+   (`registry.ts`, `dict.ts`), a hold guard in `useMatch.ts` when the game has no trick, per-game
+   e2e/a11y/i18n/help specs, the dev/e2e port configs, the purity gate's game-name lists, and the
+   i18n gate's CSS scan covering every stylesheet under `src` (so a game's own CSS stays gated). Not
+   allowed: editing any Hokm, Shelem or Bidel file or any shared component under `src/components/**`;
+   a game's own CSS lives in its own folder. Pass = the diff contains no existing game folder or
+   shared component edit, and every shared line is one of these seams.
 
-Decision log: 2026-12-15 — scope fixed to per-game contract + board, incremental, one game per release;
-non-trick and solitaire games in scope; Bidel's score correction separate and first; Chogan's structure
-adopted, its implementation not; rules out of scope because they are already isolated.
+Decision log: 2026-12-22 — Pasur match ends at 62 (higher total wins; tie plays another deal), local
+human leads deal 1 and first alternates each deal.
 

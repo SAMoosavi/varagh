@@ -23,6 +23,7 @@ use hokm_engine::core::seat::{Seat, SEATS};
 use hokm_engine::core::trick::CompletedTrick;
 use hokm_engine::games::{AnyAction, AnyState};
 use hokm_engine::hokm::{self, sim::Row, GameState};
+use hokm_engine::pasur;
 use hokm_engine::shelem;
 
 /// FNV-1a 64: the deal fingerprint, stable across platforms and versions.
@@ -35,6 +36,7 @@ enum Sim {
     Hokm,
     Shelem,
     Bidel,
+    Pasur,
 }
 
 impl Sim {
@@ -43,6 +45,7 @@ impl Sim {
             Sim::Hokm => "hokm",
             Sim::Shelem => "shelem",
             Sim::Bidel => "bidel",
+            Sim::Pasur => "pasur",
         }
     }
 }
@@ -106,6 +109,18 @@ struct BidelRow {
     deal_hash: u64,
 }
 
+/// A Pasur pairing's row: one deal, scored, with the two levels swapped between the seats.
+struct PasurRow {
+    name: String,
+    games: u64,
+    /// Deal winners by level: `[first named, second named]`.
+    wins: [u64; 2],
+    /// Deals whose two scores were equal; a draw is not a win for either level.
+    draws: u64,
+    illegal: u64,
+    deal_hash: u64,
+}
+
 fn main() {
     let args = parse(std::env::args().skip(1));
     if let Some(path) = &args.record {
@@ -155,6 +170,17 @@ fn main() {
             println!("deals {}", args.deals);
             println!("seed {}", args.seed);
             print_bidel_table(&rows);
+        }
+        Sim::Pasur => {
+            let rows: Vec<PasurRow> = args
+                .pairings
+                .iter()
+                .map(|&(first, second)| play_pasur_pairing(args.seed, args.deals, first, second))
+                .collect();
+            println!("varagh pasur sim");
+            println!("deals {}", args.deals);
+            println!("seed {}", args.seed);
+            print_pasur_table(&rows);
         }
     }
 }
@@ -429,6 +455,108 @@ fn print_bidel_table(rows: &[BidelRow]) {
     }
 }
 
+// --- Pasur -----------------------------------------------------------------------------------
+
+/// One Pasur deal with the two levels on opposite seats; the winner is the higher deal score,
+/// `None` when level. Both seats play every card, so the call is the level's own policy at every
+/// decision.
+fn play_pasur_deal(deal_seed: u64, levels: [Difficulty; 2]) -> (Option<usize>, u64) {
+    let mut state = pasur::GameState::new_match(Some(deal_seed), levels[0]);
+    let mut illegal = 0;
+    loop {
+        let view = state.view(pasur::LOCAL);
+        if matches!(
+            view.phase,
+            pasur::Phase::DealComplete | pasur::Phase::MatchComplete
+        ) {
+            break;
+        }
+        let seat = view.current;
+        let level = levels[usize::from(seat) % pasur::SEATS];
+        let Some(turn) = state.bot_turn(level) else {
+            illegal += 1;
+            break;
+        };
+        let AnyAction::Pasur(action) = turn.action else {
+            panic!("a Pasur bot returns a Pasur action");
+        };
+        if state.act(state.seq(), action).is_err() {
+            illegal += 1;
+            break;
+        }
+    }
+    let view = state.view(pasur::LOCAL);
+    let winner = if view.scores[0] == view.scores[1] {
+        None
+    } else {
+        Some(usize::from(view.scores[1] > view.scores[0]))
+    };
+    (winner, illegal)
+}
+
+fn play_pasur_pairing(seed: u64, deals: u64, first: Difficulty, second: Difficulty) -> PasurRow {
+    let mut row = PasurRow {
+        name: format!("{}:{}", label(first), label(second)),
+        games: 0,
+        wins: [0, 0],
+        draws: 0,
+        illegal: 0,
+        deal_hash: FNV_OFFSET,
+    };
+    for index in 0..deals {
+        let deal_seed = seed.wrapping_add(index);
+        for levels in [[first, second], [second, first]] {
+            let (winner, illegal) = play_pasur_deal(deal_seed, levels);
+            row.games += 1;
+            row.illegal += illegal;
+            match winner {
+                Some(seat) => row.wins[usize::from(levels[seat] == second)] += 1,
+                None => row.draws += 1,
+            }
+        }
+        row.deal_hash = hash_pasur_deal(row.deal_hash, deal_seed);
+    }
+    row
+}
+
+fn hash_pasur_deal(hash: u64, deal_seed: u64) -> u64 {
+    let mut hash = hash;
+    for Card { rank, suit } in pasur::deal::deck_for(deal_seed, 1) {
+        for byte in [rank as u8, suit as u8] {
+            hash ^= u64::from(byte);
+            hash = hash.wrapping_mul(FNV_PRIME);
+        }
+    }
+    hash
+}
+
+fn print_pasur_table(rows: &[PasurRow]) {
+    println!();
+    println!(
+        "pairing      games  wins_a  wins_b  draws  rate_a   a_lo    a_hi  rate_b   b_lo    b_hi           illegal  deal_hash"
+    );
+    for row in rows {
+        let (a_lo, a_hi) = wilson(row.wins[0], row.games);
+        let (b_lo, b_hi) = wilson(row.wins[1], row.games);
+        println!(
+            "{:<12} {:>6} {:>7} {:>7} {:>6} {:>7.4} {:>6.4} {:>6.4} {:>7.4} {:>6.4} {:>6.4} {:>8}               0x{:016x}",
+            row.name,
+            row.games,
+            row.wins[0],
+            row.wins[1],
+            row.draws,
+            row.wins[0] as f64 / row.games as f64,
+            a_lo,
+            a_hi,
+            row.wins[1] as f64 / row.games as f64,
+            b_lo,
+            b_hi,
+            row.illegal,
+            row.deal_hash,
+        );
+    }
+}
+
 fn print_table(rows: &[Row]) {
     println!();
     println!(
@@ -532,6 +660,9 @@ struct StepReplay {
     seat: Seat,
     /// The cards the engine offered this seat; empty for a Shelem bid.
     legal: Vec<Card>,
+    /// Pasur's full legal set, capture subsets included; empty in the trick games.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    legal_moves: Vec<pasur::LegalMove>,
     /// Shelem's ladder and pass ruling, empty/`None` in the other games.
     legal_bids: Vec<u16>,
     may_pass: Option<bool>,
@@ -545,6 +676,7 @@ enum Any {
     Hokm(GameState),
     Shelem(shelem::GameState),
     Bidel(bidel::GameState),
+    Pasur(pasur::GameState),
 }
 
 impl Any {
@@ -553,6 +685,7 @@ impl Any {
             Sim::Hokm => Self::Hokm(GameState::new_match(Some(seed), level)),
             Sim::Shelem => Self::Shelem(shelem::GameState::new_match(Some(seed), level)),
             Sim::Bidel => Self::Bidel(bidel::GameState::new_match(Some(seed), level)),
+            Sim::Pasur => Self::Pasur(pasur::GameState::new_match(Some(seed), level)),
         }
     }
 
@@ -561,6 +694,7 @@ impl Any {
             Self::Hokm(state) => AnyState::Hokm(state.view(seat)),
             Self::Shelem(state) => AnyState::Shelem(state.view(seat)),
             Self::Bidel(state) => AnyState::Bidel(state.view(seat)),
+            Self::Pasur(state) => AnyState::Pasur(state.view(pasur_seat_index(seat))),
         }
     }
 
@@ -569,6 +703,7 @@ impl Any {
             Self::Hokm(state) => state.seq(),
             Self::Shelem(state) => state.seq(),
             Self::Bidel(state) => state.seq(),
+            Self::Pasur(state) => state.seq(),
         }
     }
 
@@ -577,6 +712,7 @@ impl Any {
             Self::Hokm(state) => state.difficulty(),
             Self::Shelem(state) => state.difficulty(),
             Self::Bidel(state) => state.difficulty(),
+            Self::Pasur(state) => state.difficulty(),
         }
     }
 
@@ -585,6 +721,7 @@ impl Any {
             Self::Hokm(state) => state.turn(),
             Self::Shelem(state) => state.turn(),
             Self::Bidel(state) => state.turn(),
+            Self::Pasur(state) => state.turn(),
         }
     }
 
@@ -602,6 +739,7 @@ impl Any {
             (Self::Hokm(state), AnyAction::Hokm(action)) => state.act(seq, action),
             (Self::Shelem(state), AnyAction::Shelem(action)) => state.act(seq, action),
             (Self::Bidel(state), AnyAction::Bidel(action)) => state.act(seq, action),
+            (Self::Pasur(state), AnyAction::Pasur(action)) => state.act(seq, action),
             _ => Err(EngineError::WrongPhase),
         }
     }
@@ -611,6 +749,7 @@ impl Any {
             Self::Hokm(state) => state.bot_turn(level),
             Self::Shelem(state) => state.bot_turn(level),
             Self::Bidel(state) => state.bot_turn(level),
+            Self::Pasur(state) => state.bot_turn(level),
         }
     }
 }
@@ -619,11 +758,29 @@ fn json<T: Serialize>(value: &T) -> serde_json::Value {
     serde_json::to_value(value).unwrap_or_else(|error| panic!("serialising failed: {error}"))
 }
 
+/// Pasur's two seats share the record's four-seat shape: seat 0 is South, seat 1 is North.
+fn pasur_seat_index(seat: Seat) -> u8 {
+    if seat == Seat::North {
+        1
+    } else {
+        0
+    }
+}
+
+fn pasur_seat(seat: u8) -> Seat {
+    if seat == 0 {
+        Seat::South
+    } else {
+        Seat::North
+    }
+}
+
 fn your_hand(state: &AnyState) -> &[Card] {
     match state {
         AnyState::Hokm(view) => &view.your_hand,
         AnyState::Shelem(view) => &view.your_hand,
         AnyState::Bidel(view) => &view.your_hand,
+        AnyState::Pasur(view) => &view.your_hand,
     }
 }
 
@@ -632,14 +789,31 @@ fn current(state: &AnyState) -> Seat {
         AnyState::Hokm(view) => view.current,
         AnyState::Shelem(view) => view.current,
         AnyState::Bidel(view) => view.current,
+        AnyState::Pasur(view) => pasur_seat(view.current),
     }
 }
 
-fn legal(state: &AnyState) -> &[Card] {
+fn legal(state: &AnyState) -> Vec<Card> {
     match state {
-        AnyState::Hokm(view) => &view.legal,
-        AnyState::Shelem(view) => &view.legal,
-        AnyState::Bidel(view) => &view.legal,
+        AnyState::Hokm(view) => view.legal.clone(),
+        AnyState::Shelem(view) => view.legal.clone(),
+        AnyState::Bidel(view) => view.legal.clone(),
+        AnyState::Pasur(view) => {
+            let mut cards: Vec<Card> = Vec::new();
+            for legal in &view.legal {
+                if !cards.contains(&legal.card) {
+                    cards.push(legal.card);
+                }
+            }
+            cards
+        }
+    }
+}
+
+fn legal_moves(state: &AnyState) -> Vec<pasur::LegalMove> {
+    match state {
+        AnyState::Pasur(view) => view.legal.clone(),
+        _ => Vec::new(),
     }
 }
 
@@ -648,6 +822,7 @@ fn hand_counts(state: &AnyState) -> [u8; 4] {
         AnyState::Hokm(view) => view.hand_counts,
         AnyState::Shelem(view) => view.hand_counts,
         AnyState::Bidel(view) => view.hand_counts,
+        AnyState::Pasur(view) => [view.hand_counts[0], 0, view.hand_counts[1], 0],
     }
 }
 
@@ -656,6 +831,7 @@ fn phase_json(state: &AnyState) -> serde_json::Value {
         AnyState::Hokm(view) => json(&view.phase),
         AnyState::Shelem(view) => json(&view.phase),
         AnyState::Bidel(view) => json(&view.phase),
+        AnyState::Pasur(view) => json(&view.phase),
     }
 }
 
@@ -664,6 +840,7 @@ fn last_hand_json(state: &AnyState) -> Option<serde_json::Value> {
         AnyState::Hokm(view) => view.last_hand.as_ref().map(json),
         AnyState::Shelem(view) => view.last_hand.as_ref().map(json),
         AnyState::Bidel(view) => view.last_hand.as_ref().map(json),
+        AnyState::Pasur(view) => view.last_deal.as_ref().map(json),
     }
 }
 
@@ -672,6 +849,7 @@ fn last_trick_of(state: &AnyState) -> Option<&CompletedTrick> {
         AnyState::Hokm(view) => view.last_trick.as_ref(),
         AnyState::Shelem(view) => view.last_trick.as_ref(),
         AnyState::Bidel(view) => view.last_trick.as_ref(),
+        AnyState::Pasur(_) => None,
     }
 }
 
@@ -689,6 +867,10 @@ fn is_hand_over(state: &AnyState) -> bool {
             view.phase,
             bidel::Phase::HandComplete | bidel::Phase::MatchComplete
         ),
+        AnyState::Pasur(view) => matches!(
+            view.phase,
+            pasur::Phase::DealComplete | pasur::Phase::MatchComplete
+        ),
     }
 }
 
@@ -697,6 +879,7 @@ fn is_match_over(state: &AnyState) -> bool {
         AnyState::Hokm(view) => view.phase == hokm::Phase::MatchComplete,
         AnyState::Shelem(view) => view.phase == shelem::Phase::MatchComplete,
         AnyState::Bidel(view) => view.phase == bidel::Phase::MatchComplete,
+        AnyState::Pasur(view) => view.phase == pasur::Phase::MatchComplete,
     }
 }
 
@@ -709,7 +892,8 @@ fn step_of(state: &AnyState, seq: u32, seat: Seat, action: AnyAction) -> StepRep
         seq,
         phase: phase_json(state),
         seat,
-        legal: legal(state).to_vec(),
+        legal: legal(state),
+        legal_moves: legal_moves(state),
         legal_bids,
         may_pass,
         hand_counts: hand_counts(state),
@@ -722,13 +906,22 @@ fn begin_next(game: Sim) -> AnyAction {
         Sim::Hokm => AnyAction::Hokm(hokm::Action::BeginNextHand),
         Sim::Shelem => AnyAction::Shelem(shelem::Action::BeginNextHand),
         Sim::Bidel => AnyAction::Bidel(bidel::Action::BeginNextHand),
+        Sim::Pasur => AnyAction::Pasur(pasur::Action::BeginNextDeal),
     }
 }
 
 /// Every seat's hand as its own view reports it: the whole deal for Bidel, the first five for Hokm
 /// (the rest arrive with the trump call) and twelve plus the hidden widow for Shelem.
 fn deal_of(state: &Any) -> [Vec<Card>; SEATS] {
-    std::array::from_fn(|index| your_hand(&state.state(Seat::ALL[index])).to_vec())
+    match state {
+        Any::Pasur(state) => {
+            let mut seats: [Vec<Card>; SEATS] = std::array::from_fn(|_| Vec::new());
+            seats[Seat::South as usize] = state.view(0).your_hand;
+            seats[Seat::North as usize] = state.view(1).your_hand;
+            seats
+        }
+        _ => std::array::from_fn(|index| your_hand(&state.state(Seat::ALL[index])).to_vec()),
+    }
 }
 
 fn record(game: Sim, seed: u64, matches: u64) -> Replay {
@@ -774,7 +967,7 @@ fn record_match(game: Sim, seed: u64, level: Difficulty) -> MatchReplay {
                 panic!("{} offered no move at seq {}", game.name(), state.seq())
             });
             hand.steps
-                .push(step_of(&seen, state.seq(), seat, turn.action));
+                .push(step_of(&seen, state.seq(), seat, turn.action.clone()));
             state
                 .act(state.seq(), turn.action)
                 .unwrap_or_else(|error| panic!("{} refused a bot move: {error:?}", game.name()));
@@ -845,7 +1038,8 @@ fn game(name: Option<&str>) -> Sim {
         Some("hokm") => Sim::Hokm,
         Some("shelem") => Sim::Shelem,
         Some("bidel") => Sim::Bidel,
-        _ => fail("expected hokm, shelem or bidel after --game"),
+        Some("pasur") => Sim::Pasur,
+        _ => fail("expected hokm, shelem, bidel or pasur after --game"),
     }
 }
 
@@ -869,7 +1063,7 @@ fn label(level: Difficulty) -> &'static str {
 fn fail(message: &str) -> ! {
     eprintln!("sim: {message}");
     eprintln!(
-        "usage: sim [--game hokm|shelem|bidel] [--deals N] [--seed S] \
+        "usage: sim [--game hokm|shelem|bidel|pasur] [--deals N] [--seed S] \
          [--pairings easy:normal,normal:hard,easy:hard] [--record PATH]"
     );
     eprintln!("--record writes N full matches per level as JSON instead of the table");

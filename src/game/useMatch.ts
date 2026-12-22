@@ -85,7 +85,11 @@ export function useMatch(active: boolean): Match {
     // The engine clears `trick` the instant the fourth card lands and reports the trick in
     // `last_trick`, so the board would otherwise lose it before anyone saw the winner. Keep that
     // frame for the hold; the next request waits for it (the bot loop reads `hold`).
-    const finished = next.state.trick === null ? next.state.last_trick : null
+    const finished = !('trick' in next.state)
+      ? null
+      : next.state.trick === null
+        ? next.state.last_trick
+        : null
     const key =
       finished === null
         ? null

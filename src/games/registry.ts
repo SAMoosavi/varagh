@@ -22,9 +22,14 @@ import { Board as ShelemBoard } from './shelem/Board'
 import { End as ShelemMatchEnd } from './shelem/End'
 import { help as shelemHelp } from './shelem/help'
 import { en as shelemEn, fa as shelemFa } from './shelem/i18n'
+import { announcementOf as pasurAnnounce } from './pasur/announce'
+import { Board as PasurBoard } from './pasur/Board'
+import { MatchEnd as PasurMatchEnd } from './pasur/End'
+import { help as pasurHelp } from './pasur/help'
+import { en as pasurEn, fa as pasurFa } from './pasur/i18n'
 
 /** Registry ids, in menu order; the Rust `Game` enum is the wire authority. */
-export const GAME_IDS = ['hokm', 'shelem', 'bidel'] as const
+export const GAME_IDS = ['hokm', 'shelem', 'bidel', 'pasur'] as const
 export type GameId = (typeof GAME_IDS)[number]
 /** The fresh-profile default, named here so the shared menu never names a game. */
 export const DEFAULT_GAME: GameId = 'hokm'
@@ -179,6 +184,76 @@ export type BidelAction =
   | { type: 'play_card'; card: Card }
   | { type: 'begin_next_hand' }
 
+// --- Pasur ----------------------------------------------------------------------------------
+
+/** Pasur's phases: a live deal, the deal result, or the match end. */
+export type PasurPhase = 'playing' | 'deal_complete' | 'match_complete'
+/** Why a table clear did not score a sur (mirror of `pasur::rules::NoSur`). */
+export type NoSur = 'jack' | 'last'
+
+/** One legal play: a card and the table subset it must capture (empty means it stays). */
+export interface LegalMove {
+  card: Card
+  take: Card[]
+}
+
+/** One seat's deal breakdown (mirror of `pasur::scoring::DealScore`). */
+export interface DealScore {
+  clubs: number
+  club_points: number
+  aces: number
+  jacks: number
+  two_club_points: number
+  ten_diamond_points: number
+  surs: number
+  sur_points: number
+  total: number
+  cards: number
+}
+
+/** One Pasur deal's public result (mirror of `pasur::view::DealSummary`). */
+export interface DealSummary {
+  hand_no: number
+  scores: [DealScore, DealScore]
+  totals: [number, number]
+  next_first: number
+}
+
+/** What the last action did in public (mirror of `pasur::view::LastAction`). */
+export interface LastAction {
+  seat: number
+  card: Card
+  take: Card[]
+  sur: boolean
+  no_sur: NoSur | null
+  sweep: Card[]
+  sweeper: number | null
+  dealt: boolean
+}
+
+/** Pasur's board state (mirror of `pasur::View`): two game-local seats, never the trick ring. */
+export interface PasurState {
+  phase: PasurPhase
+  target: number
+  hand_no: number
+  current: number
+  table: Card[]
+  deck_count: number
+  hand_counts: [number, number]
+  pile_counts: [number, number]
+  surs: [number, number]
+  scores: [number, number]
+  your_hand: Card[]
+  legal: LegalMove[]
+  last_action: LastAction | null
+  last_deal: DealSummary | null
+  winner: number | null
+}
+
+export type PasurAction =
+  | { type: 'play_card'; card: Card; take: Card[] }
+  | { type: 'begin_next_deal' }
+
 // --- Unions ---------------------------------------------------------------------------------
 
 /** The envelope's `state`: internally tagged by registry id, payload flattened beside `game`. */
@@ -186,12 +261,14 @@ export type AnyState =
   | ({ game: 'hokm' } & HokmState)
   | ({ game: 'shelem' } & ShelemState)
   | ({ game: 'bidel' } & BidelState)
+  | ({ game: 'pasur' } & PasurState)
 
 /** The registry-tagged action (plan D1): adjacent-tagged `{ game, action }`. */
 export type AnyAction =
   | { game: 'hokm'; action: HokmAction }
   | { game: 'shelem'; action: ShelemAction }
   | { game: 'bidel'; action: BidelAction }
+  | { game: 'pasur'; action: PasurAction }
 
 // Runtime domain lists, so the contract test can reject a wire value this file does not model.
 export const PHASES = [
@@ -200,9 +277,10 @@ export const PHASES = [
   'passing',
   'discard',
   'playing',
+  'deal_complete',
   'hand_complete',
   'match_complete',
-] as const satisfies readonly (HokmPhase | ShelemPhase | BidelPhase)[]
+] as const satisfies readonly (HokmPhase | ShelemPhase | BidelPhase | PasurPhase)[]
 export const ACTIONS = [
   'call_trump',
   'bid',
@@ -211,13 +289,16 @@ export const ACTIONS = [
   'pass_cards',
   'play_card',
   'begin_next_hand',
+  'begin_next_deal',
 ] as const satisfies readonly (
   | HokmAction['type']
   | ShelemAction['type']
   | BidelAction['type']
+  | PasurAction['type']
 )[]
 export const KOTS = ['kot', 'hakem_koti'] as const satisfies readonly Kot[]
 export const PASS_DIRECTIONS = ['right', 'left', 'across'] as const satisfies readonly PassDirection[]
+export const NO_SURS = ['jack', 'last'] as const satisfies readonly NoSur[]
 
 /** One Help prose section (AC-13): ids anchor the page, titles and bodies are dictionary keys. */
 export interface HelpSection {
@@ -300,5 +381,15 @@ export const REGISTRY: Record<GameId, GameEntry> = {
     isLive: (state) => state.game === 'bidel' && state.phase !== 'match_complete',
     help: bidelHelp,
     i18n: { en: bidelEn, fa: bidelFa },
+  },
+  pasur: {
+    id: 'pasur',
+    nameKey: 'game.pasur',
+    Board: PasurBoard,
+    MatchEnd: PasurMatchEnd,
+    announce: pasurAnnounce,
+    isLive: (state) => state.game === 'pasur' && state.phase !== 'match_complete',
+    help: pasurHelp,
+    i18n: { en: pasurEn, fa: pasurFa },
   },
 }
