@@ -167,7 +167,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     .view;
     assert_eq!(shelem.game, Game::Shelem);
     assert_eq!(shelem.phase, Phase::Auction);
-    assert_eq!(shelem.target, hokm_engine::SHELEM_MATCH_TARGET);
+    assert_eq!(shelem.target, hokm_engine::shelem::MATCH_TARGET);
     assert_eq!(shelem.target, 1200);
     assert_eq!(shelem.scores, [0, 0]);
     assert_eq!(shelem.hakem, None);

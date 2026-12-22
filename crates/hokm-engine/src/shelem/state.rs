@@ -6,9 +6,10 @@
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use serde::{Deserialize, Serialize};
+
 use crate::api::{
-    Action, AuctionView, Bid, BotObservation, BotTurn, CompletedTrick, Difficulty, EngineError,
-    HandSummary, Phase, ShelemHand, TrickView,
+    BotObservation, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase, TrickView,
 };
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team, SEATS};
@@ -16,6 +17,7 @@ use crate::core::trick::{is_legal, legal_cards, PlayedCard, Trick};
 use crate::rng::Rng;
 use crate::shelem::deal::{self, Hands};
 use crate::shelem::scoring::{self, card_points};
+use crate::shelem::view::{AuctionView, Bid, ShelemHand};
 
 /// The lowest opening bid (AC-9).
 pub(crate) const AUCTION_MIN: u16 = 100;
@@ -25,6 +27,50 @@ pub(super) const AUCTION_MAX: u16 = 165;
 pub(crate) const AUCTION_STEP: u16 = 5;
 /// Tricks in a Shelem hand: twelve played plus the discarding declarer's first (AC-17, AC-23).
 pub(super) const TRICKS_IN_HAND: u16 = 13;
+
+/// One Shelem move, tagged by its type (plan D1, T5a): the seat on turn is derived from state.
+///
+/// `Discard`'s fixed four-card array is the wire's guarantee that 3 or 5 cards cannot be expressed
+/// at all (AC-16); the type belongs to Shelem, not to the shared envelope.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Action {
+    Bid { amount: u16 },
+    Pass,
+    Discard { cards: [Card; 4] },
+    PlayCard { card: Card },
+    BeginNextHand,
+}
+
+impl From<Action> for crate::api::Action {
+    fn from(action: Action) -> Self {
+        match action {
+            Action::Bid { amount } => Self::Bid { amount },
+            Action::Pass => Self::Pass,
+            Action::Discard { cards } => Self::Discard { cards },
+            Action::PlayCard { card } => Self::PlayCard { card },
+            Action::BeginNextHand => Self::BeginNextHand,
+        }
+    }
+}
+
+impl TryFrom<crate::api::Action> for Action {
+    type Error = EngineError;
+
+    fn try_from(action: crate::api::Action) -> Result<Self, Self::Error> {
+        match action {
+            crate::api::Action::Bid { amount } => Ok(Self::Bid { amount }),
+            crate::api::Action::Pass => Ok(Self::Pass),
+            crate::api::Action::Discard { cards } => Ok(Self::Discard { cards }),
+            crate::api::Action::PlayCard { card } => Ok(Self::PlayCard { card }),
+            crate::api::Action::BeginNextHand => Ok(Self::BeginNextHand),
+            // Hokm's trump call and Bidel's pass are not Shelem actions.
+            crate::api::Action::CallTrump { .. } | crate::api::Action::PassCards { .. } => {
+                Err(EngineError::WrongPhase)
+            }
+        }
+    }
+}
 
 /// One Shelem match: the per-hand rules state plus the protocol counter (plan D2, D4).
 #[derive(Debug)]
@@ -68,10 +114,10 @@ impl GameState {
     /// Starts a match at its first auction: the dealer is seeded, the deal is the same for the same
     /// seed, and the auction opens with the dealer's next seat (A2).
     pub fn new_match(seed: Option<u64>, difficulty: Difficulty) -> Self {
-        Self::with_target(seed, difficulty, crate::SHELEM_MATCH_TARGET)
+        Self::with_target(seed, difficulty, crate::shelem::MATCH_TARGET)
     }
 
-    /// The same match at a different target. `new_match` is this with `SHELEM_MATCH_TARGET`
+    /// The same match at a different target. `new_match` is this with `shelem::MATCH_TARGET`
     /// (AC-27): one end condition, reachable in a test without playing to 1200.
     pub fn with_target(seed: Option<u64>, difficulty: Difficulty, target: u16) -> Self {
         let seed = seed.unwrap_or_else(seed_from_clock);
@@ -138,10 +184,6 @@ impl GameState {
             Action::Discard { cards } => self.discard(cards)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Trump is the first card led; there is no call in Shelem (A8).
-            Action::CallTrump { .. } | Action::PassCards { .. } => {
-                return Err(EngineError::WrongPhase)
-            }
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -472,7 +514,7 @@ impl GameState {
         };
         Some(BotTurn {
             seat,
-            action,
+            action: action.into(),
             think_ms: crate::api::think_ms(self.seed, view.seq, seat),
             level,
         })
@@ -550,7 +592,8 @@ mod tests {
         while state.phase == Phase::Auction {
             let seat = state.current;
             let turn = state.bot_turn(seat, Difficulty::Normal).expect("a bid");
-            state.act(state.seq, turn.action).expect("a legal bid");
+            let action = Action::try_from(turn.action).expect("a Shelem bid");
+            state.act(state.seq, action).expect("a legal bid");
         }
 
         let observation = state.observe(Seat::South);
@@ -674,7 +717,7 @@ mod match_tests {
     fn ac27_the_target_is_the_shelem_constant_and_hokms_is_untouched() {
         let state = GameState::new_match(Some(1), Difficulty::Normal);
         assert_eq!(state.target, 1200);
-        assert_eq!(state.target, crate::SHELEM_MATCH_TARGET);
+        assert_eq!(state.target, crate::shelem::MATCH_TARGET);
         assert_eq!(crate::MATCH_TARGET, 7, "Hokm's target is independent");
     }
 

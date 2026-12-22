@@ -239,7 +239,9 @@ fn play_shelem_hand(deal_seed: u64, levels: [Difficulty; 2]) -> ShelemOutcome {
                     outcome.illegal += 1; // no decision offered on a seat that is on turn
                     return outcome;
                 };
-                if state.act(view.seq, turn.action).is_err() {
+                let action = shelem::Action::try_from(turn.action)
+                    .expect("a Shelem bot returns a Shelem action");
+                if state.act(view.seq, action).is_err() {
                     outcome.illegal += 1;
                     return outcome;
                 }
@@ -650,7 +652,9 @@ impl Any {
     fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
         match self {
             Self::Hokm(state) => state.act(seq, action),
-            Self::Shelem(state) => state.act(seq, action),
+            Self::Shelem(state) => {
+                shelem::Action::try_from(action).and_then(|action| state.act(seq, action))
+            }
             Self::Bidel(state) => {
                 bidel::Action::try_from(action).and_then(|action| state.act(seq, action))
             }

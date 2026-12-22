@@ -8,11 +8,15 @@ pub mod scoring;
 pub mod state;
 pub mod view;
 
-pub use state::GameState;
 pub(crate) use state::AUCTION_MIN;
-pub use view::View;
+pub use state::{Action, GameState};
+pub use view::{AuctionView, Bid, ShelemHand, View};
 
 use crate::core::seat::Seat;
 
 /// The local human's seat in Shelem (plan D4): the game owns its own constant.
 pub const LOCAL: Seat = Seat::South;
+
+/// First team to this many points wins a Shelem match (AC-27, AC-11): one constant for the whole
+/// game, no in-app setting.
+pub const MATCH_TARGET: u16 = 1200;

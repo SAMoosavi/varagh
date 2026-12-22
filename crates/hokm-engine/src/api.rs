@@ -10,6 +10,9 @@ use crate::core::trick::PlayedCard;
 use crate::games::{AnyAction, AnyGame, AnyState};
 use crate::hokm::GameState;
 use crate::rng::Rng;
+// Shelem's auction and hand-summary payload types live in `shelem/` (T5a); re-exported here while
+// the flat union lasts (T7 deletes this line with `MatchView`/`HandSummary`).
+pub use crate::shelem::{AuctionView, Bid, ShelemHand};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -83,47 +86,11 @@ pub enum Action {
     BeginNextHand,
 }
 
-/// A seat and the value it offered (AC-10): the best bid and its holder in one typed pair.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Bid {
-    pub seat: Seat,
-    pub amount: u16,
-}
-
-/// The public auction, present from the first deal until the hand ends (plan D2).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct AuctionView {
-    /// The best bid so far, `None` until the first bid: the UI never derives the auction state.
-    pub high: Option<Bid>,
-    /// Each seat's last value offered, indexed by `Seat as usize`.
-    pub bids: [Option<u16>; 4],
-    /// Seats that passed, which is final (AC-10).
-    pub passed: [bool; 4],
-    /// The complete legal set for the seat on turn, exactly (AC-9).
-    pub legal_bids: Vec<u16>,
-    /// False only for the fourth seat when the three before it passed with no bid (AC-12).
-    pub may_pass: bool,
-    /// `None` until the auction closes (AC-13).
-    pub declarer: Option<Seat>,
-}
-
 /// The cards played to one completed trick, in play order, and who took it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompletedTrick {
     pub plays: Vec<(Seat, Card)>,
     pub winner: Seat,
-}
-
-/// One Shelem hand's breakdown (AC-25), numbers only (plan D3): no field can hold a card, so the
-/// widow and the discard have nowhere to leak into.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ShelemHand {
-    pub declarer: Seat,
-    pub bid: u16,
-    pub card_points: [u16; 2],
-    pub trick_points: [u16; 2],
-    pub made: bool,
-    pub slam: bool,
 }
 
 /// One Bidel hand's breakdown (plan D2, AC-10, AC-11): four seats and the moon, numbers only.
@@ -569,7 +536,7 @@ mod tests {
         let view = started.view;
         assert_eq!(view.game, Game::Shelem);
         assert_eq!(view.phase, Phase::Auction);
-        assert_eq!(view.target, crate::SHELEM_MATCH_TARGET);
+        assert_eq!(view.target, crate::shelem::MATCH_TARGET);
         assert_eq!(view.target, 1200);
         assert_eq!(view.scores, [0, 0]);
         assert_eq!(view.seq, 0);

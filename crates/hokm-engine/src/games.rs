@@ -32,7 +32,7 @@ pub enum AnyState {
 #[serde(tag = "game", content = "action", rename_all = "lowercase")]
 pub enum AnyAction {
     Hokm(Action),
-    Shelem(Action),
+    Shelem(shelem::Action),
     Bidel(bidel::Action),
 }
 
@@ -43,7 +43,7 @@ impl AnyAction {
     pub fn in_game(game: Game, action: Action) -> Result<Self, EngineError> {
         match game {
             Game::Hokm => Ok(Self::Hokm(action)),
-            Game::Shelem => Ok(Self::Shelem(action)),
+            Game::Shelem => shelem::Action::try_from(action).map(Self::Shelem),
             Game::Bidel => bidel::Action::try_from(action).map(Self::Bidel),
         }
     }
@@ -308,7 +308,10 @@ mod tests {
         let round_trip: AnyAction =
             serde_json::from_str(r#"{"game":"shelem","action":{"type":"bid","amount":105}}"#)
                 .expect("round-trips");
-        assert_eq!(round_trip, AnyAction::Shelem(Action::Bid { amount: 105 }));
+        assert_eq!(
+            round_trip,
+            AnyAction::Shelem(shelem::Action::Bid { amount: 105 })
+        );
         let bidel = AnyAction::Bidel(bidel::Action::PassCards {
             cards: [
                 crate::core::card::Card::new(crate::core::card::Rank::Two, Suit::Clubs),
@@ -332,7 +335,7 @@ mod tests {
         let mut state = AnyGame::new(Game::Hokm, Some(7), Difficulty::Normal);
         let before = state.view(Seat::South);
         assert_eq!(
-            state.act(before.seq, AnyAction::Shelem(Action::Pass)),
+            state.act(before.seq, AnyAction::Shelem(shelem::Action::Pass)),
             Err(EngineError::WrongPhase)
         );
         assert_eq!(

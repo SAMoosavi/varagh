@@ -2,12 +2,47 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{
-    AuctionView, CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn,
-};
+use crate::api::{CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
 use crate::shelem::state::GameState;
+
+/// A seat and the value it offered (AC-10): the best bid and its holder in one typed pair.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Bid {
+    pub seat: Seat,
+    pub amount: u16,
+}
+
+/// The public auction, present from the first deal until the hand ends (plan D2): Shelem's own
+/// payload type, not a field the shared envelope knows.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuctionView {
+    /// The best bid so far, `None` until the first bid: the UI never derives the auction state.
+    pub high: Option<Bid>,
+    /// Each seat's last value offered, indexed by `Seat as usize`.
+    pub bids: [Option<u16>; 4],
+    /// Seats that passed, which is final (AC-10).
+    pub passed: [bool; 4],
+    /// The complete legal set for the seat on turn, exactly (AC-9).
+    pub legal_bids: Vec<u16>,
+    /// False only for the fourth seat when the three before it passed with no bid (AC-12).
+    pub may_pass: bool,
+    /// `None` until the auction closes (AC-13).
+    pub declarer: Option<Seat>,
+}
+
+/// One Shelem hand's breakdown (AC-25), numbers only (plan D3): no field can hold a card, so the
+/// widow and the discard have nowhere to leak into.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShelemHand {
+    pub declarer: Seat,
+    pub bid: u16,
+    pub card_points: [u16; 2],
+    pub trick_points: [u16; 2],
+    pub made: bool,
+    pub slam: bool,
+}
 
 /// Shelem's own board state (plan D1, T3): the envelope carries this as `state`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -93,7 +93,9 @@ impl Any {
     fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
         match self {
             Self::Hokm(state) => state.act(seq, action),
-            Self::Shelem(state) => state.act(seq, action),
+            Self::Shelem(state) => {
+                shelem::Action::try_from(action).and_then(|action| state.act(seq, action))
+            }
             Self::Bidel(state) => {
                 bidel::Action::try_from(action).and_then(|action| state.act(seq, action))
             }
