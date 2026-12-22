@@ -5,10 +5,11 @@
 // picks the game partial last and the i18n unit test compares the key sets at runtime.
 import { en as sharedEn } from './en'
 import { fa as sharedFa } from './fa'
+import { en as bidelEn, fa as bidelFa } from '../games/bidel/i18n'
 import { en as hokmEn, fa as hokmFa } from '../games/hokm/i18n'
 
-export const en = { ...sharedEn, ...hokmEn }
-export const fa: Record<keyof typeof en, string> = { ...sharedFa, ...hokmFa }
+export const en = { ...sharedEn, ...bidelEn, ...hokmEn }
+export const fa: Record<keyof typeof en, string> = { ...sharedFa, ...bidelFa, ...hokmFa }
 
 export type Dict = typeof en
 export type Key = keyof Dict

@@ -2,6 +2,8 @@
 // parity itself is TypeScript's job, this catches the runtime shapes TS cannot see; game strings
 // live in `src/games/*/i18n.ts` as `{ en, fa }` partials (plan D6), so those files are scanned too;
 // (2) the stylesheet speaks logical properties only, so RTL mirrors for free (AC-7, AC-10).
+// T4b: game dictionaries are checked the same way: non-empty, one string per value, en/fa parity,
+// no key that shadows the base dictionary or another game, and no orphan key (AC-13).
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -37,6 +39,9 @@ const gamePartials = readdirSync('src/games', { withFileTypes: true })
   .map((entry) => join('src/games', entry.name, 'i18n.ts'))
   .filter((file) => existsSync(file))
 
+const isQuoted = (value) =>
+  (value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))
+
 const problems = []
 
 const keysOf = (file, entries) => {
@@ -55,14 +60,23 @@ for (const key of sharedEn) if (!sharedFa.has(key)) problems.push(`fa is missing
 
 const known = new Set(sharedEn)
 const knownFa = new Set(sharedFa)
+const gameKeys = []
 
 for (const file of gamePartials) {
   const { en, fa } = splitGamePartial(file)
+  for (const [locale, entries] of [['en', en], ['fa', fa]]) {
+    for (const entry of entries) {
+      if (!isQuoted(entry.value)) {
+        problems.push(`${file}:${entry.line}: value for '${entry.key}' (${locale}) must be one string`)
+      }
+    }
+  }
   const localEn = keysOf(file, en)
   const localFa = keysOf(file, fa)
   for (const key of localEn) {
     if (known.has(key)) problems.push(`${file}: '${key}' is already in the shared dictionary`)
     known.add(key)
+    gameKeys.push({ file, key })
   }
   for (const key of localFa) {
     if (knownFa.has(key)) problems.push(`${file}: '${key}' is already in the shared fa dictionary`)
@@ -73,6 +87,20 @@ for (const file of gamePartials) {
 }
 
 const sources = walk('src').filter((file) => /\.tsx?$/.test(file) && !file.startsWith('src/i18n/'))
+const sourceText = sources
+  .filter((file) => !/^src\/games\/[^/]+\/i18n\.ts$/.test(file))
+  .map((file) => readFileSync(file, 'utf8'))
+  .join('\n')
+
+for (const { file, key } of gameKeys) {
+  const quoted = new RegExp(`['"\`]${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`)
+  const dot = key.lastIndexOf('.')
+  const prefix = dot === -1 ? null : key.slice(0, dot + 1)
+  const viaTemplate = prefix !== null && sourceText.includes(`${prefix}\${`)
+  if (!quoted.test(sourceText) && !viaTemplate) {
+    problems.push(`${file}: orphan key '${key}' is never referenced`)
+  }
+}
 
 for (const file of sources) {
   lines(file).forEach((line, index) => {

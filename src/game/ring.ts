@@ -1,6 +1,9 @@
 import type { Key } from '../i18n'
 import type { Seat, Team } from '../ipc/types'
 
+/** Wire seat order, shared by the four-seat ring and the legacy boards. */
+export const SEATS = ['south', 'east', 'north', 'west'] as const
+
 /**
  * Board layout facts, not rules: seats are positions on this table (AC-17), the human sits South
  * and plays with North, so south/north are the human's team. Labels are names because the board

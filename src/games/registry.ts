@@ -17,6 +17,11 @@ import type {
   Team,
   TrickView,
 } from '../ipc/types'
+import { announcementOf as bidelAnnounce } from './bidel/announce'
+import { BidelBoard } from './bidel/BidelBoard'
+import { MatchEnd as BidelMatchEnd } from './bidel/End'
+import { help as bidelHelp } from './bidel/help'
+import { en as bidelEn, fa as bidelFa } from './bidel/i18n'
 import { announcementOf as hokmAnnounce } from './hokm/announce'
 import { Board as HokmBoard } from './hokm/Board'
 import { help as hokmHelp } from './hokm/help'
@@ -146,8 +151,8 @@ export interface GameEntry {
   i18n: { en: Record<string, string>; fa: Record<string, string> }
 }
 
-// T6b: Hokm owns its board, end screen, announcements, Help and strings. Shelem and Bidel still
-// render through `src/games/legacy/` until T5b/T4b add their entries here.
+// Hokm and Bidel own their board, end screen, announcements, Help and strings. Shelem still
+// renders through `src/games/legacy/` until T5b adds its entry here.
 export const REGISTRY: Partial<Record<GameId, GameEntry>> = {
   hokm: {
     id: 'hokm',
@@ -157,5 +162,14 @@ export const REGISTRY: Partial<Record<GameId, GameEntry>> = {
     announce: hokmAnnounce,
     help: hokmHelp,
     i18n: { en: hokmEn, fa: hokmFa },
+  },
+  bidel: {
+    id: 'bidel',
+    nameKey: 'game.bidel',
+    Board: BidelBoard,
+    MatchEnd: BidelMatchEnd,
+    announce: bidelAnnounce,
+    help: bidelHelp,
+    i18n: { en: bidelEn, fa: bidelFa },
   },
 }

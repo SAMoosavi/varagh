@@ -7,11 +7,13 @@ import type { HandSummary, MatchView, Seat } from '../ipc/types'
 // The board reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { HandSummaryPanel } = await import('../games/legacy/HandSummaryPanel')
-const { PassingPanel } = await import('../games/legacy/PassingPanel')
-const { MatchEnd } = await import('../games/legacy/MatchEnd')
-const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../games/legacy/LegacyBoard')
-const { announcementOf } = await import('../games/legacy/announce')
+const { HandSummaryPanel } = await import('../games/bidel/Summary')
+const { PassingPanel } = await import('../games/bidel/PassingPanel')
+const { MatchEnd } = await import('../games/bidel/End')
+const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../games/bidel/BidelBoard')
+const { announcementOf } = await import('../games/bidel/announce')
+const { seatsOf: legacySeatsOf } = await import('../games/legacy/LegacyBoard')
+const { MatchEnd: LegacyMatchEnd } = await import('../games/legacy/MatchEnd')
 const { setLocale } = await import('../i18n')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({
@@ -56,11 +58,11 @@ const bidelHand = (penalty: [number, number, number, number], moon: Seat | null)
 })
 
 const summaryOf = (hand: HandSummary): string =>
-  renderToStaticMarkup(createElement(HandSummaryPanel, { hand, myTeam: 'a' }))
+  renderToStaticMarkup(createElement(HandSummaryPanel, { hand }))
 
-const endOf = (next: MatchView): string =>
+const endOf = (next: MatchView, component = MatchEnd): string =>
   renderToStaticMarkup(
-    createElement(MatchEnd, {
+    createElement(component, {
       view: next,
       onReplay: () => undefined,
       onMenu: () => undefined,
@@ -105,7 +107,7 @@ describe('Bidel board (AC-12, AC-13)', () => {
   })
 
   it('still shows the trick count in the team games', () => {
-    const seats = seatsOf(view({ game: 'hokm', tricks_won: [7, 2] }), 'en')
+    const seats = legacySeatsOf(view({ game: 'hokm', tricks_won: [7, 2] }))
     expect(seats.north.tricks, 'north is on your team').toBe(7)
     expect(seats.east.tricks, 'east is an opponent').toBe(2)
     expect(seats.east.marker).toBe('')
@@ -163,7 +165,7 @@ describe('Bidel end screen (AC-13)', () => {
 
   it('leaves the team games exactly as they were', () => {
     const hokm = view({ game: 'hokm', phase: 'match_complete', winner: 'a', scores: [7, 3] })
-    const markup = endOf(hokm)
+    const markup = endOf(hokm, LegacyMatchEnd)
     expect(markup).toContain('You won the match')
     expect(markup).toContain('scoreboard')
     expect(markup).not.toContain('bidel-totals')

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { PauseSheet } from '../components/PauseSheet'
-import { useAnnouncement } from '../games/legacy/announce'
+import { useAnnouncement } from '../game/useAnnouncement'
+import { announcementOf as legacyAnnouncementOf } from '../games/legacy/announce'
 import { LegacyBoard } from '../games/legacy/LegacyBoard'
 import { MatchEnd as LegacyMatchEnd } from '../games/legacy/MatchEnd'
 import { REGISTRY } from '../games/registry'
@@ -28,7 +29,9 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
   }, [match.paused])
   // AC-48: one sentence per transition, rendered in the single polite status region below. The hook
   // runs before the early returns so the final result is announced on the MatchEnd surface too.
-  const announcement = useAnnouncement(view)
+  // A game with no registry entry yet keeps its legacy announcer.
+  const entry = view === null ? null : REGISTRY[view.game]
+  const announcement = useAnnouncement(view, entry?.announce ?? legacyAnnouncementOf)
 
   // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
   if (view === null && match.starting) {
@@ -51,8 +54,6 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       </main>
     )
   }
-
-  const entry = REGISTRY[view.game]
 
   if (view.phase === 'match_complete') {
     const End = entry?.MatchEnd ?? LegacyMatchEnd

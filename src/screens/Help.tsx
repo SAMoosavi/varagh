@@ -32,19 +32,8 @@ const SHELEM: GameHelp = {
   vocabulary: [],
 }
 
-// specs/bidel/help-copy.md: the third game, in Shelem's shape — deal, play, scoring (AC-19).
-const BIDEL: GameHelp = {
-  id: 'help-bidel',
-  title: 'help.bidel.title',
-  sections: [
-    { id: 'help-bidel-deal', title: 'help.bidel.deal.title', body: 'help.bidel.deal.body' },
-    { id: 'help-bidel-play', title: 'help.bidel.play.title', body: 'help.bidel.play.body' },
-    { id: 'help-bidel-score', title: 'help.bidel.score.title', body: 'help.bidel.score.body' },
-  ],
-  vocabulary: [],
-}
-
-// AC-43 / AC-11: the researched vocabulary, spelled exactly as in the research table.
+// AC-43 / AC-11: Shelem's vocabulary, spelled exactly as in the research table, until T5b adds
+// its Help to the registry.
 const LEGACY_VOCABULARY: ReadonlyArray<VocabularyRow> = [
   // Shelem's own words, spelled as the board spells them (AC-45).
   { fa: 'حراج', latin: 'haraj', sense: 'help.vocab.haraj' },
@@ -52,13 +41,6 @@ const LEGACY_VOCABULARY: ReadonlyArray<VocabularyRow> = [
   { fa: 'اعلام‌کننده', latin: 'elâm-konande', sense: 'help.vocab.declarer' },
   { fa: 'پاس', latin: 'pâs', sense: 'help.vocab.pas' },
   { fa: 'رسید / نرسید', latin: 'resid / naresid', sense: 'help.vocab.result' },
-  // Bidel's own words, as the board spells them (AC-19). The terms are the copy's; the senses are
-  // this task's own prose, because specs/bidel/help-copy.md gives the five terms and no meanings.
-  { fa: 'بی‌دل', latin: 'Bidel', sense: 'help.vocab.bidel' },
-  { fa: 'بی‌بی پیک', latin: 'queen of spades', sense: 'help.vocab.queenOfSpades' },
-  { fa: 'دل شکستن', latin: 'hearts broken', sense: 'help.vocab.heartsBroken' },
-  { fa: 'پاس', latin: 'pass', sense: 'help.vocab.pass' },
-  { fa: 'شلیک', latin: 'shoot the moon', sense: 'help.vocab.shootMoon' },
 ]
 
 function Prose({ group }: { group: GameHelp }) {
@@ -85,15 +67,26 @@ export function Help({ onBack }: HelpProps) {
     const help = REGISTRY[id]?.help
     return help === undefined ? [] : [help]
   })
-  const vocabulary = [...groups.flatMap((group) => group.vocabulary), ...LEGACY_VOCABULARY]
+  // The first game's prose opens the page, the shared vocabulary table follows it, then the
+  // remaining games in menu order (the last game's scoring ends the page, as help.spec asserts).
+  const [intro, ...rest] = groups
+  const vocabulary = [
+    ...(intro === undefined ? [] : intro.vocabulary),
+    ...LEGACY_VOCABULARY,
+    ...rest.flatMap((group) => group.vocabulary),
+  ]
 
   // The index jumps within the page, so these are buttons: the app's route lives in the hash and
   // an `<a href="#...">` would navigate away from Help.
   const index = [
-    ...groups.flatMap((group) => group.sections.map((section) => ({ id: section.id, title: section.title }))),
+    ...(intro === undefined
+      ? []
+      : intro.sections.map((section) => ({ id: section.id, title: section.title }))),
     { id: 'help-vocab', title: 'help.vocab.title' as const },
     ...SHELEM.sections.map((section) => ({ id: section.id, title: section.title })),
-    ...BIDEL.sections.map((section) => ({ id: section.id, title: section.title })),
+    ...rest.flatMap((group) =>
+      group.sections.map((section) => ({ id: section.id, title: section.title })),
+    ),
   ]
 
   return (
@@ -120,9 +113,7 @@ export function Help({ onBack }: HelpProps) {
       </div>
 
       <article className="help__article">
-        {groups.map((group) => (
-          <Prose key={group.id} group={group} />
-        ))}
+        {intro === undefined ? null : <Prose group={intro} />}
 
         <h2 className="help__part" id="help-vocab">
           {t('help.vocab.title')}
@@ -154,7 +145,9 @@ export function Help({ onBack }: HelpProps) {
 
         <Prose group={SHELEM} />
 
-        <Prose group={BIDEL} />
+        {rest.map((group) => (
+          <Prose key={group.id} group={group} />
+        ))}
       </article>
     </main>
   )

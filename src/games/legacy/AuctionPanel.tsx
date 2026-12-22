@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import { formatNumber } from '../../i18n/format'
 import { t } from '../../i18n'
 import { useLocale } from '../../i18n/useLocale'
-import { NAME_OF } from '../../game/ring'
-import { SEATS, type MatchView, type Seat } from '../../ipc/types'
+import { NAME_OF, SEATS } from '../../game/ring'
+import type { MatchView, Seat } from '../../ipc/types'
 
 export interface AuctionPanelProps {
   view: MatchView
