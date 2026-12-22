@@ -15,6 +15,7 @@ use hokm_engine::bidel::{self, Action as BidelAction, Phase as BidelPhase};
 use hokm_engine::core::card::{Card, Rank, Suit};
 use hokm_engine::games::{AnyAction, AnyState, Game};
 use hokm_engine::hokm::{self, Action as HokmAction, Phase as HokmPhase};
+use hokm_engine::pasur::{self, Action as PasurAction, Phase as PasurPhase};
 use hokm_engine::shelem::{self, Action as ShelemAction, Phase as ShelemPhase};
 use serde::{Deserialize, Serialize};
 
@@ -51,11 +52,19 @@ fn bidel_state(view: &View) -> &bidel::View {
     }
 }
 
+fn pasur_state(view: &View) -> &pasur::View {
+    match &view.state {
+        AnyState::Pasur(state) => state,
+        other => panic!("expected a Pasur state, got {other:?}"),
+    }
+}
+
 fn has_last_trick(view: &View) -> bool {
     match &view.state {
         AnyState::Hokm(state) => state.last_trick.is_some(),
         AnyState::Shelem(state) => state.last_trick.is_some(),
         AnyState::Bidel(state) => state.last_trick.is_some(),
+        AnyState::Pasur(_) => false,
     }
 }
 
@@ -64,21 +73,23 @@ fn has_last_hand(view: &View) -> bool {
         AnyState::Hokm(state) => state.last_hand.is_some(),
         AnyState::Shelem(state) => state.last_hand.is_some(),
         AnyState::Bidel(state) => state.last_hand.is_some(),
+        AnyState::Pasur(state) => state.last_deal.is_some(),
     }
 }
 
-fn is_play_card(action: AnyAction) -> bool {
+fn is_play_card(action: &AnyAction) -> bool {
     matches!(
         action,
         AnyAction::Hokm(HokmAction::PlayCard { .. })
             | AnyAction::Shelem(ShelemAction::PlayCard { .. })
             | AnyAction::Bidel(BidelAction::PlayCard { .. })
+            | AnyAction::Pasur(PasurAction::PlayCard { .. })
     )
 }
 
 fn step(steps: &mut Vec<Step>, engine: &mut Engine, request: Request) -> Response {
     let response = engine
-        .handle(request)
+        .handle(request.clone())
         .unwrap_or_else(|error| panic!("scripted request {request:?} failed: {error:?}"));
     steps.push(Step {
         request,
@@ -625,6 +636,158 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         row.penalty.map(|points| -(points as i16)),
         "the scores carry over (AC-12)"
     );
+    let mut pasur = step(
+        &mut steps,
+        &mut engine,
+        Request::StartMatch {
+            game: Game::Pasur,
+            seed: Some(5),
+            difficulty: Difficulty::Normal,
+        },
+    )
+    .view;
+    assert!(matches!(&pasur.state, AnyState::Pasur(_)));
+    let initial = pasur_state(&pasur);
+    assert_eq!(initial.phase, PasurPhase::Playing);
+    assert_eq!(initial.target, pasur::MATCH_TARGET);
+    assert_eq!(initial.target, 62);
+    assert_eq!(initial.hand_no, 1);
+    assert_eq!(initial.current, pasur::LOCAL);
+    assert_eq!(initial.your_hand.len(), 4);
+    assert_eq!(initial.table.len(), 4);
+    assert!(
+        initial.table.iter().all(|card| card.rank != Rank::Jack),
+        "opening jacks return to the deck"
+    );
+    assert_eq!(initial.deck_count, 40);
+    assert_eq!(initial.hand_counts, [4, 4]);
+    assert_eq!(initial.pile_counts, [0, 0]);
+    assert_eq!(initial.surs, [0, 0]);
+    assert_eq!(initial.scores, [0, 0]);
+    assert_eq!(initial.winner, None);
+    assert!(initial.last_deal.is_none());
+    assert!(initial.last_action.is_none());
+    assert!(!initial.legal.is_empty());
+
+    // One scripted deal through bot_turn: the human picks a multi-subset capture when the board
+    // offers one and otherwise a clearing capture when it can, and takes every other decision from
+    // its own first legal move.
+    let mut saw_multi = false;
+    let mut saw_sur = false;
+    let mut saw_jack_no_sur = false;
+    let mut saw_last_no_sur = false;
+    let mut saw_sweep = false;
+    for _ in 0..80 {
+        let state = pasur_state(&pasur);
+        if state.phase != PasurPhase::Playing {
+            break;
+        }
+        let seq = pasur.seq;
+        let response = if state.current == pasur::LOCAL {
+            let legal = state.legal.clone();
+            let table = state.table.clone();
+            let multi = state.your_hand.iter().find_map(|card| {
+                let options: Vec<_> = legal
+                    .iter()
+                    .filter(|moves| moves.card == *card)
+                    .cloned()
+                    .collect();
+                (options.len() > 1).then_some(options)
+            });
+            let clearing = legal
+                .iter()
+                .find(|moves| moves.take.len() == table.len() && !moves.take.is_empty());
+            let chosen = if let Some(options) = &multi {
+                saw_multi = true;
+                options[1].clone()
+            } else if let Some(clear) = clearing {
+                clear.clone()
+            } else {
+                legal[0].clone()
+            };
+            step(
+                &mut steps,
+                &mut engine,
+                Request::Act {
+                    seq,
+                    action: AnyAction::Pasur(PasurAction::PlayCard {
+                        card: chosen.card,
+                        take: chosen.take,
+                    }),
+                },
+            )
+        } else {
+            let asked = step(&mut steps, &mut engine, Request::BotTurn);
+            let bot = asked
+                .bot
+                .expect("a seat on turn that is not the human is a bot");
+            step(
+                &mut steps,
+                &mut engine,
+                Request::Act {
+                    seq,
+                    action: bot.action,
+                },
+            )
+        };
+        pasur = response.view;
+        let after = pasur_state(&pasur);
+        if let Some(last) = &after.last_action {
+            saw_sur |= last.sur;
+            if let Some(reason) = last.no_sur {
+                match reason {
+                    pasur::NoSur::Jack => saw_jack_no_sur = true,
+                    pasur::NoSur::Last => saw_last_no_sur = true,
+                }
+            }
+            saw_sweep |= !last.sweep.is_empty();
+        }
+    }
+    assert!(
+        saw_multi,
+        "the scripted deal picks among several capture subsets"
+    );
+    assert!(saw_sur, "the scripted deal scores a sur");
+    assert!(
+        saw_jack_no_sur && saw_last_no_sur,
+        "the scripted deal shows both non-sur reasons"
+    );
+    assert!(saw_sweep, "the scripted deal sweeps the last table cards");
+    let state = pasur_state(&pasur);
+    assert_eq!(state.phase, PasurPhase::DealComplete, "the deal ends");
+    assert_eq!(state.hand_counts, [0, 0], "every card was played");
+    assert_eq!(state.deck_count, 0, "the deck is empty");
+    assert!(state.legal.is_empty(), "nobody is on turn");
+    let summary = state
+        .last_deal
+        .clone()
+        .expect("the deal summary is on the wire");
+    assert_eq!(summary.hand_no, state.hand_no);
+    assert_eq!(
+        summary.totals, state.scores,
+        "the summary carries the totals"
+    );
+    assert_eq!(summary.next_first, 1, "the first player alternates");
+    assert_eq!(state.winner, None, "one deal cannot reach 62");
+    let deal_scores = state.scores;
+    let seq = pasur.seq;
+
+    pasur = step(
+        &mut steps,
+        &mut engine,
+        Request::Act {
+            seq,
+            action: AnyAction::Pasur(PasurAction::BeginNextDeal),
+        },
+    )
+    .view;
+    let next = pasur_state(&pasur);
+    assert_eq!(next.phase, PasurPhase::Playing);
+    assert_eq!(next.hand_no, 2);
+    assert_eq!(next.current, 1, "the other seat starts the next deal");
+    assert_eq!(next.deck_count, 40);
+    assert_eq!(next.hand_counts, [4, 4]);
+    assert_eq!(next.scores, deal_scores, "the match totals carry over");
     step(&mut steps, &mut engine, Request::View);
 
     let json = format!(
@@ -740,7 +903,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 ..
             }
         )) && reread.iter().any(|step| matches!(
-            step.response.bot.as_ref().map(|bot| bot.action),
+            step.response.bot.as_ref().map(|bot| &bot.action),
             Some(AnyAction::Bidel(BidelAction::PassCards { .. }))
         )),
         "the fixture carries both a human and a bot pass"
@@ -789,15 +952,62 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     );
     assert!(
         reread.iter().any(|step| matches!(
-            step.response.bot.as_ref().map(|bot| bot.action),
+            step.response.bot.as_ref().map(|bot| &bot.action),
             Some(action) if is_play_card(action)
         )) && reread.iter().any(|step| matches!(
-            step.request,
+            &step.request,
             Request::Act {
                 action,
                 ..
             } if is_play_card(action)
         )),
         "the fixture carries both a human and a bot card"
+    );
+    assert!(
+        reread
+            .iter()
+            .any(|step| matches!(&step.response.view.state, AnyState::Pasur(_))),
+        "the fixture carries a Pasur session"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            &step.request,
+            Request::Act {
+                action: AnyAction::Pasur(PasurAction::PlayCard { take, .. }),
+                ..
+            } if take.len() > 1
+        )),
+        "the fixture carries a chosen multi-card capture subset"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Pasur(state) if state.last_action.as_ref().is_some_and(|last| last.sur)
+        )),
+        "the fixture carries a sur"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Pasur(state) if state.last_action.as_ref().is_some_and(|last| last.no_sur.is_some())
+        )),
+        "the fixture carries a non-sur table clear"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            step.request,
+            Request::Act {
+                action: AnyAction::Pasur(PasurAction::BeginNextDeal),
+                ..
+            }
+        )),
+        "the fixture carries Pasur's next-deal action"
+    );
+    assert!(
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Pasur(state) if state.last_deal.is_some()
+        )),
+        "the fixture carries a Pasur deal summary"
     );
 }

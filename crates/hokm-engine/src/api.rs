@@ -36,7 +36,7 @@ pub struct View {
 
 /// A bot's move, ready for the UI to present after `think_ms` (AC-32). The acting seat is derived
 /// by the game from its own state, never carried on the wire.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BotTurn {
     pub action: AnyAction,
     pub think_ms: u16,
@@ -49,7 +49,7 @@ pub struct Response {
     pub bot: Option<BotTurn>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Request {
     StartMatch {
@@ -365,7 +365,10 @@ mod tests {
             AnyAction::Shelem(crate::shelem::Action::BeginNextHand),
         ] {
             assert_eq!(
-                engine.handle(Request::Act { seq, action }),
+                engine.handle(Request::Act {
+                    seq,
+                    action: action.clone(),
+                }),
                 Err(EngineError::WrongPhase),
                 "{action:?}"
             );

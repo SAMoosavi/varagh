@@ -1,0 +1,150 @@
+import { describe, expect, it, vi } from 'vitest'
+import type { Card } from '../cards'
+import type { DealSummary, LastAction, PasurState } from '../games/registry'
+import type { View } from '../ipc/types'
+
+// Board and announce reach i18n, which reads storage and the document at import time.
+vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
+vi.stubGlobal('document', { documentElement: {} })
+const { announcementOf, sweeperOf } = await import('../games/pasur/announce')
+const { optionsFor } = await import('../games/pasur/Board')
+
+const C = (rank: Card['rank'], suit: Card['suit']): Card => ({ rank, suit })
+
+const pasurState = (over: Partial<PasurState> = {}): PasurState & { game: 'pasur' } => ({
+  game: 'pasur',
+  phase: 'playing',
+  target: 62,
+  hand_no: 1,
+  current: 0,
+  table: [],
+  deck_count: 40,
+  hand_counts: [4, 4],
+  pile_counts: [0, 0],
+  surs: [0, 0],
+  scores: [0, 0],
+  your_hand: [],
+  legal: [],
+  last_action: null,
+  last_deal: null,
+  winner: null,
+  ...over,
+})
+
+const view = (over: Partial<PasurState> = {}, seq = 1): View => ({
+  seq,
+  turn: 'human',
+  difficulty: 'normal',
+  state: pasurState(over),
+})
+
+const action = (over: Partial<LastAction> = {}): LastAction => ({
+  seat: 0,
+  card: C('5', 'clubs'),
+  take: [],
+  sur: false,
+  no_sur: null,
+  sweep: [],
+  dealt: false,
+  ...over,
+})
+
+const deal = (): DealSummary => ({
+  hand_no: 1,
+  scores: [
+    {
+      clubs: 4,
+      club_points: 0,
+      aces: 1,
+      jacks: 0,
+      two_club_points: 0,
+      ten_diamond_points: 0,
+      surs: 0,
+      sur_points: 0,
+      total: 1,
+      cards: 10,
+    },
+    {
+      clubs: 9,
+      club_points: 7,
+      aces: 3,
+      jacks: 4,
+      two_club_points: 2,
+      ten_diamond_points: 3,
+      surs: 1,
+      sur_points: 5,
+      total: 24,
+      cards: 15,
+    },
+  ],
+  totals: [1, 24],
+  next_first: 0,
+})
+
+describe('Pasur helpers', () => {
+  it('offers every take of a card, and nothing for a card the engine did not list', () => {
+    const state = pasurState({
+      legal: [
+        { card: C('5', 'clubs'), take: [C('6', 'clubs')] },
+        { card: C('5', 'clubs'), take: [C('6', 'spades')] },
+        { card: C('2', 'hearts'), take: [] },
+      ],
+    })
+    expect(optionsFor(state, C('5', 'clubs')).map((move) => move.take)).toEqual([
+      [C('6', 'clubs')],
+      [C('6', 'spades')],
+    ])
+    expect(optionsFor(state, C('A', 'hearts'))).toEqual([])
+  })
+
+  it('names the sweep receiver from the capture or the pile delta, never the final card alone', () => {
+    expect(sweeperOf(action({ seat: 1, take: [C('6', 'clubs')] }), [0, 0], [0, 2])).toBe(1)
+    // Seat 1 put down the last card; the sweep went to seat 0 (delta 3 on seat 0).
+    expect(sweeperOf(action({ seat: 1 }), [10, 20], [13, 20])).toBe(0)
+    // Seat 0 put down the last card; the sweep went to seat 1 (delta 3 on seat 1).
+    expect(sweeperOf(action({ seat: 0 }), [10, 20], [10, 23])).toBe(1)
+    expect(sweeperOf(action({ seat: 0 }), undefined, [10, 20])).toBe(1)
+  })
+
+  it('announces the sur and both no-sur reasons with the card and seat named', () => {
+    const sur = view(
+      {
+        last_action: action({
+          seat: 1,
+          card: C('7', 'hearts'),
+          take: [C('4', 'hearts')],
+          sur: true,
+        }),
+      },
+      2,
+    )
+    expect(announcementOf(view(), sur, 'en')).toBe(
+      'Opponent cleared the table with 7 of Hearts for a sur.',
+    )
+
+    const jack = view({ last_action: action({ card: C('J', 'spades'), no_sur: 'jack' }) }, 2)
+    expect(announcementOf(view(), jack, 'en')).toBe(
+      'You cleared the table with Jack of Spades — no sur from a jack.',
+    )
+
+    const last = view({ last_action: action({ card: C('K', 'spades'), no_sur: 'last' }) }, 2)
+    expect(announcementOf(view(), last, 'en')).toBe(
+      'You cleared the table with King of Spades on the last wave — no sur.',
+    )
+  })
+
+  it('announces the deal score, the match result and the turn, in the current language', () => {
+    const ended = view({ phase: 'deal_complete', last_deal: deal(), scores: [1, 24] }, 2)
+    expect(announcementOf(view(), ended, 'en')).toBe('Deal over: 1 to 24. Match: 1 to 24.')
+    expect(announcementOf(view(), ended, 'fa')).toBe(
+      'دست تمام شد: ۱ به ۲۴. مسابقه: ۱ به ۲۴.',
+    )
+
+    const won = view({ phase: 'match_complete', winner: 0, scores: [62, 40] }, 2)
+    expect(announcementOf(view(), won, 'en')).toBe('Match over: you won, 62 to 40.')
+    const lost = view({ phase: 'match_complete', winner: 1, scores: [7, 73] }, 2)
+    expect(announcementOf(view(), lost, 'en')).toBe('Match over: the opponent won, 73 to 7.')
+
+    expect(announcementOf(view({ current: 1 }), view({ current: 0 }, 2), 'en')).toBe('Your turn.')
+  })
+})

@@ -37741,159 +37741,8140 @@
   },
   {
     "request": {
-      "type": "view"
+      "type": "start_match",
+      "game": "pasur",
+      "seed": 5,
+      "difficulty": "normal"
     },
     "response": {
       "view": {
-        "seq": 57,
+        "seq": 0,
         "turn": "human",
         "difficulty": "normal",
         "state": {
-          "game": "bidel",
-          "phase": "passing",
-          "target": 100,
-          "hand_no": 2,
-          "dealer": "north",
-          "current": "south",
-          "trick": null,
-          "last_trick": null,
-          "your_hand": [
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
             {
-              "rank": "2",
-              "suit": "clubs"
-            },
-            {
-              "rank": "Q",
-              "suit": "spades"
-            },
-            {
-              "rank": "7",
+              "rank": "4",
               "suit": "hearts"
-            },
-            {
-              "rank": "J",
-              "suit": "diamonds"
-            },
-            {
-              "rank": "7",
-              "suit": "clubs"
             },
             {
               "rank": "K",
-              "suit": "hearts"
+              "suit": "diamonds"
             },
             {
-              "rank": "J",
+              "rank": "5",
               "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            0,
+            0
+          ],
+          "surs": [
+            0,
+            0
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "diamonds"
             },
             {
               "rank": "6",
-              "suit": "clubs"
-            },
-            {
-              "rank": "5",
               "suit": "spades"
             },
             {
-              "rank": "10",
-              "suit": "clubs"
+              "rank": "8",
+              "suit": "hearts"
             },
             {
-              "rank": "5",
-              "suit": "diamonds"
-            },
-            {
-              "rank": "K",
-              "suit": "spades"
-            },
-            {
-              "rank": "10",
+              "rank": "Q",
               "suit": "diamonds"
             }
           ],
           "legal": [
             {
-              "rank": "2",
+              "card": {
+                "rank": "J",
+                "suit": "diamonds"
+              },
+              "take": [
+                {
+                  "rank": "4",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "5",
+                  "suit": "clubs"
+                },
+                {
+                  "rank": "10",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "6",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "5",
+                  "suit": "clubs"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "hearts"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "diamonds"
+              },
+              "take": []
+            }
+          ],
+          "last_action": null,
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 0,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "J",
+            "suit": "diamonds"
+          },
+          "take": [
+            {
+              "rank": "4",
+              "suit": "hearts"
+            },
+            {
+              "rank": "5",
               "suit": "clubs"
             },
             {
-              "rank": "Q",
+              "rank": "10",
+              "suit": "spades"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 1,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "K",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            4,
+            0
+          ],
+          "surs": [
+            0,
+            0
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "6",
               "suit": "spades"
             },
             {
-              "rank": "7",
+              "rank": "8",
               "suit": "hearts"
             },
             {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
               "rank": "J",
               "suit": "diamonds"
             },
-            {
-              "rank": "7",
-              "suit": "clubs"
-            },
+            "take": [
+              {
+                "rank": "4",
+                "suit": "hearts"
+              },
+              {
+                "rank": "5",
+                "suit": "clubs"
+              },
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 1,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
             {
               "rank": "K",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            4,
+            0
+          ],
+          "surs": [
+            0,
+            0
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "8",
               "suit": "hearts"
             },
             {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
               "rank": "J",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "4",
+                "suit": "hearts"
+              },
+              {
+                "rank": "5",
+                "suit": "clubs"
+              },
+              {
+                "rank": "10",
+                "suit": "spades"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "K",
               "suit": "clubs"
             },
+            "take": [
+              {
+                "rank": "K",
+                "suit": "diamonds"
+              }
+            ]
+          }
+        },
+        "think_ms": 1272,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 1,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "K",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "K",
+              "suit": "diamonds"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 2,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [],
+          "deck_count": 40,
+          "hand_counts": [
+            3,
+            3
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "6",
+                "suit": "spades"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "hearts"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "diamonds"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "K",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "K",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": true,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 2,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "6",
+            "suit": "spades"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 3,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "6",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 3,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "6",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 605,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 3,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "6",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 4,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            2,
+            2
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "8",
+                "suit": "hearts"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "diamonds"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 4,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "8",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 5,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 5,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 707,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 5,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "9",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 6,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            1,
+            1
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "diamonds"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 6,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "Q",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 7,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 7,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 1057,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 7,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "8",
+            "suit": "clubs"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 8,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
             {
               "rank": "6",
               "suit": "clubs"
             },
             {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "6",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "9",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "7",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "Q",
+                  "suit": "diamonds"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": true
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 8,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "6",
+            "suit": "clubs"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 9,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "6",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "6",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 9,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "6",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            4,
+            2
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "6",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
               "rank": "5",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ]
+          }
+        },
+        "think_ms": 412,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 9,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "5",
+            "suit": "diamonds"
+          },
+          "take": [
+            {
+              "rank": "6",
+              "suit": "clubs"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 10,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            3,
+            3
+          ],
+          "pile_counts": [
+            4,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "9",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "7",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "Q",
+                  "suit": "diamonds"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "5",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "6",
+                "suit": "clubs"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 10,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "9",
+            "suit": "clubs"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 11,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            4,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 11,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            4,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "4",
+              "suit": "diamonds"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 492,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 11,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "4",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 12,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "4",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            2,
+            2
+          ],
+          "pile_counts": [
+            4,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "7",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "4",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "Q",
+                  "suit": "diamonds"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "4",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 12,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "7",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "4",
+              "suit": "diamonds"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 13,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            6,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "4",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 13,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            6,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "7",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "4",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "7",
+              "suit": "hearts"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 967,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 13,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "7",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 14,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            1,
+            1
+          ],
+          "pile_counts": [
+            6,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "Q",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "Q",
+                  "suit": "diamonds"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "7",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 14,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "Q",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "Q",
+              "suit": "diamonds"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 15,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            8,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "Q",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "Q",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 15,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 32,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            8,
+            4
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "Q",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "Q",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "4",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "7",
+                "suit": "hearts"
+              }
+            ]
+          }
+        },
+        "think_ms": 1103,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 15,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "4",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 16,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "9",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            8,
+            6
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "spades"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "diamonds"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "10",
+                "suit": "hearts"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "9",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "9",
+                  "suit": "clubs"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "9",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "9",
+                  "suit": "clubs"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "4",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "7",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": true
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 16,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "2",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "9",
+              "suit": "clubs"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 17,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            10,
+            6
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "2",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "9",
+                "suit": "clubs"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 17,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "9",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            10,
+            6
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "2",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "9",
+                "suit": "clubs"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "2",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "9",
+                "suit": "hearts"
+              }
+            ]
+          }
+        },
+        "think_ms": 621,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 17,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "2",
+            "suit": "diamonds"
+          },
+          "take": [
+            {
+              "rank": "9",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 18,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            3,
+            3
+          ],
+          "pile_counts": [
+            10,
+            8
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "diamonds"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "10",
+                "suit": "hearts"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "2",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "9",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 18,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "A",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 19,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            10,
+            8
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 19,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            10,
+            8
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "10",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "A",
+                "suit": "diamonds"
+              }
+            ]
+          }
+        },
+        "think_ms": 437,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 19,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "10",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "A",
+              "suit": "diamonds"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 20,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            2,
+            2
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "10",
+                "suit": "hearts"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "10",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "A",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 20,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "10",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 21,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 21,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 495,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 21,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "6",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 22,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            1,
+            1
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 22,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "2",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 23,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "2",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 23,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 24,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "2",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "8",
+              "suit": "diamonds"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 1470,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 23,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "8",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 24,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "2",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            10,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "spades"
+            },
+            {
+              "rank": "5",
+              "suit": "hearts"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "8",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "8",
+                  "suit": "clubs"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "10",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "8",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "6",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "8",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "8",
+                  "suit": "clubs"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "6",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "8",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "8",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "8",
+                  "suit": "clubs"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "10",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "2",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "8",
+                  "suit": "diamonds"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "8",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": true
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 24,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "A",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "2",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "clubs"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 25,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            13,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "5",
+              "suit": "hearts"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 25,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "8",
+              "suit": "hearts"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            13,
+            10
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "5",
+              "suit": "hearts"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "2",
+                "suit": "hearts"
+              },
+              {
+                "rank": "8",
+                "suit": "clubs"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "3",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "8",
+                "suit": "hearts"
+              }
+            ]
+          }
+        },
+        "think_ms": 1039,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 25,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "3",
+            "suit": "diamonds"
+          },
+          "take": [
+            {
+              "rank": "8",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 26,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "hearts"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            3,
+            3
+          ],
+          "pile_counts": [
+            13,
+            12
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "5",
+              "suit": "hearts"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "5",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "hearts"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "8",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "10",
+                  "suit": "hearts"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "3",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "8",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 26,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "5",
+            "suit": "hearts"
+          },
+          "take": [
+            {
+              "rank": "6",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 27,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
               "suit": "spades"
             },
             {
               "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            15,
+            12
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "3",
               "suit": "clubs"
             },
             {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
               "rank": "5",
+              "suit": "hearts"
+            },
+            "take": [
+              {
+                "rank": "6",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 27,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
               "suit": "diamonds"
+            },
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            15,
+            12
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "5",
+              "suit": "hearts"
+            },
+            "take": [
+              {
+                "rank": "6",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "3",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "8",
+                "suit": "diamonds"
+              }
+            ]
+          }
+        },
+        "think_ms": 1248,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 27,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "3",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 28,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            2,
+            2
+          ],
+          "pile_counts": [
+            15,
+            14
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "10",
+                  "suit": "hearts"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "3",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "8",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 28,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "3",
+            "suit": "clubs"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 29,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            15,
+            14
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 29,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            15,
+            14
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "Q",
+              "suit": "hearts"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 1023,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 29,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "Q",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 30,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "10",
+              "suit": "hearts"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            1,
+            1
+          ],
+          "pile_counts": [
+            15,
+            14
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "10",
+                  "suit": "hearts"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "Q",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 30,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "A",
+            "suit": "hearts"
+          },
+          "take": [
+            {
+              "rank": "10",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 31,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            17,
+            14
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "hearts"
+            },
+            "take": [
+              {
+                "rank": "10",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 31,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "Q",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 16,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            17,
+            14
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "hearts"
+            },
+            "take": [
+              {
+                "rank": "10",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "Q",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "Q",
+                "suit": "hearts"
+              }
+            ]
+          }
+        },
+        "think_ms": 441,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 31,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "Q",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "Q",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 32,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            17,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "5",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            },
+            {
+              "rank": "8",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "J",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "3",
+                  "suit": "clubs"
+                },
+                {
+                  "rank": "6",
+                  "suit": "diamonds"
+                },
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "5",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "6",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "9",
+                "suit": "spades"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "3",
+                  "suit": "clubs"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "Q",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "Q",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": true
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 32,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "5",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 33,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            19,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            },
+            {
+              "rank": "8",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "5",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "6",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 33,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            19,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            },
+            {
+              "rank": "8",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "5",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "6",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "3",
+              "suit": "hearts"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 429,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 33,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "3",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 34,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "3",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            3,
+            3
+          ],
+          "pile_counts": [
+            19,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            },
+            {
+              "rank": "8",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "J",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "3",
+                  "suit": "clubs"
+                },
+                {
+                  "rank": "3",
+                  "suit": "hearts"
+                },
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "9",
+                "suit": "spades"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "3",
+                  "suit": "clubs"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "3",
+                  "suit": "hearts"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "3",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 34,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "8",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "3",
+              "suit": "hearts"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 35,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            21,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "8",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "3",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 35,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            21,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "8",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "3",
+                "suit": "hearts"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "4",
+              "suit": "spades"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 610,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 35,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "4",
+            "suit": "spades"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 36,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "6",
+              "suit": "spades"
+            },
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "4",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            2,
+            2
+          ],
+          "pile_counts": [
+            21,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "J",
+                "suit": "spades"
+              },
+              "take": [
+                {
+                  "rank": "3",
+                  "suit": "clubs"
+                },
+                {
+                  "rank": "4",
+                  "suit": "spades"
+                },
+                {
+                  "rank": "6",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "9",
+                "suit": "spades"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "4",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 36,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "J",
+            "suit": "spades"
+          },
+          "take": [
+            {
+              "rank": "3",
+              "suit": "clubs"
+            },
+            {
+              "rank": "4",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "spades"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 37,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [],
+          "deck_count": 8,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            25,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "J",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              {
+                "rank": "4",
+                "suit": "spades"
+              },
+              {
+                "rank": "6",
+                "suit": "spades"
+              }
+            ],
+            "sur": false,
+            "no_sur": "jack",
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 37,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [],
+          "deck_count": 8,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            25,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "J",
+              "suit": "spades"
+            },
+            "take": [
+              {
+                "rank": "3",
+                "suit": "clubs"
+              },
+              {
+                "rank": "4",
+                "suit": "spades"
+              },
+              {
+                "rank": "6",
+                "suit": "spades"
+              }
+            ],
+            "sur": false,
+            "no_sur": "jack",
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "7",
+              "suit": "spades"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 794,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 37,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "7",
+            "suit": "spades"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 38,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            1,
+            1
+          ],
+          "pile_counts": [
+            25,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "9",
+                "suit": "spades"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "7",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 38,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "9",
+            "suit": "spades"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 39,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            25,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "9",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 39,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 8,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            25,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "9",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "9",
+              "suit": "diamonds"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 904,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 39,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "9",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 40,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "diamonds"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            25,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "clubs"
             },
             {
               "rank": "K",
               "suit": "spades"
             },
             {
-              "rank": "10",
+              "rank": "2",
+              "suit": "clubs"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "K",
+                "suit": "spades"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "9",
+                  "suit": "spades"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "2",
+                "suit": "clubs"
+              },
+              "take": [
+                {
+                  "rank": "9",
+                  "suit": "diamonds"
+                }
+              ]
+            },
+            {
+              "card": {
+                "rank": "J",
+                "suit": "hearts"
+              },
+              "take": [
+                {
+                  "rank": "7",
+                  "suit": "spades"
+                },
+                {
+                  "rank": "9",
+                  "suit": "diamonds"
+                },
+                {
+                  "rank": "9",
+                  "suit": "spades"
+                }
+              ]
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "9",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": true
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 40,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "2",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "9",
               "suit": "diamonds"
             }
-          ],
-          "hand_counts": [
-            13,
-            13,
-            13,
-            13
-          ],
-          "last_hand": {
-            "hand_no": 1,
-            "next_dealer": "north",
-            "bidel": {
-              "penalty": [
-                6,
-                14,
-                0,
-                6
-              ],
-              "moon": null
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 41,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
             }
-          },
-          "penalties": [
-            -6,
-            -14,
-            0,
-            -6
           ],
-          "bidel_winner": null,
-          "hearts_broken": false,
-          "first_trick": true,
-          "pass_direction": "left"
+          "deck_count": 0,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            27,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "clubs"
+            },
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "2",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 41,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            3,
+            4
+          ],
+          "pile_counts": [
+            27,
+            16
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "clubs"
+            },
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "2",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "9",
+                "suit": "diamonds"
+              }
+            ],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "J",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "7",
+                "suit": "spades"
+              },
+              {
+                "rank": "9",
+                "suit": "spades"
+              }
+            ]
+          }
+        },
+        "think_ms": 950,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 41,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "J",
+            "suit": "clubs"
+          },
+          "take": [
+            {
+              "rank": "7",
+              "suit": "spades"
+            },
+            {
+              "rank": "9",
+              "suit": "spades"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 42,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [],
+          "deck_count": 0,
+          "hand_counts": [
+            3,
+            3
+          ],
+          "pile_counts": [
+            27,
+            19
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "A",
+              "suit": "clubs"
+            },
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "clubs"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "K",
+                "suit": "spades"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "J",
+                "suit": "hearts"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "J",
+              "suit": "clubs"
+            },
+            "take": [
+              {
+                "rank": "7",
+                "suit": "spades"
+              },
+              {
+                "rank": "9",
+                "suit": "spades"
+              }
+            ],
+            "sur": false,
+            "no_sur": "jack",
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 42,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "A",
+            "suit": "clubs"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 43,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "A",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            27,
+            19
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 43,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "A",
+              "suit": "clubs"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            2,
+            3
+          ],
+          "pile_counts": [
+            27,
+            19
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "A",
+              "suit": "clubs"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "10",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "A",
+                "suit": "clubs"
+              }
+            ]
+          }
+        },
+        "think_ms": 866,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 43,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "10",
+            "suit": "diamonds"
+          },
+          "take": [
+            {
+              "rank": "A",
+              "suit": "clubs"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 44,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [],
+          "deck_count": 0,
+          "hand_counts": [
+            2,
+            2
+          ],
+          "pile_counts": [
+            27,
+            21
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "K",
+              "suit": "spades"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "K",
+                "suit": "spades"
+              },
+              "take": []
+            },
+            {
+              "card": {
+                "rank": "J",
+                "suit": "hearts"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "10",
+              "suit": "diamonds"
+            },
+            "take": [
+              {
+                "rank": "A",
+                "suit": "clubs"
+              }
+            ],
+            "sur": false,
+            "no_sur": "last",
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 44,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "K",
+            "suit": "spades"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 45,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "K",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            27,
+            21
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "K",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 45,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "K",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            1,
+            2
+          ],
+          "pile_counts": [
+            27,
+            21
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "K",
+              "suit": "spades"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "K",
+              "suit": "hearts"
+            },
+            "take": [
+              {
+                "rank": "K",
+                "suit": "spades"
+              }
+            ]
+          }
+        },
+        "think_ms": 1435,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 45,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "K",
+            "suit": "hearts"
+          },
+          "take": [
+            {
+              "rank": "K",
+              "suit": "spades"
+            }
+          ]
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 46,
+        "turn": "human",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [],
+          "deck_count": 0,
+          "hand_counts": [
+            1,
+            1
+          ],
+          "pile_counts": [
+            27,
+            23
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [
+            {
+              "card": {
+                "rank": "J",
+                "suit": "hearts"
+              },
+              "take": []
+            }
+          ],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "K",
+              "suit": "hearts"
+            },
+            "take": [
+              {
+                "rank": "K",
+                "suit": "spades"
+              }
+            ],
+            "sur": false,
+            "no_sur": "last",
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 46,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "J",
+            "suit": "hearts"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 47,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            27,
+            23
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "J",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "bot_turn"
+    },
+    "response": {
+      "view": {
+        "seq": 47,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 1,
+          "current": 1,
+          "table": [
+            {
+              "rank": "J",
+              "suit": "hearts"
+            }
+          ],
+          "deck_count": 0,
+          "hand_counts": [
+            0,
+            1
+          ],
+          "pile_counts": [
+            27,
+            23
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            0,
+            0
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 0,
+            "card": {
+              "rank": "J",
+              "suit": "hearts"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [],
+            "dealt": false
+          },
+          "last_deal": null,
+          "winner": null
+        }
+      },
+      "bot": {
+        "action": {
+          "game": "pasur",
+          "action": {
+            "type": "play_card",
+            "card": {
+              "rank": "7",
+              "suit": "diamonds"
+            },
+            "take": []
+          }
+        },
+        "think_ms": 392,
+        "level": "normal"
+      }
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 47,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "play_card",
+          "card": {
+            "rank": "7",
+            "suit": "diamonds"
+          },
+          "take": []
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 48,
+        "turn": "idle",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "deal_complete",
+          "target": 62,
+          "hand_no": 1,
+          "current": 0,
+          "table": [],
+          "deck_count": 0,
+          "hand_counts": [
+            0,
+            0
+          ],
+          "pile_counts": [
+            27,
+            25
+          ],
+          "surs": [
+            0,
+            1
+          ],
+          "scores": [
+            6,
+            19
+          ],
+          "your_hand": [],
+          "legal": [],
+          "last_action": {
+            "seat": 1,
+            "card": {
+              "rank": "7",
+              "suit": "diamonds"
+            },
+            "take": [],
+            "sur": false,
+            "no_sur": null,
+            "sweep": [
+              {
+                "rank": "J",
+                "suit": "hearts"
+              },
+              {
+                "rank": "7",
+                "suit": "diamonds"
+              }
+            ],
+            "dealt": false
+          },
+          "last_deal": {
+            "hand_no": 1,
+            "scores": [
+              {
+                "clubs": 6,
+                "club_points": 0,
+                "aces": 2,
+                "jacks": 2,
+                "two_club_points": 2,
+                "ten_diamond_points": 0,
+                "surs": 0,
+                "sur_points": 0,
+                "total": 6,
+                "cards": 27
+              },
+              {
+                "clubs": 7,
+                "club_points": 7,
+                "aces": 2,
+                "jacks": 2,
+                "two_club_points": 0,
+                "ten_diamond_points": 3,
+                "surs": 1,
+                "sur_points": 5,
+                "total": 19,
+                "cards": 25
+              }
+            ],
+            "totals": [
+              6,
+              19
+            ],
+            "next_first": 1
+          },
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "act",
+      "seq": 48,
+      "action": {
+        "game": "pasur",
+        "action": {
+          "type": "begin_next_deal"
+        }
+      }
+    },
+    "response": {
+      "view": {
+        "seq": 49,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 2,
+          "current": 1,
+          "table": [
+            {
+              "rank": "A",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "K",
+              "suit": "clubs"
+            },
+            {
+              "rank": "5",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            0,
+            0
+          ],
+          "surs": [
+            0,
+            0
+          ],
+          "scores": [
+            6,
+            19
+          ],
+          "your_hand": [
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "hearts"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": null,
+          "last_deal": {
+            "hand_no": 1,
+            "scores": [
+              {
+                "clubs": 6,
+                "club_points": 0,
+                "aces": 2,
+                "jacks": 2,
+                "two_club_points": 2,
+                "ten_diamond_points": 0,
+                "surs": 0,
+                "sur_points": 0,
+                "total": 6,
+                "cards": 27
+              },
+              {
+                "clubs": 7,
+                "club_points": 7,
+                "aces": 2,
+                "jacks": 2,
+                "two_club_points": 0,
+                "ten_diamond_points": 3,
+                "surs": 1,
+                "sur_points": 5,
+                "total": 19,
+                "cards": 25
+              }
+            ],
+            "totals": [
+              6,
+              19
+            ],
+            "next_first": 1
+          },
+          "winner": null
+        }
+      },
+      "bot": null
+    }
+  },
+  {
+    "request": {
+      "type": "view"
+    },
+    "response": {
+      "view": {
+        "seq": 49,
+        "turn": "bot",
+        "difficulty": "normal",
+        "state": {
+          "game": "pasur",
+          "phase": "playing",
+          "target": 62,
+          "hand_no": 2,
+          "current": 1,
+          "table": [
+            {
+              "rank": "A",
+              "suit": "spades"
+            },
+            {
+              "rank": "6",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "K",
+              "suit": "clubs"
+            },
+            {
+              "rank": "5",
+              "suit": "spades"
+            }
+          ],
+          "deck_count": 40,
+          "hand_counts": [
+            4,
+            4
+          ],
+          "pile_counts": [
+            0,
+            0
+          ],
+          "surs": [
+            0,
+            0
+          ],
+          "scores": [
+            6,
+            19
+          ],
+          "your_hand": [
+            {
+              "rank": "8",
+              "suit": "diamonds"
+            },
+            {
+              "rank": "J",
+              "suit": "hearts"
+            },
+            {
+              "rank": "Q",
+              "suit": "hearts"
+            },
+            {
+              "rank": "7",
+              "suit": "hearts"
+            }
+          ],
+          "legal": [],
+          "last_action": null,
+          "last_deal": {
+            "hand_no": 1,
+            "scores": [
+              {
+                "clubs": 6,
+                "club_points": 0,
+                "aces": 2,
+                "jacks": 2,
+                "two_club_points": 2,
+                "ten_diamond_points": 0,
+                "surs": 0,
+                "sur_points": 0,
+                "total": 6,
+                "cards": 27
+              },
+              {
+                "clubs": 7,
+                "club_points": 7,
+                "aces": 2,
+                "jacks": 2,
+                "two_club_points": 0,
+                "ten_diamond_points": 3,
+                "surs": 1,
+                "sur_points": 5,
+                "total": 19,
+                "cards": 25
+              }
+            ],
+            "totals": [
+              6,
+              19
+            ],
+            "next_first": 1
+          },
+          "winner": null
         }
       },
       "bot": null

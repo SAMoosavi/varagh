@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::api::{BotTurn, Difficulty, EngineError, Turn};
 use crate::bidel;
 use crate::hokm::{self, GameState};
+use crate::pasur;
 use crate::shelem;
 
 /// Which game a match is playing (plan D2): the registry id on the wire and in the menu.
@@ -14,6 +15,7 @@ pub enum Game {
     Hokm,
     Shelem,
     Bidel,
+    Pasur,
 }
 
 /// The games the engine can hold (plan D1, D2). Each state machine lives in its own module; this
@@ -23,6 +25,7 @@ pub enum AnyGame {
     Hokm(GameState),
     Shelem(shelem::GameState),
     Bidel(bidel::GameState),
+    Pasur(pasur::GameState),
 }
 
 /// One per-game payload, internally tagged by the registry id (plan D1, T3).
@@ -32,16 +35,18 @@ pub enum AnyState {
     Hokm(hokm::View),
     Shelem(shelem::View),
     Bidel(bidel::View),
+    Pasur(pasur::View),
 }
 
 /// One action tagged by the game that owns it (plan D1, D2, T3): adjacent-tagged so each game's
 /// own action keeps its `type` tag. The tag refuses a move aimed at another game.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "game", content = "action", rename_all = "lowercase")]
 pub enum AnyAction {
     Hokm(hokm::Action),
     Shelem(shelem::Action),
     Bidel(bidel::Action),
+    Pasur(pasur::Action),
 }
 
 impl AnyGame {
@@ -50,6 +55,7 @@ impl AnyGame {
             Game::Hokm => Self::Hokm(GameState::new_match(seed, difficulty)),
             Game::Shelem => Self::Shelem(shelem::GameState::new_match(seed, difficulty)),
             Game::Bidel => Self::Bidel(bidel::GameState::new_match(seed, difficulty)),
+            Game::Pasur => Self::Pasur(pasur::GameState::new_match(seed, difficulty)),
         }
     }
 
@@ -58,6 +64,7 @@ impl AnyGame {
             Self::Hokm(_) => Game::Hokm,
             Self::Shelem(_) => Game::Shelem,
             Self::Bidel(_) => Game::Bidel,
+            Self::Pasur(_) => Game::Pasur,
         }
     }
 
@@ -67,6 +74,7 @@ impl AnyGame {
             Self::Hokm(state) => state.seq(),
             Self::Shelem(state) => state.seq(),
             Self::Bidel(state) => state.seq(),
+            Self::Pasur(state) => state.seq(),
         }
     }
 
@@ -75,6 +83,7 @@ impl AnyGame {
             Self::Hokm(state) => state.difficulty(),
             Self::Shelem(state) => state.difficulty(),
             Self::Bidel(state) => state.difficulty(),
+            Self::Pasur(state) => state.difficulty(),
         }
     }
 
@@ -84,6 +93,7 @@ impl AnyGame {
             Self::Hokm(state) => AnyState::Hokm(state.view(crate::hokm::LOCAL)),
             Self::Shelem(state) => AnyState::Shelem(state.view(crate::shelem::LOCAL)),
             Self::Bidel(state) => AnyState::Bidel(state.view(crate::bidel::LOCAL)),
+            Self::Pasur(state) => AnyState::Pasur(state.view(crate::pasur::LOCAL)),
         }
     }
 
@@ -93,6 +103,7 @@ impl AnyGame {
             Self::Hokm(state) => state.turn(),
             Self::Shelem(state) => state.turn(),
             Self::Bidel(state) => state.turn(),
+            Self::Pasur(state) => state.turn(),
         }
     }
 
@@ -101,6 +112,7 @@ impl AnyGame {
             (Self::Hokm(state), AnyAction::Hokm(action)) => state.act(seq, action),
             (Self::Shelem(state), AnyAction::Shelem(action)) => state.act(seq, action),
             (Self::Bidel(state), AnyAction::Bidel(action)) => state.act(seq, action),
+            (Self::Pasur(state), AnyAction::Pasur(action)) => state.act(seq, action),
             // Another game's action is not legal in this phase (plan D2, D-note 2).
             _ => Err(EngineError::WrongPhase),
         }
@@ -114,6 +126,7 @@ impl AnyGame {
             Self::Hokm(state) => state.bot_turn(level),
             Self::Shelem(state) => state.bot_turn(level),
             Self::Bidel(state) => state.bot_turn(level),
+            Self::Pasur(state) => state.bot_turn(level),
         }
     }
 }
@@ -126,7 +139,7 @@ mod tests {
 
     #[test]
     fn every_game_starts_at_seq_zero_in_its_own_view() {
-        let games = [Game::Hokm, Game::Shelem, Game::Bidel];
+        let games = [Game::Hokm, Game::Shelem, Game::Bidel, Game::Pasur];
         for game in games {
             let state = AnyGame::new(game, Some(7), Difficulty::Normal);
             assert_eq!(state.game(), game);
@@ -138,10 +151,11 @@ mod tests {
                     Game::Hokm => "hokm",
                     Game::Shelem => "shelem",
                     Game::Bidel => "bidel",
+                    Game::Pasur => "pasur",
                 })
             );
         }
-        assert_eq!(games.len(), 3);
+        assert_eq!(games.len(), 4, "Hokm, Shelem, Bidel and Pasur ship");
     }
 
     #[test]
@@ -150,6 +164,7 @@ mod tests {
             (Game::Hokm, "hokm"),
             (Game::Shelem, "shelem"),
             (Game::Bidel, "bidel"),
+            (Game::Pasur, "pasur"),
         ] {
             let state = AnyGame::new(game, Some(7), Difficulty::Normal);
             let any = state.state();
@@ -178,6 +193,8 @@ mod tests {
             AnyState::Hokm(view) => view.current,
             AnyState::Shelem(view) => view.current,
             AnyState::Bidel(view) => view.current,
+            // Pasur's two seats are local `u8` 0/1; map them into the ring only for this helper.
+            AnyState::Pasur(view) => crate::core::seat::Seat::ALL[usize::from(view.current)],
         }
     }
 
@@ -186,6 +203,7 @@ mod tests {
             AnyState::Hokm(view) => view.phase == hokm::Phase::HandComplete,
             AnyState::Shelem(view) => view.phase == shelem::Phase::HandComplete,
             AnyState::Bidel(view) => view.phase == bidel::Phase::HandComplete,
+            AnyState::Pasur(view) => view.phase == pasur::Phase::DealComplete,
         }
     }
 
@@ -194,6 +212,7 @@ mod tests {
             AnyState::Hokm(view) => view.phase == hokm::Phase::MatchComplete,
             AnyState::Shelem(view) => view.phase == shelem::Phase::MatchComplete,
             AnyState::Bidel(view) => view.phase == bidel::Phase::MatchComplete,
+            AnyState::Pasur(view) => view.phase == pasur::Phase::MatchComplete,
         }
     }
 
@@ -250,13 +269,56 @@ mod tests {
         bidel.act(seq, action).expect("a legal pass");
         assert_eq!(bidel.turn(), Turn::Bot);
 
-        for game in [Game::Hokm, Game::Shelem, Game::Bidel] {
+        // Pasur always opens on the local human's deal 1 and alternates from there.
+        let mut pasur = AnyGame::new(Game::Pasur, Some(7), Difficulty::Normal);
+        assert_eq!(pasur.turn(), Turn::Human);
+        match pasur.state() {
+            AnyState::Pasur(view) => assert_eq!(view.current, crate::pasur::LOCAL),
+            other => panic!("expected a Pasur state, got {other:?}"),
+        }
+        for _ in 0..3 {
+            let step = match pasur.state() {
+                AnyState::Pasur(view) => view.legal.into_iter().next().expect("a legal play"),
+                other => panic!("expected a Pasur state, got {other:?}"),
+            };
+            let seq = pasur.seq();
+            pasur
+                .act(
+                    seq,
+                    AnyAction::Pasur(pasur::Action::PlayCard {
+                        card: step.card,
+                        take: step.take,
+                    }),
+                )
+                .expect("the human plays");
+            assert_eq!(pasur.turn(), Turn::Bot);
+            let action = pasur
+                .bot_turn(Difficulty::Normal)
+                .expect("the bot replies")
+                .action;
+            let seq = pasur.seq();
+            pasur.act(seq, action).expect("the bot plays");
+            assert_eq!(
+                pasur.turn(),
+                Turn::Human,
+                "the turn comes back to the human"
+            );
+        }
+
+        for game in [Game::Hokm, Game::Shelem, Game::Bidel, Game::Pasur] {
             let mut hand = AnyGame::new(game, Some(7), Difficulty::Normal);
             play_to_idle(&mut hand);
-            assert!(
-                is_hand_complete(&hand),
-                "{game:?}: one hand under the match target ends the hand"
-            );
+            if game == Game::Pasur {
+                assert!(
+                    is_hand_complete(&hand) || is_match_complete(&hand),
+                    "{game:?}: one deal ends the deal or the match"
+                );
+            } else {
+                assert!(
+                    is_hand_complete(&hand),
+                    "{game:?}: one hand under the match target ends the hand"
+                );
+            }
             assert_eq!(
                 hand.turn(),
                 Turn::Idle,
@@ -275,6 +337,11 @@ mod tests {
                     1,
                 )),
                 Game::Bidel => AnyGame::new(Game::Bidel, Some(7), Difficulty::Normal),
+                Game::Pasur => AnyGame::Pasur(pasur::GameState::with_target(
+                    Some(7),
+                    Difficulty::Normal,
+                    1,
+                )),
             };
             let mut hands = 0;
             loop {
@@ -289,6 +356,7 @@ mod tests {
                     Game::Hokm => AnyAction::Hokm(hokm::Action::BeginNextHand),
                     Game::Shelem => AnyAction::Shelem(shelem::Action::BeginNextHand),
                     Game::Bidel => AnyAction::Bidel(bidel::Action::BeginNextHand),
+                    Game::Pasur => AnyAction::Pasur(pasur::Action::BeginNextDeal),
                 };
                 matched
                     .act(matched.seq(), action)
@@ -346,6 +414,22 @@ mod tests {
             serde_json::to_string(&bidel).expect("AnyAction serialises"),
             r#"{"game":"bidel","action":{"type":"pass_cards","cards":[{"rank":"2","suit":"clubs"},{"rank":"3","suit":"clubs"},{"rank":"4","suit":"clubs"}]}}"#
         );
+        let pasur = AnyAction::Pasur(pasur::Action::PlayCard {
+            card: crate::core::card::Card::new(crate::core::card::Rank::Six, Suit::Clubs),
+            take: vec![crate::core::card::Card::new(
+                crate::core::card::Rank::Five,
+                Suit::Diamonds,
+            )],
+        });
+        assert_eq!(
+            serde_json::to_string(&pasur).expect("AnyAction serialises"),
+            r#"{"game":"pasur","action":{"type":"play_card","card":{"rank":"6","suit":"clubs"},"take":[{"rank":"5","suit":"diamonds"}]}}"#
+        );
+        assert_eq!(
+            serde_json::to_string(&AnyAction::Pasur(pasur::Action::BeginNextDeal))
+                .expect("AnyAction serialises"),
+            r#"{"game":"pasur","action":{"type":"begin_next_deal"}}"#
+        );
         assert!(
             serde_json::from_str::<AnyAction>(
                 r#"{"game":"hokm","action":{"type":"bid","amount":105}}"#
@@ -368,6 +452,11 @@ mod tests {
             before,
             "a refused action leaves the state untouched"
         );
+        assert_eq!(
+            state.act(state.seq(), AnyAction::Pasur(pasur::Action::BeginNextDeal)),
+            Err(EngineError::WrongPhase)
+        );
+        assert_eq!(state.state(), before);
         assert_eq!(
             state.act(
                 state.seq(),

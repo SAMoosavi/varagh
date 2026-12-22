@@ -5,14 +5,17 @@ import {
   ACTIONS,
   GAME_IDS,
   KOTS,
+  NO_SURS,
   PASS_DIRECTIONS,
   PHASES,
   type AnyAction,
   type Kot,
+  type NoSur,
   type PassDirection,
   type HokmAction,
   type ShelemAction,
   type BidelAction,
+  type PasurAction,
 } from '../games/registry'
 import { SEATS, TEAMS } from '../game/ring'
 import {
@@ -56,6 +59,7 @@ const DOMAINS = new Set<string>([
   ...GAME_IDS,
   ...PHASES,
   ...PASS_DIRECTIONS,
+  ...NO_SURS,
   ...DIFFICULTIES,
   ...TURNS,
   ...SUITS,
@@ -180,6 +184,26 @@ describe('engine contract fixture', () => {
         'pass_direction',
       ),
     )
+    expect(keysOf(statesOf('pasur')[0])).toEqual(
+      sorted(
+        'game',
+        'phase',
+        'target',
+        'hand_no',
+        'current',
+        'table',
+        'deck_count',
+        'hand_counts',
+        'pile_counts',
+        'surs',
+        'scores',
+        'your_hand',
+        'legal',
+        'last_action',
+        'last_deal',
+        'winner',
+      ),
+    )
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
     expect(keysOf(present('last_trick'))).toEqual(sorted('plays', 'winner'))
     const handKeys = (game: string): string[] | undefined =>
@@ -233,9 +257,19 @@ describe('engine contract fixture', () => {
     expect(wrappers.every((wrapper) => keysOf(wrapper).join() === 'action,game')).toBe(true)
     const actions = wrappers.flatMap((wrapper) => (isObject(wrapper.action) ? [wrapper.action] : []))
     const ofType = (type: string): unknown => actions.find((action) => action.type === type)
+    const actionOf = (game: string, type: string): unknown =>
+      wrappers
+        .filter((wrapper) => wrapper.game === game && isObject(wrapper.action))
+        .map((wrapper) => wrapper.action)
+        .find((action) => isObject(action) && action.type === type)
     expect(keysOf(ofType('call_trump'))).toEqual(sorted('type', 'suit'))
-    expect(keysOf(ofType('play_card'))).toEqual(sorted('type', 'card'))
+    // The three trick games send a card alone; Pasur's card carries the table subset it takes.
+    for (const game of ['hokm', 'shelem', 'bidel']) {
+      expect(keysOf(actionOf(game, 'play_card'))).toEqual(sorted('type', 'card'))
+    }
+    expect(keysOf(actionOf('pasur', 'play_card'))).toEqual(sorted('type', 'card', 'take'))
     expect(keysOf(ofType('begin_next_hand'))).toEqual(sorted('type'))
+    expect(keysOf(ofType('begin_next_deal'))).toEqual(sorted('type'))
     // The Shelem actions come from the fixture, so their wire shape is pinned by the binary, not by
     // a literal this file could drift from.
     expect(keysOf(ofType('bid'))).toEqual(sorted('type', 'amount'))
@@ -267,12 +301,15 @@ describe('engine contract fixture', () => {
       hokm: HokmAction
       shelem: ShelemAction
       bidel: BidelAction
+      pasur: PasurAction
     } = {
       hokm: { type: 'begin_next_hand' },
       shelem: { type: 'pass' },
       bidel: { type: 'pass_cards', cards: [card, card, card] },
+      pasur: { type: 'play_card', card, take: [] },
     }
     expect(typed.hokm.type).toBe('begin_next_hand')
+    expect(keysOf(typed.pasur)).toEqual(sorted('type', 'card', 'take'))
 
     const hand = states[0]?.your_hand
     expect(keysOf(Array.isArray(hand) ? hand[0] : undefined)).toEqual(sorted('rank', 'suit'))
@@ -282,6 +319,7 @@ describe('engine contract fixture', () => {
     const phases = new Set(states.map((state) => state.phase))
     expect([...phases].sort()).toEqual([
       'auction',
+      'deal_complete',
       'discard',
       'hand_complete',
       'passing',
@@ -407,5 +445,139 @@ describe('engine contract fixture', () => {
     expect(last?.last_hand).toEqual(hand)
     // Kot is only Hokm's summary domain; the union value list stays pinned for that game.
     expect(KOTS).toContain<Kot>('kot')
+  })
+
+  // The Pasur deal, field by field (spec decision 7): two seats, numeric capture subsets, surs,
+  // the deal summary and the match shape. The script plays deal 1 to its end (27–25 cards) and
+  // opens deal 2, so the match end (62) is not in the fixture.
+  it('pins the Pasur deal end to end: two seats, subsets, surs, the sweep and the deal summary', () => {
+    const pasur = statesOf('pasur')
+    expect(pasur.length).toBeGreaterThan(50)
+    const numbers = (value: unknown): number[] =>
+      Array.isArray(value) ? value.filter((item): item is number => typeof item === 'number') : []
+
+    // Two seats, never four: every per-seat list is a pair, and the seat indexes are 0 or 1.
+    for (const state of pasur) {
+      expect(numbers(state.hand_counts)).toHaveLength(2)
+      expect(numbers(state.pile_counts)).toHaveLength(2)
+      expect(numbers(state.surs)).toHaveLength(2)
+      expect(numbers(state.scores)).toHaveLength(2)
+      expect([0, 1]).toContain(state.current)
+      expect(state.target).toBe(62)
+      expect(state.winner).toBeNull()
+      expect(state).not.toHaveProperty('trick')
+      expect(state).not.toHaveProperty('dealer')
+      expect(state).not.toHaveProperty('hand_counts_4')
+    }
+    expect(pasur[0]).toMatchObject({
+      phase: 'playing',
+      hand_no: 1,
+      current: 0,
+      deck_count: 40,
+      hand_counts: [4, 4],
+      pile_counts: [0, 0],
+      surs: [0, 0],
+      scores: [0, 0],
+    })
+    expect(Array.isArray(pasur[0]?.table) ? pasur[0]?.table.length : 0).toBe(4)
+    expect(Array.isArray(pasur[0]?.your_hand) ? pasur[0]?.your_hand.length : 0).toBe(4)
+
+    // Every legal move is a card and its take; the picker has real choices when one card has two
+    // different subsets summing to eleven (the same card appears twice, with different takes).
+    const legal = pasur.flatMap((state) =>
+      Array.isArray(state.legal) ? state.legal.filter(isObject) : [],
+    )
+    expect(legal.length).toBeGreaterThan(0)
+    expect(legal.every((move) => keysOf(move).join() === 'card,take')).toBe(true)
+    for (const state of pasur) {
+      const hand = Array.isArray(state.your_hand) ? state.your_hand : []
+      const offered = Array.isArray(state.legal) ? state.legal.filter(isObject) : []
+      const held = hand.map((heldCard) => JSON.stringify(heldCard))
+      expect(offered.every((move) => held.includes(JSON.stringify(move.card)))).toBe(true)
+      if (state.current !== 0) expect(offered).toHaveLength(0)
+    }
+    const multiple = pasur.filter((state) => {
+      const offered = Array.isArray(state.legal) ? state.legal.filter(isObject) : []
+      const cardsOf = offered.map((move) => JSON.stringify(move.card))
+      return new Set(cardsOf).size < cardsOf.length
+    })
+    expect(multiple.length).toBeGreaterThan(0)
+
+    // The last action carries every public consequence; both no-sur reasons appear in the script.
+    const lastActions = pasur
+      .map((state) => state.last_action)
+      .filter(isObject)
+    expect(lastActions.length).toBeGreaterThan(0)
+    expect(keysOf(lastActions[0]).join()).toBe('card,dealt,no_sur,seat,sur,sweep,take')
+    const noSurs = new Set(lastActions.map((action) => action.no_sur))
+    expect(noSurs.has(null)).toBe(true)
+    expect(noSurs).toEqual(new Set<NoSur | null>([null, 'jack', 'last']))
+    expect(lastActions.some((action) => action.sur === true)).toBe(true)
+    expect(lastActions.some((action) => action.dealt === true)).toBe(true)
+    expect(lastActions.some((action) => Array.isArray(action.sweep) && action.sweep.length > 0)).toBe(true)
+    // `sur` and `no_sur` are exclusive: a clear is either a sur or says why it was not one.
+    expect(
+      lastActions.every((action) => !(action.sur === true && action.no_sur !== null)),
+    ).toBe(true)
+
+    // The deal ends with the table swept to the last capturer, scores added and the match live.
+    const ended = pasur.find((state) => state.phase === 'deal_complete')
+    expect(ended).toBeDefined()
+    expect(ended?.table).toEqual([])
+    expect(ended?.deck_count).toBe(0)
+    expect(ended?.hand_counts).toEqual([0, 0])
+    expect(ended?.pile_counts).toEqual([27, 25])
+    expect(ended?.surs).toEqual([0, 1])
+    expect(ended?.scores).toEqual([6, 19])
+    expect(ended?.legal).toEqual([])
+    const sweepAction = isObject(ended?.last_action) ? ended.last_action : null
+    expect(sweepAction?.sweep).toHaveLength(2)
+    const summary: Obj | null = isObject(ended?.last_deal) ? ended.last_deal : null
+    expect(summary).not.toBeNull()
+    expect(keysOf(summary)).toEqual(sorted('hand_no', 'scores', 'totals', 'next_first'))
+    expect(summary?.hand_no).toBe(ended?.hand_no)
+    expect(summary?.totals).toEqual(ended?.scores)
+    expect(summary?.next_first).toBe(1)
+    const scores = Array.isArray(summary?.scores) ? summary.scores.filter(isObject) : []
+    expect(scores).toHaveLength(2)
+    expect(keysOf(scores[0])).toEqual(
+      sorted(
+        'clubs',
+        'club_points',
+        'aces',
+        'jacks',
+        'two_club_points',
+        'ten_diamond_points',
+        'surs',
+        'sur_points',
+        'total',
+        'cards',
+      ),
+    )
+    // Each row's total is its own parts, and the two card counts are the pile counts.
+    for (const row of scores) {
+      expect(row.total).toBe(
+        Number(row.club_points) +
+          Number(row.aces) +
+          Number(row.jacks) +
+          Number(row.two_club_points) +
+          Number(row.ten_diamond_points) +
+          Number(row.sur_points),
+      )
+    }
+    expect(scores.map((row) => row.cards)).toEqual(ended?.pile_counts)
+    expect(scores.map((row) => row.surs)).toEqual(ended?.surs)
+    expect(numbers(ended?.scores).reduce((sum, points) => sum + points, 0)).toBe(25)
+
+    // `begin_next_deal` opens deal 2 with the first seat flipped and the totals kept.
+    const next = pasur[pasur.length - 1]
+    expect(next?.phase).toBe('playing')
+    expect(next?.hand_no).toBe(2)
+    expect(next?.scores).toEqual(ended?.scores)
+    expect(next?.pile_counts).toEqual([0, 0])
+    expect(next?.surs).toEqual([0, 0])
+    expect(next?.last_deal).toEqual(ended?.last_deal)
+    expect(next?.current).toBe(1)
+    expect(next?.your_hand).toHaveLength(4)
   })
 })

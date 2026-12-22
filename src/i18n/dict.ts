@@ -8,9 +8,10 @@ import { fa as sharedFa } from './fa'
 import { en as bidelEn, fa as bidelFa } from '../games/bidel/i18n'
 import { en as hokmEn, fa as hokmFa } from '../games/hokm/i18n'
 import { en as shelemEn, fa as shelemFa } from '../games/shelem/i18n'
+import { en as pasurEn, fa as pasurFa } from '../games/pasur/i18n'
 
-export const en = { ...sharedEn, ...bidelEn, ...hokmEn, ...shelemEn }
-export const fa: Record<keyof typeof en, string> = { ...sharedFa, ...bidelFa, ...hokmFa, ...shelemFa }
+export const en = { ...sharedEn, ...bidelEn, ...hokmEn, ...shelemEn, ...pasurEn }
+export const fa: Record<keyof typeof en, string> = { ...sharedFa, ...bidelFa, ...hokmFa, ...shelemFa, ...pasurFa }
 
 export type Dict = typeof en
 export type Key = keyof Dict
