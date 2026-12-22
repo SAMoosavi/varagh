@@ -12,8 +12,8 @@ pub mod state;
 pub mod view;
 
 pub use passing::PassDirection;
-pub use state::{Action, GameState};
-pub use view::View;
+pub use state::{Action, GameState, Phase};
+pub use view::{BidelHand, HandSummary, View};
 
 use crate::core::seat::Seat;
 

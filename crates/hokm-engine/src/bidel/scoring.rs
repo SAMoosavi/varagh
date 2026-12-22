@@ -4,9 +4,9 @@
 //! 26 in play per hand (AC-10). Taking all 26 is the moon: the shooter scores 0 and the other three
 //! score 26 (AC-11). One function owns the hand's rules.
 
-use crate::api::CompletedTrick;
 use crate::core::card::{Card, Rank, Suit};
 use crate::core::seat::{Seat, SEATS};
+use crate::core::trick::CompletedTrick;
 
 /// All the penalty points in a hand: thirteen hearts and the Queen of spades.
 const ALL_PENALTIES: u16 = 26;

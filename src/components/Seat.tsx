@@ -1,6 +1,6 @@
 import { formatNumber } from '../i18n/format'
 import { useLocale } from '../i18n/useLocale'
-import type { Seat } from '../ipc/types'
+import type { Seat } from '../game/ring'
 
 /** A seat on this board is the wire's seat: one vocabulary for the engine and the table. */
 export type SeatPosition = Seat

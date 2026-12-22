@@ -1,22 +1,12 @@
 // Mirror of the Rust registry's per-game contract types (plan D1, T3): the one shared TS file
-// allowed to name games (I1). `src/ipc/types.ts` keeps the envelope (`View`/`Turn`) and the flat
-// `MatchView` the UI reads until T7 deletes the union.
+// allowed to name games (I1). `src/ipc/types.ts` keeps the envelope (`View`/`Turn`) and this file
+// owns every payload, action and hand-summary type, tagged by registry id.
 import type { ComponentType, RefObject } from 'react'
 import type { Card, Suit } from '../cards/types'
+import type { CompletedTrick, Seat, Team, TrickView } from '../game/ring'
 import type { Match } from '../game/useMatch'
 import type { Key, Locale } from '../i18n'
-import type {
-  Action,
-  AuctionView,
-  CompletedTrick,
-  HandSummary,
-  MatchView,
-  PassDirection,
-  Phase,
-  Seat,
-  Team,
-  TrickView,
-} from '../ipc/types'
+import type { View } from '../ipc/types'
 import { announcementOf as bidelAnnounce } from './bidel/announce'
 import { BidelBoard } from './bidel/BidelBoard'
 import { MatchEnd as BidelMatchEnd } from './bidel/End'
@@ -36,10 +26,27 @@ import { en as shelemEn, fa as shelemFa } from './shelem/i18n'
 /** Registry ids, in menu order; the Rust `Game` enum is the wire authority. */
 export const GAME_IDS = ['hokm', 'shelem', 'bidel'] as const
 export type GameId = (typeof GAME_IDS)[number]
+/** The fresh-profile default, named here so the shared menu never names a game. */
+export const DEFAULT_GAME: GameId = 'hokm'
+
+// --- Hokm -----------------------------------------------------------------------------------
+
+export type HokmPhase = 'trump_call' | 'playing' | 'hand_complete' | 'match_complete'
+export type Kot = 'kot' | 'hakem_koti'
+
+/** One Hokm hand's public result (mirror of `hokm::HandSummary`). */
+export interface HokmHandSummary {
+  hand_no: number
+  tricks: [number, number]
+  points: [number, number]
+  kot: Kot | null
+  next_hakem: Seat
+  next_dealer: Seat
+}
 
 /** Hokm's board state (mirror of `hokm::View`): the fields only Hokm uses. */
 export interface HokmState {
-  phase: Phase
+  phase: HokmPhase
   target: number
   scores: [number, number]
   hand_no: number
@@ -53,13 +60,57 @@ export interface HokmState {
   legal: Card[]
   hand_counts: [number, number, number, number]
   tricks_won: [number, number]
-  last_hand: HandSummary | null
+  last_hand: HokmHandSummary | null
   winner: Team | null
+}
+
+export type HokmAction =
+  | { type: 'call_trump'; suit: Suit }
+  | { type: 'play_card'; card: Card }
+  | { type: 'begin_next_hand' }
+
+// --- Shelem ---------------------------------------------------------------------------------
+
+export type ShelemPhase = 'auction' | 'discard' | 'playing' | 'hand_complete' | 'match_complete'
+
+/** A seat and the value it offered: the best bid and its holder in one typed pair (AC-10). */
+export interface Bid {
+  seat: Seat
+  amount: number
+}
+
+/** The public auction, present from the first deal until the hand ends (mirror of `shelem::AuctionView`). */
+export interface AuctionView {
+  high: Bid | null
+  bids: [number | null, number | null, number | null, number | null]
+  passed: [boolean, boolean, boolean, boolean]
+  legal_bids: number[]
+  may_pass: boolean
+  declarer: Seat | null
+}
+
+/** One Shelem hand's breakdown (AC-25): numbers only, so no card can leak here. */
+export interface ShelemHand {
+  declarer: Seat
+  bid: number
+  card_points: [number, number]
+  trick_points: [number, number]
+  made: boolean
+  slam: boolean
+}
+
+/** One Shelem hand's public result (mirror of `shelem::HandSummary`). */
+export interface ShelemHandSummary {
+  hand_no: number
+  tricks: [number, number]
+  points: [number, number]
+  next_dealer: Seat
+  shelem: ShelemHand
 }
 
 /** Shelem's board state (mirror of `shelem::View`): the auction from the deal to the hand end. */
 export interface ShelemState {
-  phase: Phase
+  phase: ShelemPhase
   target: number
   scores: [number, number]
   hand_no: number
@@ -72,14 +123,40 @@ export interface ShelemState {
   legal: Card[]
   hand_counts: [number, number, number, number]
   tricks_won: [number, number]
-  last_hand: HandSummary | null
+  last_hand: ShelemHandSummary | null
   auction: AuctionView
   winner: Team | null
 }
 
+export type ShelemAction =
+  | { type: 'bid'; amount: number }
+  | { type: 'pass' }
+  | { type: 'discard'; cards: [Card, Card, Card, Card] }
+  | { type: 'play_card'; card: Card }
+  | { type: 'begin_next_hand' }
+
+// --- Bidel ----------------------------------------------------------------------------------
+
+export type BidelPhase = 'passing' | 'playing' | 'hand_complete' | 'match_complete'
+/** Bidel's pass direction (AC-3), the engine's cycle rather than one the board re-derives. */
+export type PassDirection = 'right' | 'left' | 'across'
+
+/** One Bidel hand's breakdown (AC-10, AC-11): four seats and the moon, numbers only. */
+export interface BidelHand {
+  penalty: [number, number, number, number]
+  moon: Seat | null
+}
+
+/** One Bidel hand's public result (mirror of `bidel::HandSummary`). */
+export interface BidelHandSummary {
+  hand_no: number
+  next_dealer: Seat
+  bidel: BidelHand
+}
+
 /** Bidel's board state (mirror of `bidel::View`): four per-seat scores and the two flags. */
 export interface BidelState {
-  phase: Phase
+  phase: BidelPhase
   target: number
   hand_no: number
   dealer: Seat
@@ -89,13 +166,20 @@ export interface BidelState {
   your_hand: Card[]
   legal: Card[]
   hand_counts: [number, number, number, number]
-  last_hand: HandSummary | null
+  last_hand: BidelHandSummary | null
   penalties: [number, number, number, number]
   bidel_winner: Seat | null
   hearts_broken: boolean
   first_trick: boolean
   pass_direction: PassDirection | null
 }
+
+export type BidelAction =
+  | { type: 'pass_cards'; cards: [Card, Card, Card] }
+  | { type: 'play_card'; card: Card }
+  | { type: 'begin_next_hand' }
+
+// --- Unions ---------------------------------------------------------------------------------
 
 /** The envelope's `state`: internally tagged by registry id, payload flattened beside `game`. */
 export type AnyState =
@@ -105,9 +189,35 @@ export type AnyState =
 
 /** The registry-tagged action (plan D1): adjacent-tagged `{ game, action }`. */
 export type AnyAction =
-  | { game: 'hokm'; action: Action }
-  | { game: 'shelem'; action: Action }
-  | { game: 'bidel'; action: Action }
+  | { game: 'hokm'; action: HokmAction }
+  | { game: 'shelem'; action: ShelemAction }
+  | { game: 'bidel'; action: BidelAction }
+
+// Runtime domain lists, so the contract test can reject a wire value this file does not model.
+export const PHASES = [
+  'trump_call',
+  'auction',
+  'passing',
+  'discard',
+  'playing',
+  'hand_complete',
+  'match_complete',
+] as const satisfies readonly (HokmPhase | ShelemPhase | BidelPhase)[]
+export const ACTIONS = [
+  'call_trump',
+  'bid',
+  'pass',
+  'discard',
+  'pass_cards',
+  'play_card',
+  'begin_next_hand',
+] as const satisfies readonly (
+  | HokmAction['type']
+  | ShelemAction['type']
+  | BidelAction['type']
+)[]
+export const KOTS = ['kot', 'hakem_koti'] as const satisfies readonly Kot[]
+export const PASS_DIRECTIONS = ['right', 'left', 'across'] as const satisfies readonly PassDirection[]
 
 /** One Help prose section (AC-13): ids anchor the page, titles and bodies are dictionary keys. */
 export interface HelpSection {
@@ -134,12 +244,12 @@ export interface GameHelp {
 
 export interface BoardProps {
   match: Match
-  view: MatchView
+  view: View
   pauseRef: RefObject<HTMLButtonElement | null>
 }
 
 export interface GameEndProps {
-  view: MatchView
+  view: View
   announcement?: string | undefined
   onReplay: () => void
   onMenu: () => void
@@ -151,7 +261,9 @@ export interface GameEntry {
   nameKey: Key
   Board: ComponentType<BoardProps>
   MatchEnd: ComponentType<GameEndProps>
-  announce: (previous: MatchView, next: MatchView, locale: Locale) => string | null
+  announce: (previous: View, next: View, locale: Locale) => string | null
+  /** AC-38: true while the board shows a hand (every phase but the end screen). */
+  isLive: (state: AnyState) => boolean
   help: GameHelp
   i18n: { en: Record<string, string>; fa: Record<string, string> }
 }
@@ -165,6 +277,7 @@ export const REGISTRY: Record<GameId, GameEntry> = {
     Board: HokmBoard,
     MatchEnd: HokmMatchEnd,
     announce: hokmAnnounce,
+    isLive: (state) => state.game === 'hokm' && state.phase !== 'match_complete',
     help: hokmHelp,
     i18n: { en: hokmEn, fa: hokmFa },
   },
@@ -174,6 +287,7 @@ export const REGISTRY: Record<GameId, GameEntry> = {
     Board: ShelemBoard,
     MatchEnd: ShelemMatchEnd,
     announce: shelemAnnounce,
+    isLive: (state) => state.game === 'shelem' && state.phase !== 'match_complete',
     help: shelemHelp,
     i18n: { en: shelemEn, fa: shelemFa },
   },
@@ -183,6 +297,7 @@ export const REGISTRY: Record<GameId, GameEntry> = {
     Board: BidelBoard,
     MatchEnd: BidelMatchEnd,
     announce: bidelAnnounce,
+    isLive: (state) => state.game === 'bidel' && state.phase !== 'match_complete',
     help: bidelHelp,
     i18n: { en: bidelEn, fa: bidelFa },
   },

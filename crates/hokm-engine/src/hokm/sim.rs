@@ -3,11 +3,12 @@
 //! Every seat is a bot. Each deal is played twice with the two levels swapped between the sides,
 //! so the cards and the hâkem favour each level once and cancel; what is left is the policy.
 
-use crate::api::{Difficulty, Phase};
+use crate::api::Difficulty;
 use crate::core::card::Card;
 use crate::core::seat::Seat;
+use crate::games::AnyAction;
 use crate::hokm::deal;
-use crate::hokm::state::{Action, GameState, TRICKS_TO_WIN_HAND};
+use crate::hokm::state::{GameState, Phase, TRICKS_TO_WIN_HAND};
 
 /// FNV-1a 64: the deal fingerprint, stable across platforms and versions.
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
@@ -60,21 +61,21 @@ fn play_hand(deal_seed: u64, levels: [Difficulty; 2]) -> (Option<usize>, u64) {
         match view.phase {
             Phase::TrumpCall | Phase::Playing => {
                 let seat = view.current;
-                let Some(turn) = state.bot_turn(seat, levels[seat.team().index()]) else {
+                let Some(turn) = state.bot_turn(levels[seat.team().index()]) else {
                     illegal += 1; // no decision offered on a seat that is on turn
                     break;
                 };
-                let action =
-                    Action::try_from(turn.action).expect("a Hokm bot returns a Hokm action");
-                if state.act(view.seq, action).is_err() {
+                let AnyAction::Hokm(action) = turn.action else {
+                    illegal += 1;
+                    break;
+                };
+                if state.act(state.seq(), action).is_err() {
                     illegal += 1;
                     break;
                 }
             }
-            // One deal = one hand; the next hand belongs to a different deal. Hokm never enters the
-            // Shelem or Bidel phases (the other sims are T10 and T7), but the shared enum can.
+            // One deal = one hand; the next hand belongs to a different deal.
             Phase::HandComplete | Phase::MatchComplete => break,
-            Phase::Auction | Phase::Passing | Phase::Discard => break,
         }
     }
     let view = state.view(Seat::South);

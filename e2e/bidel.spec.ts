@@ -41,7 +41,7 @@ interface WireView {
   hearts_broken: boolean
   first_trick: boolean
   hand_counts: number[]
-  last_hand: { bidel: WireBidelHand | null } | null
+  last_hand: { bidel: WireBidelHand } | null
 }
 
 /** The engine's own view of the match, read through the same bridge the app posts to. */
@@ -52,8 +52,8 @@ async function engineView(page: Page): Promise<WireView> {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ type: 'view' }),
     })
-    const body = (await response.json()) as { view: WireView }
-    return body.view
+    const body = (await response.json()) as { view: { seq: number; state: WireView } }
+    return body.view.state
   })
 }
 
@@ -148,7 +148,7 @@ async function seatTotals(page: Page): Promise<number[]> {
  */
 async function expectSummary(page: Page, view: WireView, previous: number[]): Promise<void> {
   const hand = view.last_hand
-  if (hand === null || hand.bidel === null) throw new Error('a Bidel hand summary')
+  if (hand === null) throw new Error('a Bidel hand summary')
   const bidel = hand.bidel
 
   const rows = await page
@@ -297,7 +297,7 @@ test('fa: the count and the four penalties are Persian, the ranks stay Latin, th
   // Four penalties at the summary, in Persian, over the engine's own numbers.
   const ended = await playOneHand(page)
   const hand = ended.last_hand
-  if (hand === null || hand.bidel === null) throw new Error('a Bidel hand summary')
+  if (hand === null) throw new Error('a Bidel hand summary')
   const rows = await page.getByTestId('hand-summary-rows').locator('dd').allTextContents()
   expect(rows, 'four rows').toHaveLength(4)
   for (const row of rows) expect(row, 'a Persian summary value').toMatch(/^[۰-۹]+$/)
@@ -429,8 +429,8 @@ async function turn(page: Page): Promise<string> {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ type: 'view' }),
     })
-    const body = (await response.json()) as { view: { current: string } }
-    return body.view.current
+    const body = (await response.json()) as { view: { state: { current: string } } }
+    return body.view.state.current
   })
 }
 

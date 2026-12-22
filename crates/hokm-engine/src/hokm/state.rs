@@ -5,16 +5,27 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{CompletedTrick, Difficulty, EngineError, HandSummary, Phase};
+use crate::api::{Difficulty, EngineError};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
-use crate::core::trick::{is_legal, PlayedCard, Trick};
+use crate::core::trick::{is_legal, CompletedTrick, PlayedCard, Trick};
 use crate::hokm::deal::{self, Hands, BATCHES};
 use crate::hokm::scoring;
+use crate::hokm::view::HandSummary;
 use crate::rng::Rng;
 
 /// Tricks that end a hand: the first team to seven (research line 35).
 pub const TRICKS_TO_WIN_HAND: u8 = 7;
+
+/// Hokm's phases (plan D1, AC-1): the game owns its own phase type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    TrumpCall,
+    Playing,
+    HandComplete,
+    MatchComplete,
+}
 
 /// One Hokm move, tagged by its type (plan D1, T6a): the seat on turn is derived from state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,33 +34,6 @@ pub enum Action {
     CallTrump { suit: Suit },
     PlayCard { card: Card },
     BeginNextHand,
-}
-
-impl From<Action> for crate::api::Action {
-    fn from(action: Action) -> Self {
-        match action {
-            Action::CallTrump { suit } => Self::CallTrump { suit },
-            Action::PlayCard { card } => Self::PlayCard { card },
-            Action::BeginNextHand => Self::BeginNextHand,
-        }
-    }
-}
-
-impl TryFrom<crate::api::Action> for Action {
-    type Error = EngineError;
-
-    fn try_from(action: crate::api::Action) -> Result<Self, Self::Error> {
-        match action {
-            crate::api::Action::CallTrump { suit } => Ok(Self::CallTrump { suit }),
-            crate::api::Action::PlayCard { card } => Ok(Self::PlayCard { card }),
-            crate::api::Action::BeginNextHand => Ok(Self::BeginNextHand),
-            // Shelem's auction and Bidel's exchange are not Hokm actions.
-            crate::api::Action::Bid { .. }
-            | crate::api::Action::Pass
-            | crate::api::Action::Discard { .. }
-            | crate::api::Action::PassCards { .. } => Err(EngineError::WrongPhase),
-        }
-    }
 }
 
 /// One Hokm match: the per-hand rules state plus the protocol counter (plan D2).
@@ -142,6 +126,15 @@ impl GameState {
         self.seed
     }
 
+    /// The protocol counter: the envelope's `seq`.
+    pub fn seq(&self) -> u32 {
+        self.seq
+    }
+
+    pub fn difficulty(&self) -> Difficulty {
+        self.difficulty
+    }
+
     fn start_hand(&mut self) {
         self.phase = Phase::TrumpCall;
         self.trump = None;
@@ -229,10 +222,8 @@ impl GameState {
             tricks: self.tricks_won,
             points: score.points.map(u16::from),
             kot: score.kot,
-            next_hakem: Some(next_hakem),
+            next_hakem,
             next_dealer,
-            shelem: None,
-            bidel: None,
         });
 
         self.phase = match self.scores.iter().position(|points| *points >= self.target) {

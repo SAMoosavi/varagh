@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { LanguageControl } from '../components/LanguageControl'
 import { t } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
-import { DIFFICULTIES, GAMES, type Difficulty, type Game } from '../ipc/types'
+import { DEFAULT_GAME, GAME_IDS, type GameId } from '../games/registry'
+import { DIFFICULTIES, type Difficulty } from '../ipc/types'
 
 // AC-4: the chosen level survives process death, like the language (plan D6 — two storage keys).
 const STORE_KEY = 'varagh.difficulty'
@@ -18,17 +19,17 @@ const storedDifficulty = (): Difficulty => {
   }
 }
 
-const storedGame = (): Game => {
+const storedGame = (): GameId => {
   try {
     const stored = localStorage.getItem(GAME_KEY)
-    return GAMES.find((game) => game === stored) ?? 'hokm'
+    return GAME_IDS.find((game) => game === stored) ?? DEFAULT_GAME
   } catch {
-    return 'hokm'
+    return DEFAULT_GAME
   }
 }
 
 /** Written when a match actually starts, so the menu's picker means "played most recently". */
-export const rememberGame = (game: Game): void => {
+export const rememberGame = (game: GameId): void => {
   try {
     localStorage.setItem(GAME_KEY, game)
   } catch {
@@ -40,7 +41,7 @@ export interface MenuProps {
   /** A match is already in memory: leaving the board keeps it, so the primary action resumes it. */
   live: boolean
   onResume: () => void
-  onPlay: (game: Game, difficulty: Difficulty) => void
+  onPlay: (game: GameId, difficulty: Difficulty) => void
   onHelp: () => void
 }
 
@@ -48,7 +49,7 @@ export function Menu({ live, onResume, onPlay, onHelp }: MenuProps) {
   // Subscribes so the menu's own labels follow a switch made in the control below.
   useLocale()
   const [difficulty, setDifficulty] = useState<Difficulty>(storedDifficulty)
-  const [game, setGame] = useState<Game>(storedGame)
+  const [game, setGame] = useState<GameId>(storedGame)
 
   const choose = (level: Difficulty): void => {
     setDifficulty(level)
@@ -87,7 +88,7 @@ export function Menu({ live, onResume, onPlay, onHelp }: MenuProps) {
 
       <div className="menu__settings">
         <div className="segmented" role="group" aria-label={t('menu.game')}>
-          {GAMES.map((option) => (
+          {GAME_IDS.map((option) => (
             <button
               key={option}
               type="button"

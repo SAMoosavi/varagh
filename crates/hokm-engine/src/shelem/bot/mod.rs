@@ -2,11 +2,13 @@
 
 use serde::Serialize;
 
-use crate::api::{AuctionView, Difficulty, TrickView};
+use crate::api::Difficulty;
 use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
 use crate::core::trick::PlayedCard;
+use crate::core::trick::TrickView;
 use crate::rng::Rng;
+use crate::shelem::view::AuctionView;
 
 mod bid;
 mod easy;

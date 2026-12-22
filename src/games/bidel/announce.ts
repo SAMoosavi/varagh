@@ -1,8 +1,8 @@
 import { cardName } from '../../cards/cardName'
 import { DICTS, type Key, type Locale } from '../../i18n'
 import { formatNumber, isolateLtr } from '../../i18n/format'
-import { NAME_OF } from '../../game/ring'
-import type { MatchView } from '../../ipc/types'
+import { LOCAL, NAME_OF } from '../../game/ring'
+import type { View } from '../../ipc/types'
 import { SEAT_ORDER } from './seats'
 
 /** The dictionary template owns the sentence; this fills its names (as `cardName` does). */
@@ -23,23 +23,26 @@ const bidelRows = (values: readonly number[], locale: Locale): string =>
 
 /** One Bidel sentence for a view transition, or null when nothing worth saying happened (AC-48). */
 export function announcementOf(
-  previous: MatchView,
-  next: MatchView,
+  previous: View,
+  next: View,
   locale: Locale,
 ): string | null {
+  const before = previous.state
+  const after = next.state
+  if (before.game !== 'bidel' || after.game !== 'bidel') return null
   const say = (key: Key): string => DICTS[locale][key]
 
-  if (next.phase === 'match_complete' && previous.phase !== 'match_complete') {
+  if (after.phase === 'match_complete' && before.phase !== 'match_complete') {
     // Bidel ends on a seat and four totals: a team verdict with a 0 – 0 score would be a sentence
     // about another game (AC-13).
-    const totals = bidelRows(next.penalties, locale)
-    if (next.bidel_winner === null) return fill('announce.bidelDrawn', { totals }, locale)
+    const totals = bidelRows(after.penalties, locale)
+    if (after.bidel_winner === null) return fill('announce.bidelDrawn', { totals }, locale)
     return fill(
       'announce.bidelMatchWon',
       {
-        name: say(NAME_OF[next.bidel_winner]),
+        name: say(NAME_OF[after.bidel_winner]),
         value: isolateLtr(
-          formatNumber(next.penalties[SEAT_ORDER.indexOf(next.bidel_winner)] ?? 0, locale),
+          formatNumber(after.penalties[SEAT_ORDER.indexOf(after.bidel_winner)] ?? 0, locale),
         ),
         totals,
       },
@@ -47,15 +50,15 @@ export function announcementOf(
     )
   }
 
-  if (next.phase === 'hand_complete' && previous.phase !== 'hand_complete') {
-    const hand = next.last_hand
+  if (after.phase === 'hand_complete' && before.phase !== 'hand_complete') {
+    const hand = after.last_hand
     // Bidel's news is who took what, seat by seat, and the moon if one seat took everything
     // (AC-10, AC-11); there is no team pair and no trick count to report.
-    if (hand === null || hand.bidel === null) return null
+    if (hand === null) return null
     const { penalty, moon } = hand.bidel
     const totals = fill(
       'announce.bidelHand',
-      { rows: bidelRows(penalty, locale), totals: bidelRows(next.penalties, locale) },
+      { rows: bidelRows(penalty, locale), totals: bidelRows(after.penalties, locale) },
       locale,
     )
     return moon === null
@@ -67,8 +70,8 @@ export function announcementOf(
         )} ${totals}`
   }
 
-  if (previous.trick !== null && next.trick === null && next.last_trick !== null) {
-    const { winner, plays } = next.last_trick
+  if (before.trick !== null && after.trick === null && after.last_trick !== null) {
+    const { winner, plays } = after.last_trick
     // Bidel has no teams and no per-trick penalty on the wire (plan D2): the news is the seat and
     // the card that took the trick, never a team sentence with a zero trick count (AC-16).
     const card = plays.find(([seat]) => seat === winner)?.[1]
@@ -81,8 +84,8 @@ export function announcementOf(
     }
   }
 
-  const turn = next.phase === 'trump_call' || next.phase === 'playing'
-  if (turn && next.current === next.you && previous.current !== next.you) {
+  const turn = after.phase === 'playing' || after.phase === 'passing'
+  if (turn && after.current === LOCAL && before.current !== LOCAL) {
     return say('announce.yourTurn')
   }
 

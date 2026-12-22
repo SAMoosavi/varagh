@@ -1,10 +1,11 @@
 //! Game-neutral bot support (plan D5): the observation view, card reasoning and level brains each
 //! game's own policies are built from. Nothing here names a game or reads a game's state.
 
-use crate::api::TrickView;
 use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
+use crate::core::trick::TrickView;
 use crate::core::trick::{PlayedCard, Trick};
+use crate::rng::Rng;
 
 pub(crate) mod easy;
 pub(crate) mod hard;
@@ -19,6 +20,17 @@ pub(crate) trait Sight {
     fn played(&self) -> &[PlayedCard];
     fn trump(&self) -> Option<Suit>;
     fn hand_counts(&self) -> [u8; 4];
+}
+
+/// Presentation time for one decision, in `350..=1500` ms (AC-32, assumption A7).
+///
+/// Engine-owned so it is testable over 10⁴ samples in Rust, and a pure function of the decision's
+/// address, so a repeated `bot_turn` never changes how long the UI waits.
+pub fn think_ms(seed: u64, seq: u32, seat: Seat) -> u16 {
+    const FLOOR: u16 = 350;
+    const CEILING: u16 = 1_500;
+    let span = u64::from(CEILING - FLOOR + 1);
+    FLOOR + Rng::derive(seed, seq, seat).below(span) as u16
 }
 
 // --- Card reasoning shared by the policy levels ---------------------------------------------

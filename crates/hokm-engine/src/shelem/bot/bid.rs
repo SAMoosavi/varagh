@@ -4,8 +4,8 @@
 //! point above that — and these helpers do the rest. Nothing here invents a value: the engine's
 //! legal list is the only source of a bid (AC-9), so an illegal bid is unrepresentable.
 
-use crate::api::AuctionView;
 use crate::core::seat::Seat;
+use crate::shelem::view::AuctionView;
 use crate::shelem::AUCTION_MIN;
 
 use super::strength::estimate;

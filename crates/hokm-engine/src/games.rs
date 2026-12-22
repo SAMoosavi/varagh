@@ -2,10 +2,19 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{Action, BotTurn, Difficulty, EngineError, Game, MatchView, Seat, Turn};
+use crate::api::{BotTurn, Difficulty, EngineError, Turn};
 use crate::bidel;
 use crate::hokm::{self, GameState};
 use crate::shelem;
+
+/// Which game a match is playing (plan D2): the registry id on the wire and in the menu.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Game {
+    Hokm,
+    Shelem,
+    Bidel,
+}
 
 /// The games the engine can hold (plan D1, D2). Each state machine lives in its own module; this
 /// enum is the one dispatch point, so the command surface, the view and the fixture stay one.
@@ -26,27 +35,13 @@ pub enum AnyState {
 }
 
 /// One action tagged by the game that owns it (plan D1, D2, T3): adjacent-tagged so each game's
-/// own action keeps its `type` tag. T4a–T6a replace the shared wire `Action` payload with the
-/// game's own action type; the tag already refuses a move aimed at another game.
+/// own action keeps its `type` tag. The tag refuses a move aimed at another game.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "game", content = "action", rename_all = "lowercase")]
 pub enum AnyAction {
     Hokm(hokm::Action),
     Shelem(shelem::Action),
     Bidel(bidel::Action),
-}
-
-impl AnyAction {
-    /// T3 keeps the flat wire `Action`; the engine tags it with the live game before dispatch
-    /// (T7 makes the wire itself carry `AnyAction`). A flat action that is not the live game's is
-    /// refused here as `WrongPhase`, exactly as the game would refuse it.
-    pub fn in_game(game: Game, action: Action) -> Result<Self, EngineError> {
-        match game {
-            Game::Hokm => hokm::Action::try_from(action).map(Self::Hokm),
-            Game::Shelem => shelem::Action::try_from(action).map(Self::Shelem),
-            Game::Bidel => bidel::Action::try_from(action).map(Self::Bidel),
-        }
-    }
 }
 
 impl AnyGame {
@@ -66,20 +61,29 @@ impl AnyGame {
         }
     }
 
-    pub fn view(&self, seat: Seat) -> MatchView {
+    /// The protocol counter of the live game: the envelope's `seq`.
+    pub fn seq(&self) -> u32 {
         match self {
-            Self::Hokm(state) => state.legacy_view(seat),
-            Self::Shelem(state) => state.legacy_view(seat),
-            Self::Bidel(state) => state.legacy_view(seat),
+            Self::Hokm(state) => state.seq(),
+            Self::Shelem(state) => state.seq(),
+            Self::Bidel(state) => state.seq(),
         }
     }
 
-    /// The per-game payload for one seat (plan D1, T3): the envelope's `state` field.
-    pub fn state(&self, seat: Seat) -> AnyState {
+    pub fn difficulty(&self) -> Difficulty {
         match self {
-            Self::Hokm(state) => AnyState::Hokm(state.payload(seat)),
-            Self::Shelem(state) => AnyState::Shelem(state.payload(seat)),
-            Self::Bidel(state) => AnyState::Bidel(state.payload(seat)),
+            Self::Hokm(state) => state.difficulty(),
+            Self::Shelem(state) => state.difficulty(),
+            Self::Bidel(state) => state.difficulty(),
+        }
+    }
+
+    /// The per-game payload for the local human (plan D1, D4): the envelope's `state` field.
+    pub fn state(&self) -> AnyState {
+        match self {
+            Self::Hokm(state) => AnyState::Hokm(state.view(crate::hokm::LOCAL)),
+            Self::Shelem(state) => AnyState::Shelem(state.view(crate::shelem::LOCAL)),
+            Self::Bidel(state) => AnyState::Bidel(state.view(crate::bidel::LOCAL)),
         }
     }
 
@@ -103,13 +107,13 @@ impl AnyGame {
     }
 
     /// One bot decision for the seat on turn. Hokm answers from the Hokm state; Shelem answers a
-    /// bid or a pass, a discard and a card from its own state (T10); Bidel answers its pass and its
-    /// card through its own levels (T7). Polling stays the same pure, idempotent read in every game.
-    pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+    /// bid or a pass, a discard and a card from its own state; Bidel answers its pass and its card
+    /// through its own levels. Polling stays the same pure, idempotent read in every game.
+    pub fn bot_turn(&self, level: Difficulty) -> Option<BotTurn> {
         match self {
-            Self::Hokm(state) => state.bot_turn(seat, level),
-            Self::Shelem(state) => state.bot_turn(seat, level),
-            Self::Bidel(state) => state.bot_turn(seat, level),
+            Self::Hokm(state) => state.bot_turn(level),
+            Self::Shelem(state) => state.bot_turn(level),
+            Self::Bidel(state) => state.bot_turn(level),
         }
     }
 }
@@ -117,7 +121,7 @@ impl AnyGame {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::api::Phase;
+    use crate::api::View;
     use crate::core::card::Suit;
 
     #[test]
@@ -126,9 +130,16 @@ mod tests {
         for game in games {
             let state = AnyGame::new(game, Some(7), Difficulty::Normal);
             assert_eq!(state.game(), game);
-            let view = state.view(Seat::South);
-            assert_eq!(view.game, game);
-            assert_eq!(view.seq, 0);
+            assert_eq!(state.seq(), 0);
+            let tag = serde_json::to_value(state.state()).expect("state serialises");
+            assert_eq!(
+                tag.get("game").and_then(|value| value.as_str()),
+                Some(match game {
+                    Game::Hokm => "hokm",
+                    Game::Shelem => "shelem",
+                    Game::Bidel => "bidel",
+                })
+            );
         }
         assert_eq!(games.len(), 3);
     }
@@ -141,7 +152,7 @@ mod tests {
             (Game::Bidel, "bidel"),
         ] {
             let state = AnyGame::new(game, Some(7), Difficulty::Normal);
-            let any = state.state(Seat::South);
+            let any = state.state();
             let json = serde_json::to_value(&any).expect("AnyState serialises");
             let object = json.as_object().expect("a JSON object");
             assert_eq!(
@@ -162,23 +173,39 @@ mod tests {
         }
     }
 
-    fn current_seat(state: &AnyGame) -> Seat {
-        state.view(Seat::South).current
+    fn current_seat(state: &AnyGame) -> crate::core::seat::Seat {
+        match state.state() {
+            AnyState::Hokm(view) => view.current,
+            AnyState::Shelem(view) => view.current,
+            AnyState::Bidel(view) => view.current,
+        }
+    }
+
+    fn is_hand_complete(state: &AnyGame) -> bool {
+        match state.state() {
+            AnyState::Hokm(view) => view.phase == hokm::Phase::HandComplete,
+            AnyState::Shelem(view) => view.phase == shelem::Phase::HandComplete,
+            AnyState::Bidel(view) => view.phase == bidel::Phase::HandComplete,
+        }
+    }
+
+    fn is_match_complete(state: &AnyGame) -> bool {
+        match state.state() {
+            AnyState::Hokm(view) => view.phase == hokm::Phase::MatchComplete,
+            AnyState::Shelem(view) => view.phase == shelem::Phase::MatchComplete,
+            AnyState::Bidel(view) => view.phase == bidel::Phase::MatchComplete,
+        }
     }
 
     /// Plays with the bot policies until the phase asks nobody — a hand or the match is over.
     fn play_to_idle(state: &mut AnyGame) -> u32 {
         let mut steps = 0;
         while state.turn() != Turn::Idle {
-            let seat = current_seat(state);
             let action = state
-                .bot_turn(seat, Difficulty::Normal)
+                .bot_turn(Difficulty::Normal)
                 .expect("the seat on turn owes a decision")
                 .action;
-            let seq = state.view(Seat::South).seq;
-            let game = state.game();
-            let action = AnyAction::in_game(game, action).expect("the live game's action");
-            state.act(seq, action).expect("a legal action");
+            state.act(state.seq(), action).expect("a legal action");
             steps += 1;
             assert!(steps < 1_000, "the hand ends");
         }
@@ -218,22 +245,16 @@ mod tests {
         let mut bidel = AnyGame::new(Game::Bidel, Some(7), Difficulty::Normal);
         assert_eq!(bidel.turn(), Turn::Human);
         assert_eq!(current_seat(&bidel), crate::bidel::LOCAL);
-        let seat = current_seat(&bidel);
-        let action = bidel
-            .bot_turn(seat, Difficulty::Normal)
-            .expect("the pass")
-            .action;
-        let seq = bidel.view(Seat::South).seq;
-        let action = AnyAction::in_game(Game::Bidel, action).expect("a Bidel pass");
+        let action = bidel.bot_turn(Difficulty::Normal).expect("the pass").action;
+        let seq = bidel.seq();
         bidel.act(seq, action).expect("a legal pass");
         assert_eq!(bidel.turn(), Turn::Bot);
 
         for game in [Game::Hokm, Game::Shelem, Game::Bidel] {
             let mut hand = AnyGame::new(game, Some(7), Difficulty::Normal);
             play_to_idle(&mut hand);
-            assert_eq!(
-                hand.view(Seat::South).phase,
-                Phase::HandComplete,
+            assert!(
+                is_hand_complete(&hand),
                 "{game:?}: one hand under the match target ends the hand"
             );
             assert_eq!(
@@ -260,15 +281,18 @@ mod tests {
                 hands += 1;
                 assert!(hands < 40, "{game:?}: the match target is reached");
                 play_to_idle(&mut matched);
-                let view = matched.view(Seat::South);
-                if view.phase == Phase::MatchComplete {
+                if is_match_complete(&matched) {
                     break;
                 }
-                assert_eq!(view.phase, Phase::HandComplete, "{game:?}: hand over");
-                let game = matched.game();
-                let action = AnyAction::in_game(game, Action::BeginNextHand)
-                    .expect("the live game's action");
-                matched.act(view.seq, action).expect("the next hand starts");
+                assert!(is_hand_complete(&matched), "{game:?}: hand over");
+                let action = match matched.game() {
+                    Game::Hokm => AnyAction::Hokm(hokm::Action::BeginNextHand),
+                    Game::Shelem => AnyAction::Shelem(shelem::Action::BeginNextHand),
+                    Game::Bidel => AnyAction::Bidel(bidel::Action::BeginNextHand),
+                };
+                matched
+                    .act(matched.seq(), action)
+                    .expect("the next hand starts");
             }
             assert_eq!(
                 matched.turn(),
@@ -281,12 +305,11 @@ mod tests {
     #[test]
     fn envelope_serialises_turn_and_the_tagged_state_together() {
         let game = AnyGame::new(Game::Hokm, Some(7), Difficulty::Normal);
-        let legacy = game.view(Seat::South);
-        let view = crate::api::View {
-            seq: legacy.seq,
+        let view = View {
+            seq: game.seq(),
             turn: game.turn(),
-            difficulty: legacy.difficulty,
-            state: game.state(Seat::South),
+            difficulty: game.difficulty(),
+            state: game.state(),
         };
         let json = serde_json::to_value(&view).expect("envelope serialises");
         assert_eq!(
@@ -323,29 +346,31 @@ mod tests {
             serde_json::to_string(&bidel).expect("AnyAction serialises"),
             r#"{"game":"bidel","action":{"type":"pass_cards","cards":[{"rank":"2","suit":"clubs"},{"rank":"3","suit":"clubs"},{"rank":"4","suit":"clubs"}]}}"#
         );
-        assert_eq!(
-            AnyAction::in_game(Game::Bidel, Action::CallTrump { suit: Suit::Hearts }),
-            Err(EngineError::WrongPhase),
-            "another game's flat action is not a Bidel action"
+        assert!(
+            serde_json::from_str::<AnyAction>(
+                r#"{"game":"hokm","action":{"type":"bid","amount":105}}"#
+            )
+            .is_err(),
+            "an action whose payload belongs to another game is refused on the wire"
         );
     }
 
     #[test]
     fn an_action_tagged_for_another_game_is_refused_without_mutating() {
         let mut state = AnyGame::new(Game::Hokm, Some(7), Difficulty::Normal);
-        let before = state.view(Seat::South);
+        let before = state.state();
         assert_eq!(
-            state.act(before.seq, AnyAction::Shelem(shelem::Action::Pass)),
+            state.act(state.seq(), AnyAction::Shelem(shelem::Action::Pass)),
             Err(EngineError::WrongPhase)
         );
         assert_eq!(
-            state.view(Seat::South),
+            state.state(),
             before,
             "a refused action leaves the state untouched"
         );
         assert_eq!(
             state.act(
-                before.seq,
+                state.seq(),
                 AnyAction::Hokm(hokm::Action::CallTrump { suit: Suit::Hearts }),
             ),
             Ok(())

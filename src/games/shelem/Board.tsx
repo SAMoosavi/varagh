@@ -5,29 +5,29 @@ import { HandRail } from '../../components/HandRail'
 import { Seats } from '../../components/Seats'
 import type { SeatPosition, SeatView } from '../../components/Seat'
 import { TrickArea } from '../../components/TrickArea'
-import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import { LOCAL, NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import { t } from '../../i18n'
 import { formatNumber, formatScore } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
-import type { MatchView } from '../../ipc/types'
-import type { BoardProps } from '../registry'
+import type { View } from '../../ipc/types'
+import type { BoardProps, ShelemState } from '../registry'
 import { AuctionPanel } from './AuctionPanel'
 import { DiscardPanel } from './DiscardPanel'
 import { Summary } from './Summary'
 
 /** The seats on a Shelem table: two teams, no hâkem, and the declarer is named in the header. */
-const seatsOf = (view: MatchView): Record<SeatPosition, SeatView> => {
-  const onTurn = view.phase === 'auction' || view.phase === 'discard' || view.phase === 'playing'
+const seatsOf = (state: ShelemState): Record<SeatPosition, SeatView> => {
+  const onTurn = state.phase === 'auction' || state.phase === 'discard' || state.phase === 'playing'
   const seat = (side: SeatPosition): SeatView => {
-    const turn = onTurn && view.current === side
+    const turn = onTurn && state.current === side
     return {
       side,
       name: t(NAME_OF[side]),
-      tricks: ofTeam(view.tricks_won, TEAM_OF[side]),
+      tricks: ofTeam(state.tricks_won, TEAM_OF[side]),
       // The turn ring is the only directional cue and it mirrors with the board (design brief).
       active: turn,
       mark: false,
-      marker: turn && side === view.you ? t('seat.yourTurn') : '',
+      marker: turn && side === LOCAL ? t('seat.yourTurn') : '',
       own: TEAM_OF[side] === TEAM_OF.south,
     }
   }
@@ -40,13 +40,20 @@ const seatsOf = (view: MatchView): Record<SeatPosition, SeatView> => {
   }
 }
 
-export function Board({ match, view, pauseRef }: BoardProps) {
+interface ShelemBoardProps {
+  match: BoardProps['match']
+  view: View
+  state: ShelemState
+  pauseRef: BoardProps['pauseRef']
+}
+
+function ShelemBoard({ match, view, state, pauseRef }: ShelemBoardProps) {
   const locale = useLocale()
 
   // The exchange's selection (AC-4, AC-16): four of sixteen for the widow, held here because the
   // hand shows it and the panel counts it. The hand number is the selection's owner, so a new
   // exchange starts empty without an effect resetting it.
-  const exchange = view.phase === 'discard' ? view.hand_no : null
+  const exchange = state.phase === 'discard' ? state.hand_no : null
   const [choice, setChoice] = useState<{ hand: number | null; cards: Card[] }>({
     hand: null,
     cards: [],
@@ -56,23 +63,23 @@ export function Board({ match, view, pauseRef }: BoardProps) {
   // AC-40: the auction panel takes focus in on every turn, so it has to hand it on when it closes.
   // Entering the exchange otherwise leaves focus on <body>, and a keyboard player has to Tab the
   // whole board to reach the sixteen cards.
-  const phase = view.phase
-  const current = view.current
+  const phase = state.phase
+  const current = state.current
   const focusedPhase = useRef<typeof phase>(phase)
   useEffect(() => {
     const previous = focusedPhase.current
     focusedPhase.current = phase
-    if (previous === 'discard' || phase !== 'discard' || current !== view.you) return
+    if (previous === 'discard' || phase !== 'discard' || current !== LOCAL) return
     document.querySelector<HTMLButtonElement>('[data-testid="hand-rail"] .card-button')?.focus()
   }, [phase, current, view])
 
-  const myTeam = TEAM_OF[view.you]
+  const myTeam = TEAM_OF[LOCAL]
   // AC-24: the contract is on the header for the whole hand — declarer, bid and both teams' running
   // tricks — beside the match score, never instead of it.
-  const contractAuction = view.auction
-  const declarer = contractAuction?.declarer ?? null
+  const contractAuction = state.auction
+  const declarer = contractAuction.declarer
   const contract =
-    declarer === null || contractAuction?.high == null ? null : (
+    declarer === null || contractAuction.high == null ? null : (
       <span className="header__contract" data-testid="contract-line">
         <span>{t(NAME_OF[declarer])}</span>
         <span>
@@ -83,26 +90,26 @@ export function Board({ match, view, pauseRef }: BoardProps) {
           {t('summary.tricks')}{' '}
           <span dir="ltr">
             {formatScore(
-              ofTeam(view.tricks_won, myTeam),
-              ofTeam(view.tricks_won, otherTeam(myTeam)),
+              ofTeam(state.tricks_won, myTeam),
+              ofTeam(state.tricks_won, otherTeam(myTeam)),
               locale,
             )}
           </span>
         </span>
       </span>
     )
-  const summary = view.phase === 'hand_complete' ? view.last_hand : null
+  const summary = state.phase === 'hand_complete' ? state.last_hand : null
   // The hand ends as soon as one team takes seven tricks, so the loser may still hold cards: they
   // are not playable and must not sit under the summary as a lone dimmed face.
-  const cards = view.phase === 'hand_complete' ? [] : view.your_hand
+  const cards = state.phase === 'hand_complete' ? [] : state.your_hand
 
   // No pill under the hand summary. Shelem says out loud that trump is not set until the declarer
   // leads (AC-18), with a shape as well as the words.
   const trump =
-    view.phase === 'hand_complete' ? null : view.trump !== null ? (
+    state.phase === 'hand_complete' ? null : state.trump !== null ? (
       <p className="trump-pill" data-testid="trump-pill">
-        <SuitGlyph suit={view.trump} size={16} />
-        <span>{t(`suit.${view.trump}`)}</span>
+        <SuitGlyph suit={state.trump} size={16} />
+        <span>{t(`suit.${state.trump}`)}</span>
       </p>
     ) : (
       <p className="trump-pill trump-pill--unset" data-testid="trump-pill">
@@ -112,15 +119,15 @@ export function Board({ match, view, pauseRef }: BoardProps) {
     )
 
   const auction =
-    view.phase === 'auction' ? (
+    state.phase === 'auction' ? (
       <AuctionPanel
         view={view}
-        onBid={(amount) => match.act({ type: 'bid', amount })}
-        onPass={() => match.act({ type: 'pass' })}
+        onBid={(amount) => match.act({ game: 'shelem', action: { type: 'bid', amount } })}
+        onPass={() => match.act({ game: 'shelem', action: { type: 'pass' } })}
       />
     ) : null
 
-  const discarding = view.phase === 'discard' && view.current === view.you
+  const discarding = state.phase === 'discard' && state.current === LOCAL
   const toggle = (card: Card): void =>
     setChoice((previous) => {
       const cards = previous.hand === exchange ? previous.cards : []
@@ -139,7 +146,10 @@ export function Board({ match, view, pauseRef }: BoardProps) {
         if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
           return
         }
-        match.act({ type: 'discard', cards: [first, second, third, fourth] })
+        match.act({
+          game: 'shelem',
+          action: { type: 'discard', cards: [first, second, third, fourth] },
+        })
       }}
     />
   ) : null
@@ -158,7 +168,7 @@ export function Board({ match, view, pauseRef }: BoardProps) {
           type="button"
           className="hand-panel__action"
           data-testid="begin-next-hand"
-          onClick={() => match.act({ type: 'begin_next_hand' })}
+          onClick={() => match.act({ game: 'shelem', action: { type: 'begin_next_hand' } })}
         >
           {t('summary.next')}
         </button>
@@ -174,11 +184,11 @@ export function Board({ match, view, pauseRef }: BoardProps) {
 
   // The held trick wins over the live one: for the 740 ms hold after the fourth card the engine has already
   // cleared `trick`, so the board shows the finished frame (and the winner outline) instead.
-  const shown = match.hold ?? view.trick
+  const shown = match.hold ?? state.trick
   const trick = shown === null ? [] : shown.plays.map(([seat, card]) => ({ seat, card }))
   const winner = match.hold === null ? null : match.hold.winner
 
-  const seats = seatsOf(view)
+  const seats = seatsOf(state)
   const seatViews = [seats.north, seats.west, seats.east, seats.south]
 
   return (
@@ -186,15 +196,15 @@ export function Board({ match, view, pauseRef }: BoardProps) {
       title={
         <span className="header__stack">
           <span className="header__line">
-            {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+            {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(state.hand_no, locale)}`}
           </span>
           {contract}
         </span>
       }
       inert={match.paused}
       score={{
-        yourTeam: ofTeam(view.scores, myTeam),
-        theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
+        yourTeam: ofTeam(state.scores, myTeam),
+        theirTeam: ofTeam(state.scores, otherTeam(myTeam)),
       }}
       back={
         <button
@@ -208,8 +218,8 @@ export function Board({ match, view, pauseRef }: BoardProps) {
         </button>
       }
       seq={view.seq}
-      phase={view.phase}
-      game={view.game}
+      phase={state.phase}
+      game={view.state.game}
     >
       <Seats
         seats={seatViews}
@@ -221,10 +231,11 @@ export function Board({ match, view, pauseRef }: BoardProps) {
             <HandRail
               hand={{
                 cards,
-                legal: view.legal,
-                onPlay: (card: Card) => match.act({ type: 'play_card', card }),
+                legal: state.legal,
+                onPlay: (card: Card) =>
+                  match.act({ game: 'shelem', action: { type: 'play_card', card } }),
                 // Only a live trick dims an unplayable card; the trump call must stay fully legible.
-                dimUnplayable: view.phase === 'playing',
+                dimUnplayable: state.phase === 'playing',
                 select: discarding ? { chosen, onToggle: toggle } : undefined,
               }}
             />
@@ -233,4 +244,10 @@ export function Board({ match, view, pauseRef }: BoardProps) {
       />
     </Frame>
   )
+}
+
+export function Board({ match, view, pauseRef }: BoardProps) {
+  return view.state.game === 'shelem' ? (
+    <ShelemBoard match={match} view={view} state={view.state} pauseRef={pauseRef} />
+  ) : null
 }

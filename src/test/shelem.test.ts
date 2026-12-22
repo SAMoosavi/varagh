@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import type { HandSummary, ShelemHand } from '../ipc/types'
+import type { ShelemHand, ShelemHandSummary } from '../games/registry'
 
 // The panel reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
@@ -22,25 +22,22 @@ const contract: ShelemHand = {
   slam: false,
 }
 
-const made: HandSummary = {
+const made: ShelemHandSummary = {
   hand_no: 3,
   tricks: [8, 5],
   points: [105, 60],
-  kot: null,
-  next_hakem: null,
   next_dealer: 'east',
   shelem: contract,
-  bidel: null,
 }
 
-const failed: HandSummary = {
+const failed: ShelemHandSummary = {
   ...made,
   tricks: [6, 7],
   points: [0, 85],
   shelem: { ...contract, bid: 150, card_points: [50, 50], trick_points: [30, 35], made: false },
 }
 
-const render = (hand: HandSummary): { markup: string; rows: number[][] } => {
+const render = (hand: ShelemHandSummary): { markup: string; rows: number[][] } => {
   const markup = renderToStaticMarkup(createElement(Summary, { hand, myTeam: 'a' }))
   const rows = [...markup.matchAll(/<dd[^>]*>([^<]*)<\/dd>/g)].map((match) =>
     (match[1] ?? '')
@@ -67,7 +64,7 @@ describe('the Shelem hand summary (AC-25)', () => {
   it('adds up on screen: card points plus 5 a trick are the hand score the scoreboard gained', () => {
     for (const hand of [made, failed]) {
       const { rows } = render(hand)
-      const shelem = hand.shelem!
+      const shelem = hand.shelem
       const [tricks, cards, trickPoints, score] = rows as [number[], number[], number[], number[]]
       // The two halves are checkable by a player: five a trick, and 100 card points in the deck.
       expect(trickPoints).toEqual(tricks.map((count) => count * 5))
@@ -92,7 +89,7 @@ describe('the Shelem hand summary (AC-25)', () => {
   })
 
   it('names a slam instead of leaving 330 unexplained', () => {
-    const slam: HandSummary = {
+    const slam: ShelemHandSummary = {
       ...made,
       tricks: [13, 0],
       points: [330, 0],

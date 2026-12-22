@@ -7,10 +7,10 @@
 use serde::Serialize;
 
 use crate::api::Difficulty;
-use crate::api::TrickView;
 use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
 use crate::core::trick::PlayedCard;
+use crate::core::trick::TrickView;
 use crate::rng::Rng;
 
 /// Everything a Hokm policy may see: its own hand plus public information (plan D3, AC-31).

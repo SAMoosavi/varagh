@@ -10,8 +10,8 @@ pub mod state;
 pub mod view;
 
 pub(crate) use state::AUCTION_MIN;
-pub use state::{Action, GameState};
-pub use view::{AuctionView, Bid, ShelemHand, View};
+pub use state::{Action, GameState, Phase};
+pub use view::{AuctionView, Bid, HandSummary, ShelemHand, View};
 
 use crate::core::seat::Seat;
 

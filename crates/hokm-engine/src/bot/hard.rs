@@ -13,7 +13,7 @@ use super::{
     suit_lengths, wins_with, Sight,
 };
 
-/// `voids[seat][suit]`: that seat discarded when `suit` was led, so it cannot follow it.
+/// `voids[seat][suit]`: that seat played off-suit when `suit` was led, so it cannot follow it.
 pub(crate) type Voids = [[bool; 4]; 4];
 
 /// The counting policy: hard's sample-free half. `search::Hard` uses it for the trump call and as
@@ -141,7 +141,7 @@ fn ruffable<O: Sight + ?Sized>(obs: &O, voids: &Voids, unseen: u8, suit: Suit) -
             .any(|seat| voids[seat as usize][suit as usize])
 }
 
-/// `voids[seat][suit]` from the public history: a seat that discarded off-suit could not follow.
+/// `voids[seat][suit]` from the public history: a seat that played off-suit could not follow.
 pub(crate) fn voids<O: Sight + ?Sized>(obs: &O) -> Voids {
     let mut voids = [[false; 4]; 4];
     for trick in obs.played().chunks(4) {

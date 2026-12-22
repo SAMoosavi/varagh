@@ -590,8 +590,8 @@ test('a Shelem match runs from deal to match end on the keyboard alone, pause in
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ type: 'view' }),
       })
-      const body = (await response.json()) as { view: { current: string } }
-      return body.view.current
+      const body = (await response.json()) as { view: { state: { current: string } } }
+      return body.view.state.current
     })
 
   let bid = false

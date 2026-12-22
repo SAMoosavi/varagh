@@ -5,15 +5,26 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{
-    BotTurn, CompletedTrick, Difficulty, Game, HandSummary, MatchView, Phase, TrickView, Turn,
-};
+use crate::api::{BotTurn, Difficulty, Turn};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
-use crate::core::trick::legal_cards;
+use crate::core::trick::{legal_cards, CompletedTrick, TrickView};
+use crate::games::AnyAction;
 use crate::hokm::bot::Observation;
-use crate::hokm::state::{Action, GameState};
+use crate::hokm::scoring::Kot;
+use crate::hokm::state::{Action, GameState, Phase};
 use crate::rng::Rng;
+
+/// One Hokm hand's public result (AC-19, AC-20): two team totals and the kot when one was scored.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HandSummary {
+    pub hand_no: u16,
+    pub tricks: [u8; 2],
+    pub points: [u16; 2],
+    pub kot: Option<Kot>,
+    pub next_hakem: Seat,
+    pub next_dealer: Seat,
+}
 
 /// Hokm's own board state (plan D1, T3): the envelope carries this as `state`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -38,7 +49,7 @@ pub struct View {
 
 impl GameState {
     /// The game's own fields for one seat, with the envelope's `seq`/`difficulty`/`turn` left out.
-    pub fn payload(&self, seat: Seat) -> View {
+    pub fn view(&self, seat: Seat) -> View {
         View {
             phase: self.phase,
             target: u16::from(self.target),
@@ -63,46 +74,6 @@ impl GameState {
         }
     }
 
-    /// The flat wire view, derived from the payload so the shipped fixture stays byte-identical.
-    pub fn legacy_view(&self, seat: Seat) -> MatchView {
-        let state = self.payload(seat);
-        MatchView {
-            seq: self.seq,
-            phase: state.phase,
-            game: Game::Hokm,
-            you: seat,
-            difficulty: self.difficulty,
-            target: state.target,
-            scores: state.scores,
-            hand_no: state.hand_no,
-            hakem: Some(state.hakem),
-            dealer: state.dealer,
-            trump: state.trump,
-            current: state.current,
-            trick: state.trick,
-            last_trick: state.last_trick,
-            your_hand: state.your_hand,
-            legal: state.legal,
-            hand_counts: state.hand_counts,
-            tricks_won: state.tricks_won,
-            last_hand: state.last_hand,
-            auction: None,
-            winner: state.winner,
-            bidel_winner: None,
-            // Hokm keeps two team scores; `penalties` is Bidel's four-seat column (plan D2).
-            penalties: [0; 4],
-            // Hokm has no heart-breaking and no first-trick ban; both are Bidel's (AC-7, AC-8).
-            hearts_broken: false,
-            first_trick: false,
-            // Hokm has no exchange, so there is no pass direction (plan D2).
-            pass_direction: None,
-        }
-    }
-
-    pub fn view(&self, seat: Seat) -> MatchView {
-        self.legacy_view(seat)
-    }
-
     /// Who owes the next decision (plan D1): the game derives it from its own phase and seat.
     pub fn turn(&self) -> Turn {
         match self.phase {
@@ -113,11 +84,7 @@ impl GameState {
                     Turn::Bot
                 }
             }
-            Phase::Auction
-            | Phase::Passing
-            | Phase::Discard
-            | Phase::HandComplete
-            | Phase::MatchComplete => Turn::Idle,
+            Phase::HandComplete | Phase::MatchComplete => Turn::Idle,
         }
     }
 
@@ -136,27 +103,26 @@ impl GameState {
 
     /// One bot decision for the seat on turn (plan D5, AC-25): the derived RNG and the policy map
     /// make polling pure and repeatable.
-    pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
-        let view = self.view(seat);
-        if view.current != seat {
-            return None;
-        }
+    pub fn bot_turn(&self, level: Difficulty) -> Option<BotTurn> {
+        let seat = self.current;
         let observation = self.observe(seat);
         let policy = crate::hokm::bot::for_level(level);
-        let mut rng = Rng::derive(self.seed, view.seq, seat);
-        let action = match view.phase {
+        let mut rng = Rng::derive(self.seed, self.seq, seat);
+        let action = match self.phase {
             Phase::TrumpCall => Action::CallTrump {
                 suit: policy.call_trump(&observation, &mut rng),
             },
-            Phase::Playing => Action::PlayCard {
-                card: policy.choose(&observation, &view.legal, &mut rng),
-            },
+            Phase::Playing => {
+                let legal = legal_cards(self.hand(seat), self.trick.led_suit());
+                Action::PlayCard {
+                    card: policy.choose(&observation, &legal, &mut rng),
+                }
+            }
             _ => return None,
         };
         Some(BotTurn {
-            seat,
-            action: action.into(),
-            think_ms: crate::api::think_ms(self.seed, view.seq, seat),
+            action: AnyAction::Hokm(action),
+            think_ms: crate::bot::think_ms(self.seed, self.seq, seat),
             level,
         })
     }

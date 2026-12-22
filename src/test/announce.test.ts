@@ -1,5 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { MatchView } from '../ipc/types'
+import type { Seat } from '../game/ring'
+import type {
+  AnyState,
+  AuctionView,
+  BidelHandSummary,
+  BidelState,
+  HokmHandSummary,
+  HokmState,
+  ShelemHandSummary,
+  ShelemState,
+} from '../games/registry'
+import type { View } from '../ipc/types'
 
 // announce.ts reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
@@ -8,12 +19,16 @@ const { announcementOf: bidelAnnouncementOf } = await import('../games/bidel/ann
 const { announcementOf: hokmAnnouncementOf } = await import('../games/hokm/announce')
 const { announcementOf: shelemAnnouncementOf } = await import('../games/shelem/announce')
 
-const view = (over: Partial<MatchView> = {}): MatchView => ({
+const envelope = (state: AnyState): View => ({
   seq: 1,
-  phase: 'playing',
-  game: 'hokm',
-  you: 'south',
+  turn: 'idle',
   difficulty: 'easy',
+  state,
+})
+
+const hokmState = (over: Partial<HokmState> = {}): HokmState & { game: 'hokm' } => ({
+  game: 'hokm',
+  phase: 'playing',
   target: 7,
   scores: [0, 0],
   hand_no: 1,
@@ -28,32 +43,44 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   hand_counts: [13, 13, 13, 13],
   tricks_won: [0, 0],
   last_hand: null,
-  auction: null,
   winner: null,
-  bidel_winner: null,
-  penalties: [0, 0, 0, 0],
-  hearts_broken: false,
-  first_trick: false,
-  pass_direction: null,
   ...over,
 })
 
+const view = (over: Partial<HokmState> = {}): View => envelope(hokmState(over))
+
+const AUCTION: AuctionView = {
+  high: null,
+  bids: [null, null, null, null],
+  passed: [false, false, false, false],
+  legal_bids: [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165],
+  may_pass: true,
+  declarer: null,
+}
+
 /** A Shelem view: an auction exists from the deal, and trump is unset until the first lead (A8). */
-const shelem = (over: Partial<MatchView> = {}): MatchView =>
-  view({
-    game: 'shelem',
-    hakem: null,
-    trump: null,
-    auction: {
-      high: null,
-      bids: [null, null, null, null],
-      passed: [false, false, false, false],
-      legal_bids: [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165],
-      may_pass: true,
-      declarer: null,
-    },
-    ...over,
-  })
+const shelemState = (over: Partial<ShelemState> = {}): ShelemState & { game: 'shelem' } => ({
+  game: 'shelem',
+  phase: 'playing',
+  target: 1200,
+  scores: [0, 0],
+  hand_no: 1,
+  dealer: 'south',
+  trump: null,
+  current: 'south',
+  trick: null,
+  last_trick: null,
+  your_hand: [],
+  legal: [],
+  hand_counts: [13, 13, 13, 13],
+  tricks_won: [0, 0],
+  last_hand: null,
+  auction: AUCTION,
+  winner: null,
+  ...over,
+})
+
+const shelem = (over: Partial<ShelemState> = {}): View => envelope(shelemState(over))
 
 describe('live announcements (AC-48)', () => {
   it('says the trump once, in the current language', () => {
@@ -86,15 +113,13 @@ describe('live announcements (AC-48)', () => {
   })
 
   it('reports the hand and the score, then the match result', () => {
-    const hand = {
+    const hand: HokmHandSummary = {
       hand_no: 1,
-      tricks: [7, 5] as [number, number],
-      points: [1, 0] as [number, number],
+      tricks: [7, 5],
+      points: [1, 0],
       kot: null,
-      next_hakem: 'south' as const,
-      next_dealer: 'south' as const,
-      shelem: null,
-      bidel: null,
+      next_hakem: 'south',
+      next_dealer: 'south',
     }
     const ended = view({ phase: 'hand_complete', last_hand: hand, scores: [1, 0] })
     expect(hokmAnnouncementOf(view(), ended, 'en')).toBe(
@@ -109,22 +134,19 @@ describe('live announcements (AC-48)', () => {
   })
 
   it("reports a Shelem contract's result, not its tricks (AC-41)", () => {
-    const hand = (over: Partial<NonNullable<MatchView['last_hand']>> = {}) => ({
+    const hand = (over: Partial<ShelemHandSummary> = {}): ShelemHandSummary => ({
       hand_no: 1,
-      tricks: [8, 5] as [number, number],
-      points: [105, 60] as [number, number],
-      kot: null,
-      next_hakem: null,
-      next_dealer: 'east' as const,
+      tricks: [8, 5],
+      points: [105, 60],
+      next_dealer: 'east',
       shelem: {
-        declarer: 'south' as const,
+        declarer: 'south',
         bid: 100,
-        card_points: [65, 35] as [number, number],
-        trick_points: [40, 25] as [number, number],
+        card_points: [65, 35],
+        trick_points: [40, 25],
         made: true,
         slam: false,
       },
-      bidel: null,
       ...over,
     })
     const before = shelem({ phase: 'playing' })
@@ -137,7 +159,7 @@ describe('live announcements (AC-48)', () => {
       phase: 'hand_complete',
       last_hand: hand({
         points: [0, 85],
-        shelem: { ...hand().shelem!, bid: 150, made: false },
+        shelem: { ...hand().shelem, bid: 150, made: false },
       }),
       scores: [0, 85],
     })
@@ -147,7 +169,7 @@ describe('live announcements (AC-48)', () => {
 
     const slam = shelem({
       phase: 'hand_complete',
-      last_hand: hand({ tricks: [13, 0], points: [330, 0], shelem: { ...hand().shelem!, slam: true } }),
+      last_hand: hand({ tricks: [13, 0], points: [330, 0], shelem: { ...hand().shelem, slam: true } }),
       scores: [330, 0],
     })
     expect(shelemAnnouncementOf(before, slam, 'en')).toBe(
@@ -183,15 +205,13 @@ describe('live announcements (AC-48)', () => {
     expect(hokmAnnouncementOf(before, after, 'en')).toBe('Trump is Hearts.')
 
     // The hand ended on the trick just played: the summary is the news, not that trick.
-    const hand = {
+    const hand: HokmHandSummary = {
       hand_no: 1,
-      tricks: [7, 5] as [number, number],
-      points: [1, 0] as [number, number],
+      tricks: [7, 5],
+      points: [1, 0],
       kot: null,
-      next_hakem: 'south' as const,
-      next_dealer: 'south' as const,
-      shelem: null,
-      bidel: null,
+      next_hakem: 'south',
+      next_dealer: 'south',
     }
     const played = view({ trick: { led_by: 'south', led_suit: 'clubs', plays: [] } })
     const ended = view({ phase: 'hand_complete', last_hand: hand, trick: null })
@@ -199,8 +219,7 @@ describe('live announcements (AC-48)', () => {
   })
 
   it('announces the auction in words a player can act on (AC-41)', () => {
-    const auction = shelem().auction
-    if (auction === null) throw new Error('the helper has an auction')
+    const auction = shelemState().auction
 
     // Our turn, with the bids the engine offered, and the forced opening said out loud.
     const before = shelem({ current: 'east' })
@@ -257,17 +276,31 @@ describe('live announcements (AC-48)', () => {
 })
 
 describe('Bidel announcements (AC-10, AC-11, AC-13)', () => {
-  const bidel = (over: Partial<MatchView> = {}): MatchView =>
-    view({ game: 'bidel', hakem: null, trump: null, target: 100, ...over })
-
-  const hand = (penalty: [number, number, number, number], moon: MatchView['you'] | null) => ({
+  const bidelState = (over: Partial<BidelState> = {}): BidelState & { game: 'bidel' } => ({
+    game: 'bidel',
+    phase: 'playing',
+    target: 100,
     hand_no: 1,
-    tricks: [0, 0] as [number, number],
-    points: [0, 0] as [number, number],
-    kot: null,
-    next_hakem: null,
-    next_dealer: 'east' as const,
-    shelem: null,
+    dealer: 'south',
+    current: 'south',
+    trick: null,
+    last_trick: null,
+    your_hand: [],
+    legal: [],
+    hand_counts: [13, 13, 13, 13],
+    last_hand: null,
+    penalties: [0, 0, 0, 0],
+    bidel_winner: null,
+    hearts_broken: false,
+    first_trick: false,
+    pass_direction: null,
+    ...over,
+  })
+  const bidel = (over: Partial<BidelState> = {}): View => envelope(bidelState(over))
+
+  const hand = (penalty: [number, number, number, number], moon: Seat | null): BidelHandSummary => ({
+    hand_no: 1,
+    next_dealer: 'east',
     bidel: { penalty, moon },
   })
 

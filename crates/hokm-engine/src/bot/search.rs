@@ -4,7 +4,7 @@
 //! 54% the contract asks for. What is left is not another heuristic but information: at a
 //! trick-taking table 39 of the 52 cards are unseen, and the choice that matters is which of them *could* beat
 //! us. So each legal card is scored by playing the hand out on a handful of deals that are
-//! consistent with everything public (hand sizes, out-of-suit discards), all four seats following
+//! consistent with everything public (hand sizes, off-suit plays), all four seats following
 //! the counting policy, and counting the tricks our team takes.
 //!
 //! Determinism is not optional (AC-28): the samples come from the RNG derived from

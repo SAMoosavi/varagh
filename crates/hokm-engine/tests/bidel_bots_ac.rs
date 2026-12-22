@@ -3,9 +3,10 @@
 
 use std::process::Command;
 
-use hokm_engine::api::{Difficulty, Phase};
-use hokm_engine::bidel::{Action, GameState};
+use hokm_engine::api::Difficulty;
+use hokm_engine::bidel::{GameState, Phase};
 use hokm_engine::core::seat::Seat;
+use hokm_engine::games::AnyAction;
 
 const LEVELS: [Difficulty; 3] = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard];
 
@@ -28,13 +29,14 @@ fn play_hand(seed: u64, level: Difficulty) -> (u64, u32) {
         if matches!(view.phase, Phase::HandComplete | Phase::MatchComplete) {
             break;
         }
-        let seat = view.current;
         // A seat on turn in a decision phase always has a decision: anything else is a stall.
-        let Some(turn) = state.bot_turn(seat, level) else {
+        let Some(turn) = state.bot_turn(level) else {
             return (refused + 1, decisions);
         };
-        let action = Action::try_from(turn.action).expect("a Bidel bot returns a Bidel action");
-        if state.act(view.seq, action).is_err() {
+        let AnyAction::Bidel(action) = turn.action else {
+            panic!("a Bidel bot returns a Bidel action");
+        };
+        if state.act(state.seq(), action).is_err() {
             refused += 1;
         }
         decisions += 1;

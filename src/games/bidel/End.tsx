@@ -1,29 +1,23 @@
 import { HandSummaryPanel } from './Summary'
-import { NAME_OF } from '../../game/ring'
+import { LOCAL, NAME_OF } from '../../game/ring'
 import { t } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
-import type { MatchView } from '../../ipc/types'
+import type { GameEndProps } from '../registry'
 import { SEAT_ORDER } from './seats'
 
-export interface MatchEndProps {
-  view: MatchView
-  /** AC-48: the final-result sentence, spoken from this surface's status region. */
-  announcement?: string | undefined
-  onReplay: () => void
-  onMenu: () => void
-}
-
 /** Bidel's end screen: winner by seat, four totals, the last hand, and the two ways out (AC-13). */
-export function MatchEnd({ view, announcement = '', onReplay, onMenu }: MatchEndProps) {
+export function MatchEnd({ view, announcement = '', onReplay, onMenu }: GameEndProps) {
   const locale = useLocale()
-  const hand = view.last_hand
+  const state = view.state
+  if (state.game !== 'bidel') return null
+  const hand = state.last_hand
   // Bidel names a seat, never a team: `bidel_winner === null` at `match_complete` is a draw (AC-13).
-  const won = view.bidel_winner === view.you
+  const won = state.bidel_winner === LOCAL
   const verdict =
-    view.bidel_winner === null
+    state.bidel_winner === null
       ? t('matchend.drawn')
-      : t('matchend.bidelWon').replace('{name}', t(NAME_OF[view.bidel_winner]))
+      : t('matchend.bidelWon').replace('{name}', t(NAME_OF[state.bidel_winner]))
 
   return (
     <main className="match-end" data-testid="match-end">
@@ -43,7 +37,7 @@ export function MatchEnd({ view, announcement = '', onReplay, onMenu }: MatchEnd
             <div className="hand-summary__row" key={seat}>
               <dt className="hand-summary__label">{t(NAME_OF[seat])}</dt>
               <dd className="hand-summary__value" dir="ltr">
-                {formatNumber(view.penalties[index] ?? 0, locale)}
+                {formatNumber(state.penalties[index] ?? 0, locale)}
               </dd>
             </div>
           ))}

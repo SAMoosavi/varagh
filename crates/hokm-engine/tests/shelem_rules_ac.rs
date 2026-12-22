@@ -1,14 +1,17 @@
 //! Shelem rule tests named by acceptance criterion (plan D9, T2): AC-5 (deal), AC-8…AC-13 (the
 //! auction, including the forced opening bid), over the real `Engine` the app talks to.
 
-use hokm_engine::api::{Action, Bid, Difficulty, Engine, EngineError, MatchView, Phase, Request};
+use hokm_engine::api::{Difficulty, Engine, EngineError, Request};
 use hokm_engine::core::seat::Seat;
+use hokm_engine::games::{AnyAction, AnyState, Game};
+use hokm_engine::shelem::{Action, AuctionView, Bid, HandSummary, Phase, View};
 
 /// The engine plus its latest view: the auction's actor is always the engine's current seat, so a
 /// test only says what that seat does (plan D2).
 struct Table {
     engine: Engine,
-    view: MatchView,
+    seq: u32,
+    view: View,
 }
 
 impl Table {
@@ -16,37 +19,47 @@ impl Table {
         let mut engine = Engine::default();
         let view = engine
             .handle(Request::StartMatch {
-                game: hokm_engine::api::Game::Shelem,
+                game: Game::Shelem,
                 seed: Some(seed),
                 difficulty: Difficulty::Normal,
             })
             .expect("a Shelem match starts")
             .view;
-        Self { engine, view }
+        let seq = view.seq;
+        let state = match view.state {
+            AnyState::Shelem(state) => state,
+            other => panic!("expected a Shelem state, got {other:?}"),
+        };
+        Self {
+            engine,
+            seq,
+            view: state,
+        }
     }
 
-    fn act(&mut self, action: Action) -> Result<MatchView, EngineError> {
+    fn act(&mut self, action: Action) -> Result<View, EngineError> {
         let response = self.engine.handle(Request::Act {
-            seq: self.view.seq,
-            action,
+            seq: self.seq,
+            action: AnyAction::Shelem(action),
         })?;
-        self.view = response.view.clone();
-        Ok(response.view)
+        self.seq = response.view.seq;
+        self.view = match response.view.state {
+            AnyState::Shelem(view) => view,
+            other => panic!("expected a Shelem state, got {other:?}"),
+        };
+        Ok(self.view.clone())
     }
 
-    fn bid(&mut self, amount: u16) -> Result<MatchView, EngineError> {
+    fn bid(&mut self, amount: u16) -> Result<View, EngineError> {
         self.act(Action::Bid { amount })
     }
 
-    fn pass(&mut self) -> Result<MatchView, EngineError> {
+    fn pass(&mut self) -> Result<View, EngineError> {
         self.act(Action::Pass)
     }
 
-    fn auction(&self) -> &hokm_engine::api::AuctionView {
-        self.view
-            .auction
-            .as_ref()
-            .expect("Shelem always has an auction")
+    fn auction(&self) -> &AuctionView {
+        &self.view.auction
     }
 }
 
@@ -289,7 +302,7 @@ fn close_auction(table: &mut Table) {
     }
 }
 
-fn act_for_any_seat(table: &mut Table) -> Result<MatchView, EngineError> {
+fn act_for_any_seat(table: &mut Table) -> Result<View, EngineError> {
     if table.view.current == Seat::South {
         if table.view.phase == Phase::Discard {
             let cards = table.view.legal[..4]
@@ -303,7 +316,10 @@ fn act_for_any_seat(table: &mut Table) -> Result<MatchView, EngineError> {
     }
     let response = table.engine.handle(Request::BotTurn)?;
     let bot = response.bot.expect("a bot turn on a bot seat");
-    table.act(bot.action)
+    let AnyAction::Shelem(action) = bot.action else {
+        panic!("a Shelem bot returns a Shelem action");
+    };
+    table.act(action)
 }
 
 #[test]
@@ -359,8 +375,8 @@ fn ac16_a_discard_must_be_four_distinct_held_cards() {
 
     // The wire cannot carry 3 or 5 cards at all (plan D2, AC-16).
     for json in [
-        r#"{"type":"act","seq":0,"action":{"type":"discard","cards":[]}}"#,
-        r#"{"type":"act","seq":0,"action":{"type":"discard","cards":[{"rank":"A","suit":"spades"},{"rank":"K","suit":"spades"},{"rank":"Q","suit":"spades"}]}}"#,
+        r#"{"type":"act","seq":0,"action":{"game":"shelem","action":{"type":"discard","cards":[]}}}"#,
+        r#"{"type":"act","seq":0,"action":{"game":"shelem","action":{"type":"discard","cards":[{"rank":"A","suit":"spades"},{"rank":"K","suit":"spades"},{"rank":"Q","suit":"spades"}]}}}"#,
     ] {
         assert!(serde_json::from_str::<Request>(json).is_err(), "{json}");
     }
@@ -415,7 +431,11 @@ fn ac19_a_whole_hand_plays_out_through_bot_and_act_to_thirteen_tricks() {
         } else if table.view.phase == Phase::Discard {
             // A bot declarer discards through the same bot path the UI uses (AC-19).
             let response = table.engine.handle(Request::BotTurn).expect("bot turn");
-            let action = response.bot.expect("the bot declarer must discard").action;
+            let AnyAction::Shelem(action) =
+                response.bot.expect("the bot declarer must discard").action
+            else {
+                panic!("a Shelem bot returns a Shelem action");
+            };
             assert!(matches!(action, Action::Discard { .. }), "got {action:?}");
             table.act(action).expect("bot discard");
             continue;
@@ -460,7 +480,11 @@ fn play_hand(table: &mut Table) {
         // A bot declarer discards through the same bot path the UI uses (AC-19).
         if table.view.phase == Phase::Discard && table.view.current != Seat::South {
             let response = table.engine.handle(Request::BotTurn).expect("bot turn");
-            let action = response.bot.expect("the bot declarer must discard").action;
+            let AnyAction::Shelem(action) =
+                response.bot.expect("the bot declarer must discard").action
+            else {
+                panic!("a Shelem bot returns a Shelem action");
+            };
             table.act(action).expect("bot discard");
             continue;
         }
@@ -469,7 +493,7 @@ fn play_hand(table: &mut Table) {
     panic!("the hand did not finish");
 }
 
-fn summary(table: &Table) -> &hokm_engine::api::HandSummary {
+fn summary(table: &Table) -> &HandSummary {
     table
         .view
         .last_hand
@@ -483,7 +507,7 @@ fn ac21_a_hand_is_165_points_and_a_slam_is_330() {
         let mut table = Table::start(seed);
         play_hand(&mut table);
         let hand = summary(&table);
-        let shelem = hand.shelem.as_ref().expect("the Shelem row");
+        let shelem = &hand.shelem;
         let total: u16 = hand.points.iter().sum();
         if shelem.slam {
             assert_eq!(total, 330, "seed {seed}: a slam pays 330");
@@ -505,7 +529,7 @@ fn ac22_the_bid_is_a_floor_a_failure_scores_zero_and_the_opponents_keep_their_ra
         let mut table = Table::start(seed);
         play_hand(&mut table);
         let hand = summary(&table);
-        let shelem = hand.shelem.as_ref().expect("the Shelem row");
+        let shelem = &hand.shelem;
         let team = shelem.declarer.team().index();
         let other = 1 - team;
         let raw = [
@@ -540,7 +564,7 @@ fn ac25_the_summary_adds_up_to_the_scoreboard_and_names_the_contract() {
     let before = table.view.scores;
     play_hand(&mut table);
     let hand = summary(&table).clone();
-    let shelem = hand.shelem.expect("the Shelem row");
+    let shelem = hand.shelem;
 
     assert_eq!(hand.hand_no, 1);
     assert_eq!(
@@ -561,6 +585,5 @@ fn ac25_the_summary_adds_up_to_the_scoreboard_and_names_the_contract() {
         hand.next_dealer == table.view.dealer.next(),
         "the deal rotates one seat"
     );
-    assert_eq!(table.view.hakem, None, "Shelem has no hâkem");
-    assert_eq!(hand.kot, None, "Shelem has no kot");
+    // The Shelem view and summary carry neither a hâkem nor a kot: the types have no such field.
 }

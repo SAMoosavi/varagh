@@ -2,12 +2,30 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn};
+use crate::api::Turn;
 use crate::bidel::passing::{self, PassDirection};
 use crate::bidel::play;
-use crate::bidel::state::GameState;
+use crate::bidel::state::{GameState, Phase};
 use crate::core::card::Card;
 use crate::core::seat::Seat;
+use crate::core::trick::{CompletedTrick, TrickView};
+
+/// One Bidel hand's breakdown (plan D2, AC-10, AC-11): four seats and the moon, numbers only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BidelHand {
+    /// Penalty points this hand, indexed by `Seat as usize`; the moon rule replaces them.
+    pub penalty: [u16; 4],
+    /// The seat that took all 26, if one did (AC-11).
+    pub moon: Option<Seat>,
+}
+
+/// One Bidel hand's public result (AC-10…AC-13): the game's own row, no team totals.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HandSummary {
+    pub hand_no: u16,
+    pub next_dealer: Seat,
+    pub bidel: BidelHand,
+}
 
 /// Bidel's own board state (plan D1, T3): the envelope carries this as `state`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,7 +51,7 @@ pub struct View {
 
 impl GameState {
     /// The game's own fields for one seat, with the envelope's `seq`/`difficulty`/`turn` left out.
-    pub fn payload(&self, seat: Seat) -> View {
+    pub fn view(&self, seat: Seat) -> View {
         View {
             phase: self.phase,
             target: crate::bidel::MATCH_TARGET,
@@ -62,48 +80,6 @@ impl GameState {
         }
     }
 
-    /// The flat wire view, derived from the payload so the shipped fixture stays byte-identical.
-    pub fn legacy_view(&self, seat: Seat) -> MatchView {
-        let state = self.payload(seat);
-        MatchView {
-            seq: self.seq,
-            phase: state.phase,
-            game: Game::Bidel,
-            you: seat,
-            difficulty: self.difficulty,
-            target: state.target,
-            // Bidel scores four seats for themselves: `penalties` is the score, and the team pair
-            // stays zero so the shared board never reads one game's score as another's.
-            scores: [0, 0],
-            hand_no: state.hand_no,
-            // Four seats for themselves: no hâkem, no declarer and no trump (spec, Rules).
-            hakem: None,
-            dealer: state.dealer,
-            trump: None,
-            current: state.current,
-            trick: state.trick,
-            last_trick: state.last_trick,
-            your_hand: state.your_hand,
-            legal: state.legal,
-            hand_counts: state.hand_counts,
-            // No teams in Bidel: tricks are never a score here; the hand's row is `last_hand.bidel`.
-            tricks_won: [0, 0],
-            last_hand: state.last_hand,
-            auction: None,
-            // The team winner stays empty; Bidel's match end names a seat in `bidel_winner` (below).
-            winner: None,
-            bidel_winner: state.bidel_winner,
-            penalties: state.penalties,
-            hearts_broken: state.hearts_broken,
-            first_trick: state.first_trick,
-            pass_direction: state.pass_direction.map(crate::api::PassDirection::from),
-        }
-    }
-
-    pub fn view(&self, seat: Seat) -> MatchView {
-        self.legacy_view(seat)
-    }
-
     /// Who owes the next decision (plan D1): the game derives it from its own phase and seat.
     pub fn turn(&self) -> Turn {
         match self.phase {
@@ -114,33 +90,18 @@ impl GameState {
                     Turn::Bot
                 }
             }
-            Phase::TrumpCall
-            | Phase::Auction
-            | Phase::Discard
-            | Phase::HandComplete
-            | Phase::MatchComplete => Turn::Idle,
+            Phase::HandComplete | Phase::MatchComplete => Turn::Idle,
         }
     }
 
     /// The cards this seat may act with: its whole hand while it owes its pass (AC-4) and, on its
     /// turn in play, whatever `play::legal` offers — the one place that knows the card rules
     /// (plan D4, AC-6).
-    fn legal_cards(&self, seat: Seat) -> Vec<Card> {
+    pub(super) fn legal_cards(&self, seat: Seat) -> Vec<Card> {
         match self.phase {
             Phase::Passing if seat == self.current => self.hands[seat as usize].clone(),
             Phase::Playing => play::legal(self, seat),
             _ => Vec::new(),
-        }
-    }
-}
-
-/// The flat wire's pass direction until T7 deletes it: Bidel's own enum projects into it here.
-impl From<PassDirection> for crate::api::PassDirection {
-    fn from(direction: PassDirection) -> Self {
-        match direction {
-            PassDirection::Right => Self::Right,
-            PassDirection::Left => Self::Left,
-            PassDirection::Across => Self::Across,
         }
     }
 }

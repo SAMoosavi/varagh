@@ -1,7 +1,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import type { HandSummary, MatchView } from '../ipc/types'
+import type { HokmHandSummary, HokmState } from '../games/registry'
+import type { View } from '../ipc/types'
 import { SAMPLE_RESPONSE } from './sample'
 
 // The board reaches i18n, which reads storage and the document at import time.
@@ -10,18 +11,20 @@ vi.stubGlobal('document', { documentElement: {} })
 const { HandSummary: HandSummaryView } = await import('../games/hokm/HandSummary')
 const { MatchEnd } = await import('../games/hokm/MatchEnd')
 
-const hand = (kot: HandSummary['kot'] = null): HandSummary => ({
+const hand = (kot: HokmHandSummary['kot'] = null): HokmHandSummary => ({
   hand_no: 1,
   tricks: [7, 5],
   points: [1, 0],
   kot,
   next_hakem: 'south',
   next_dealer: 'south',
-  shelem: null,
-  bidel: null,
 })
 
-const view = (over: Partial<MatchView> = {}): MatchView => ({ ...SAMPLE_RESPONSE.view, ...over })
+const base = SAMPLE_RESPONSE.view.state as HokmState & { game: 'hokm' }
+const view = (over: Partial<HokmState> = {}): View => ({
+  ...SAMPLE_RESPONSE.view,
+  state: { ...base, ...over },
+})
 
 describe('the Hokm hand summary (AC-7)', () => {
   it('shows the two team totals and names a kot', () => {

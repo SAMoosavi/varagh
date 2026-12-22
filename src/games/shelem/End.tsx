@@ -1,5 +1,5 @@
 import { Scoreboard } from '../../components/Scoreboard'
-import { ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import { LOCAL, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import { t } from '../../i18n'
 import { useLocale } from '../../i18n/useLocale'
 import type { GameEndProps } from '../registry'
@@ -8,9 +8,11 @@ import { Summary } from './Summary'
 /** AC-22: winner, final score, the hand it was won on, and the two ways out. */
 export function End({ view, announcement = '', onReplay, onMenu }: GameEndProps) {
   useLocale()
-  const myTeam = TEAM_OF[view.you]
-  const hand = view.last_hand
-  const won = view.winner === myTeam
+  const state = view.state
+  if (state.game !== 'shelem') return null
+  const myTeam = TEAM_OF[LOCAL]
+  const hand = state.last_hand
+  const won = state.winner === myTeam
   const verdict = won ? t('matchend.won') : t('matchend.lost')
 
   return (
@@ -26,8 +28,8 @@ export function End({ view, announcement = '', onReplay, onMenu }: GameEndProps)
       <div className="match-end__score">
         <p className="match-end__label">{t('matchend.finalScore')}</p>
         <Scoreboard
-          yourTeam={ofTeam(view.scores, myTeam)}
-          theirTeam={ofTeam(view.scores, otherTeam(myTeam))}
+          yourTeam={ofTeam(state.scores, myTeam)}
+          theirTeam={ofTeam(state.scores, otherTeam(myTeam))}
         />
       </div>
 

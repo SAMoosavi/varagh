@@ -5,10 +5,10 @@
 //! Levels differ in which of these they can answer — easy sees neither, normal sees the table, hard
 //! counts the cards still out.
 
-use crate::api::CompletedTrick;
 use crate::bidel::scoring::card_points;
 use crate::core::card::{Card, Rank, Suit};
 use crate::core::seat::SEATS;
+use crate::core::trick::CompletedTrick;
 
 use super::{wins_with, Observation};
 use crate::bot::strength;

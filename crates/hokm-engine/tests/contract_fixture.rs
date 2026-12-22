@@ -10,8 +10,12 @@
 use std::fs;
 use std::path::PathBuf;
 
-use hokm_engine::api::{Action, Difficulty, Engine, Game, MatchView, Phase, Request, Response};
+use hokm_engine::api::{Difficulty, Engine, Request, Response, View};
+use hokm_engine::bidel::{self, Action as BidelAction, Phase as BidelPhase};
 use hokm_engine::core::card::{Card, Rank, Suit};
+use hokm_engine::games::{AnyAction, AnyState, Game};
+use hokm_engine::hokm::{self, Action as HokmAction, Phase as HokmPhase};
+use hokm_engine::shelem::{self, Action as ShelemAction, Phase as ShelemPhase};
 use serde::{Deserialize, Serialize};
 
 /// One exchange, in file order. Both sides derive `Deserialize`, so the file this test writes is
@@ -24,6 +28,52 @@ struct Step {
 
 fn fixture_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contract/fixture.json")
+}
+
+fn hokm_state(view: &View) -> &hokm::View {
+    match &view.state {
+        AnyState::Hokm(state) => state,
+        other => panic!("expected a Hokm state, got {other:?}"),
+    }
+}
+
+fn shelem_state(view: &View) -> &shelem::View {
+    match &view.state {
+        AnyState::Shelem(state) => state,
+        other => panic!("expected a Shelem state, got {other:?}"),
+    }
+}
+
+fn bidel_state(view: &View) -> &bidel::View {
+    match &view.state {
+        AnyState::Bidel(state) => state,
+        other => panic!("expected a Bidel state, got {other:?}"),
+    }
+}
+
+fn has_last_trick(view: &View) -> bool {
+    match &view.state {
+        AnyState::Hokm(state) => state.last_trick.is_some(),
+        AnyState::Shelem(state) => state.last_trick.is_some(),
+        AnyState::Bidel(state) => state.last_trick.is_some(),
+    }
+}
+
+fn has_last_hand(view: &View) -> bool {
+    match &view.state {
+        AnyState::Hokm(state) => state.last_hand.is_some(),
+        AnyState::Shelem(state) => state.last_hand.is_some(),
+        AnyState::Bidel(state) => state.last_hand.is_some(),
+    }
+}
+
+fn is_play_card(action: AnyAction) -> bool {
+    matches!(
+        action,
+        AnyAction::Hokm(HokmAction::PlayCard { .. })
+            | AnyAction::Shelem(ShelemAction::PlayCard { .. })
+            | AnyAction::Bidel(BidelAction::PlayCard { .. })
+    )
 }
 
 fn step(steps: &mut Vec<Step>, engine: &mut Engine, request: Request) -> Response {
@@ -39,16 +89,18 @@ fn step(steps: &mut Vec<Step>, engine: &mut Engine, request: Request) -> Respons
 
 /// One card play for whichever seat is on turn, through the wire: the human's first legal card, or
 /// the bot's own decision for a seat nobody is sitting at.
-fn bidel_play(steps: &mut Vec<Step>, engine: &mut Engine, view: MatchView) -> MatchView {
-    if view.current == view.you {
+fn bidel_play(steps: &mut Vec<Step>, engine: &mut Engine, view: View) -> View {
+    let state = bidel_state(&view);
+    let seq = view.seq;
+    if state.current == bidel::LOCAL {
         return step(
             steps,
             engine,
             Request::Act {
-                seq: view.seq,
-                action: Action::PlayCard {
-                    card: view.legal[0],
-                },
+                seq,
+                action: AnyAction::Bidel(BidelAction::PlayCard {
+                    card: state.legal[0],
+                }),
             },
         )
         .view;
@@ -62,7 +114,7 @@ fn bidel_play(steps: &mut Vec<Step>, engine: &mut Engine, view: MatchView) -> Ma
         steps,
         engine,
         Request::Act {
-            seq: view.seq,
+            seq,
             action: bot.action,
         },
     )
@@ -88,18 +140,20 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     // `bot_turn` responses with `think_ms`, the summary and the trick shapes. Bounded so a rules
     // regression fails here instead of hanging.
     for _ in 0..400 {
-        if view.phase == Phase::HandComplete {
+        let state = hokm_state(&view);
+        if state.phase == HokmPhase::HandComplete {
             break;
         }
-        let action = if view.current == view.you {
-            match view.phase {
-                Phase::TrumpCall => Action::CallTrump { suit: Suit::Hearts },
-                Phase::Playing => Action::PlayCard {
-                    card: view.legal[0],
-                },
-                // Hokm never emits the Shelem or Bidel phases (T5 and T1 script those).
-                Phase::Auction | Phase::Passing | Phase::Discard => break,
-                Phase::HandComplete | Phase::MatchComplete => break,
+        let seq = view.seq;
+        let action = if state.current == hokm::LOCAL {
+            match state.phase {
+                HokmPhase::TrumpCall => {
+                    AnyAction::Hokm(HokmAction::CallTrump { suit: Suit::Hearts })
+                }
+                HokmPhase::Playing => AnyAction::Hokm(HokmAction::PlayCard {
+                    card: state.legal[0],
+                }),
+                HokmPhase::HandComplete | HokmPhase::MatchComplete => break,
             }
         } else {
             let asked = step(&mut steps, &mut engine, Request::BotTurn);
@@ -110,26 +164,18 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 &mut steps,
                 &mut engine,
                 Request::Act {
-                    seq: view.seq,
+                    seq,
                     action: bot.action,
                 },
             )
             .view;
             continue;
         };
-        view = step(
-            &mut steps,
-            &mut engine,
-            Request::Act {
-                seq: view.seq,
-                action,
-            },
-        )
-        .view;
+        view = step(&mut steps, &mut engine, Request::Act { seq, action }).view;
     }
     assert_eq!(
-        view.phase,
-        Phase::HandComplete,
+        hokm_state(&view).phase,
+        HokmPhase::HandComplete,
         "the script ends on a hand end"
     );
     // The button the UI presses at every hand end is on the wire: `BeginNextHand` and the view it
@@ -139,16 +185,20 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut engine,
         Request::Act {
             seq: view.seq,
-            action: Action::BeginNextHand,
+            action: AnyAction::Hokm(HokmAction::BeginNextHand),
         },
     )
     .view;
     assert_eq!(
-        next.phase,
-        Phase::TrumpCall,
+        hokm_state(&next).phase,
+        HokmPhase::TrumpCall,
         "the next hand opens with a trump call"
     );
-    assert_eq!(next.hand_no, view.hand_no + 1, "the hand number advances");
+    assert_eq!(
+        hokm_state(&next).hand_no,
+        hokm_state(&view).hand_no + 1,
+        "the hand number advances"
+    );
     // One `view` request, so the plain variant is in the file too.
     step(&mut steps, &mut engine, Request::View);
 
@@ -165,16 +215,16 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         },
     )
     .view;
-    assert_eq!(shelem.game, Game::Shelem);
-    assert_eq!(shelem.phase, Phase::Auction);
-    assert_eq!(shelem.target, hokm_engine::shelem::MATCH_TARGET);
-    assert_eq!(shelem.target, 1200);
-    assert_eq!(shelem.scores, [0, 0]);
-    assert_eq!(shelem.hakem, None);
-    assert_eq!(shelem.current, shelem.dealer.next());
-    assert_eq!(shelem.your_hand.len(), 12, "the deal gives twelve cards");
-    assert_eq!(shelem.hand_counts, [12, 12, 12, 12]);
-    let auction = shelem.auction.as_ref().expect("Shelem shows an auction");
+    assert!(matches!(&shelem.state, AnyState::Shelem(_)));
+    let initial = shelem_state(&shelem);
+    assert_eq!(initial.phase, ShelemPhase::Auction);
+    assert_eq!(initial.target, shelem::MATCH_TARGET);
+    assert_eq!(initial.target, 1200);
+    assert_eq!(initial.scores, [0, 0]);
+    assert_eq!(initial.current, initial.dealer.next());
+    assert_eq!(initial.your_hand.len(), 12, "the deal gives twelve cards");
+    assert_eq!(initial.hand_counts, [12, 12, 12, 12]);
+    let auction = &initial.auction;
     assert_eq!(auction.high, None);
     assert_eq!(auction.bids, [None; 4]);
     assert_eq!(auction.passed, [false; 4]);
@@ -185,37 +235,37 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
 
     // --- the auction: 100, an overcall at 105, then the human raises until it holds the best bid
     // and the bots pass. Every branch below is deterministic for this seed, so the script is too.
-    let you = shelem.you;
+    let you = shelem::LOCAL;
     let mut turns = 0;
-    while shelem.phase == Phase::Auction {
-        let auction = shelem
-            .auction
-            .as_ref()
-            .expect("a Shelem view has an auction");
+    while shelem_state(&shelem).phase == ShelemPhase::Auction {
+        let state = shelem_state(&shelem);
+        let auction = &state.auction;
         // Two forced opening bids, then the human raises whenever it does not hold the best bid.
         let must_bid = !auction.may_pass
             || turns < 2
-            || (shelem.current == you && auction.high.map(|bid| bid.seat) != Some(you));
+            || (state.current == you && auction.high.map(|bid| bid.seat) != Some(you));
         let action = if must_bid {
-            Action::Bid {
+            ShelemAction::Bid {
                 amount: auction.legal_bids[0],
             }
         } else {
-            Action::Pass
+            ShelemAction::Pass
         };
+        let seq = shelem.seq;
         turns += 1;
         assert!(turns <= 16, "the scripted auction closes");
         shelem = step(
             &mut steps,
             &mut engine,
             Request::Act {
-                seq: shelem.seq,
-                action,
+                seq,
+                action: AnyAction::Shelem(action),
             },
         )
         .view;
     }
-    let auction = shelem.auction.as_ref().expect("auction");
+    let state = shelem_state(&shelem);
+    let auction = &state.auction;
     assert_eq!(auction.declarer, Some(you), "the human holds the contract");
     assert!(auction.high.is_some());
     assert!(
@@ -223,14 +273,14 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         "no bids are legal after the close"
     );
     assert!(!auction.may_pass);
-    assert_eq!(shelem.phase, Phase::Discard);
-    assert_eq!(shelem.current, you);
-    assert_eq!(shelem.trump, None, "trump is not known before the lead");
-    assert_eq!(shelem.your_hand.len(), 16, "the declarer took the widow");
-    assert_eq!(shelem.legal.len(), 16);
+    assert_eq!(state.phase, ShelemPhase::Discard);
+    assert_eq!(state.current, you);
+    assert_eq!(state.trump, None, "trump is not known before the lead");
+    assert_eq!(state.your_hand.len(), 16, "the declarer took the widow");
+    assert_eq!(state.legal.len(), 16);
 
     // --- the discard: exactly four held cards, whose JSON array length is part of the pin
-    let discard: [Card; 4] = shelem.your_hand[..4]
+    let discard: [Card; 4] = shelem_state(&shelem).your_hand[..4]
         .try_into()
         .expect("four cards from a sixteen-card hand");
     shelem = step(
@@ -238,46 +288,48 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut engine,
         Request::Act {
             seq: shelem.seq,
-            action: Action::Discard { cards: discard },
+            action: AnyAction::Shelem(ShelemAction::Discard { cards: discard }),
         },
     )
     .view;
-    assert_eq!(shelem.phase, Phase::Playing);
+    let state = shelem_state(&shelem);
+    assert_eq!(state.phase, ShelemPhase::Playing);
     assert_eq!(
-        shelem.tricks_won[you.team().index()],
+        state.tricks_won[you.team().index()],
         1,
         "the discard is a trick"
     );
-    assert_eq!(shelem.your_hand.len(), 12);
+    assert_eq!(state.your_hand.len(), 12);
 
     // --- the lead sets trump for the hand
-    let lead = shelem.legal[0];
+    let lead = shelem_state(&shelem).legal[0];
     shelem = step(
         &mut steps,
         &mut engine,
         Request::Act {
             seq: shelem.seq,
-            action: Action::PlayCard { card: lead },
+            action: AnyAction::Shelem(ShelemAction::PlayCard { card: lead }),
         },
     )
     .view;
-    assert_eq!(shelem.trump, Some(lead.suit));
+    assert_eq!(shelem_state(&shelem).trump, Some(lead.suit));
 
     // --- the rest of the hand: the human plays its first legal card, the bots go through
     // `bot_turn`, exactly the path the UI takes. Bounded so a rules regression fails here.
     for _ in 0..200 {
-        if shelem.phase != Phase::Playing {
+        let state = shelem_state(&shelem);
+        if state.phase != ShelemPhase::Playing {
             break;
         }
-        if shelem.current == you {
+        let seq = shelem.seq;
+        if state.current == you {
+            let card = state.legal[0];
             shelem = step(
                 &mut steps,
                 &mut engine,
                 Request::Act {
-                    seq: shelem.seq,
-                    action: Action::PlayCard {
-                        card: shelem.legal[0],
-                    },
+                    seq,
+                    action: AnyAction::Shelem(ShelemAction::PlayCard { card }),
                 },
             )
             .view;
@@ -290,22 +342,20 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
                 &mut steps,
                 &mut engine,
                 Request::Act {
-                    seq: shelem.seq,
+                    seq,
                     action: bot.action,
                 },
             )
             .view;
         }
     }
-    assert_eq!(shelem.phase, Phase::HandComplete, "the hand ends");
-    let summary = shelem
+    let state = shelem_state(&shelem);
+    assert_eq!(state.phase, ShelemPhase::HandComplete, "the hand ends");
+    let summary = state
         .last_hand
         .as_ref()
         .expect("the summary is on the wire");
-    let row = summary
-        .shelem
-        .as_ref()
-        .expect("Shelem fills the shelem row");
+    let row = &summary.shelem;
     assert_eq!(
         summary
             .tricks
@@ -316,7 +366,6 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     );
     assert_eq!(row.declarer, you);
     assert!(row.bid >= 100 && row.bid <= 165);
-    assert_eq!(summary.next_hakem, None, "Shelem rotates the dealer");
 
     // --- the next hand: three passes, then the fourth seat's forced opening bid
     shelem = step(
@@ -324,47 +373,46 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut engine,
         Request::Act {
             seq: shelem.seq,
-            action: Action::BeginNextHand,
+            action: AnyAction::Shelem(ShelemAction::BeginNextHand),
         },
     )
     .view;
-    assert_eq!(shelem.phase, Phase::Auction);
-    assert_eq!(shelem.hand_no, 2);
+    assert_eq!(shelem_state(&shelem).phase, ShelemPhase::Auction);
+    assert_eq!(shelem_state(&shelem).hand_no, 2);
     for _ in 0..3 {
-        assert!(
-            shelem.auction.as_ref().expect("auction").may_pass,
-            "each of the first three may pass"
-        );
+        let state = shelem_state(&shelem);
+        assert!(state.auction.may_pass, "each of the first three may pass");
+        let seq = shelem.seq;
         shelem = step(
             &mut steps,
             &mut engine,
             Request::Act {
-                seq: shelem.seq,
-                action: Action::Pass,
+                seq,
+                action: AnyAction::Shelem(ShelemAction::Pass),
             },
         )
         .view;
     }
-    let forced = shelem.auction.as_ref().expect("auction");
+    let state = shelem_state(&shelem);
+    let forced = &state.auction;
     assert!(!forced.may_pass, "the fourth seat may not pass");
     assert_eq!(forced.legal_bids.first(), Some(&100));
-    let opener = shelem.current;
+    let opener = state.current;
+    let seq = shelem.seq;
     shelem = step(
         &mut steps,
         &mut engine,
         Request::Act {
-            seq: shelem.seq,
-            action: Action::Bid { amount: 100 },
+            seq,
+            action: AnyAction::Shelem(ShelemAction::Bid { amount: 100 }),
         },
     )
     .view;
+    let state = shelem_state(&shelem);
+    assert_eq!(state.auction.declarer, Some(opener));
     assert_eq!(
-        shelem.auction.as_ref().expect("auction").declarer,
-        Some(opener)
-    );
-    assert_eq!(
-        shelem.phase,
-        Phase::Discard,
+        state.phase,
+        ShelemPhase::Discard,
         "the forced bid is uncontested"
     );
     step(&mut steps, &mut engine, Request::View);
@@ -381,29 +429,27 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         },
     )
     .view;
-    assert_eq!(bidel.game, Game::Bidel);
-    assert_eq!(bidel.phase, Phase::Passing);
-    assert_eq!(bidel.target, hokm_engine::bidel::MATCH_TARGET);
-    assert_eq!(bidel.target, 100);
+    assert!(matches!(&bidel.state, AnyState::Bidel(_)));
+    let state = bidel_state(&bidel);
+    assert_eq!(state.phase, BidelPhase::Passing);
+    assert_eq!(state.target, bidel::MATCH_TARGET);
+    assert_eq!(state.target, 100);
     assert_eq!(
-        bidel.penalties, [0; 4],
+        state.penalties, [0; 4],
         "Bidel scores four seats, zero for now"
     );
-    assert_eq!(bidel.scores, [0, 0], "no team score");
-    assert_eq!(bidel.hakem, None);
-    assert_eq!(bidel.trump, None);
-    assert_eq!(bidel.auction, None);
-    assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
-    assert_eq!(bidel.your_hand.len(), 13);
-    assert_eq!(bidel.legal, bidel.your_hand, "the whole hand may be passed");
+    assert_eq!(state.hand_counts, [13, 13, 13, 13]);
+    assert_eq!(state.your_hand.len(), 13);
+    assert_eq!(state.legal, state.your_hand, "the whole hand may be passed");
     assert_eq!(
-        bidel.current, bidel.you,
+        state.current,
+        bidel::LOCAL,
         "the lowest seat that has not chosen passes first"
     );
 
     // The human passes three cards; the other three seats answer through `bot_turn`, the same path
     // the board takes. Nothing moves until the fourth pass, then the phase becomes `Playing`.
-    let cards: [Card; 3] = bidel.your_hand[..3]
+    let cards: [Card; 3] = bidel_state(&bidel).your_hand[..3]
         .try_into()
         .expect("three cards from a thirteen-card hand");
     bidel = step(
@@ -411,13 +457,17 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut engine,
         Request::Act {
             seq: bidel.seq,
-            action: Action::PassCards { cards },
+            action: AnyAction::Bidel(BidelAction::PassCards { cards }),
         },
     )
     .view;
-    assert_eq!(bidel.phase, Phase::Passing, "one pass does not move cards");
     assert_eq!(
-        bidel.hand_counts,
+        bidel_state(&bidel).phase,
+        BidelPhase::Passing,
+        "one pass does not move cards"
+    );
+    assert_eq!(
+        bidel_state(&bidel).hand_counts,
         [13, 13, 13, 13],
         "the exchange is atomic"
     );
@@ -427,7 +477,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
             .bot
             .expect("a seat on turn that is not the human is a bot");
         assert!(
-            matches!(bot.action, Action::PassCards { .. }),
+            matches!(bot.action, AnyAction::Bidel(BidelAction::PassCards { .. })),
             "{:?}",
             bot.action
         );
@@ -441,11 +491,17 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         )
         .view;
     }
-    assert_eq!(bidel.phase, Phase::Playing, "the fourth pass starts play");
-    assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
-    assert_eq!(bidel.your_hand.len(), 13);
+    assert_eq!(
+        bidel_state(&bidel).phase,
+        BidelPhase::Playing,
+        "the fourth pass starts play"
+    );
+    assert_eq!(bidel_state(&bidel).hand_counts, [13, 13, 13, 13]);
+    assert_eq!(bidel_state(&bidel).your_hand.len(), 13);
     assert!(
-        cards.iter().all(|card| !bidel.your_hand.contains(card)),
+        cards
+            .iter()
+            .all(|card| !bidel_state(&bidel).your_hand.contains(card)),
         "you do not keep the cards you gave"
     );
 
@@ -453,14 +509,15 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     // played to the first trick (AC-7), the highest card of the led suit takes it (AC-9), and the
     // winner leads next.
     let two_of_clubs = Card::new(Rank::Two, Suit::Clubs);
+    let state = bidel_state(&bidel);
     assert!(
-        bidel.first_trick,
+        state.first_trick,
         "the ban applies to the trick about to be played"
     );
-    let opener = bidel.current;
+    let opener = state.current;
     assert_eq!(
-        bidel.legal,
-        if opener == bidel.you {
+        state.legal,
+        if opener == bidel::LOCAL {
             vec![two_of_clubs]
         } else {
             Vec::new()
@@ -470,7 +527,8 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     for _ in 0..4 {
         bidel = bidel_play(&mut steps, &mut engine, bidel);
     }
-    let first = bidel.last_trick.clone().expect("the first trick completes");
+    let state = bidel_state(&bidel);
+    let first = state.last_trick.clone().expect("the first trick completes");
     assert_eq!(first.plays.len(), 4, "four cards make a trick");
     assert_eq!(first.plays[0], (opener, two_of_clubs), "2♣ opened the hand");
     let led = first.plays[0].1.suit;
@@ -485,23 +543,26 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         highest,
         "the highest card of the led suit wins, whatever else was played (AC-9)"
     );
-    assert_eq!(bidel.current, first.winner, "the winner leads next");
+    assert_eq!(state.current, first.winner, "the winner leads next");
     assert!(
-        !bidel.first_trick,
+        !state.first_trick,
         "the ban is over once the first trick is complete"
     );
 
     // --- hearts (AC-8): a heart leaving a hand on a trick led in another suit breaks them. The
     // script plays on until that happens for this seed.
-    assert!(!bidel.hearts_broken, "no heart has gone off-suit yet");
+    assert!(
+        !bidel_state(&bidel).hearts_broken,
+        "no heart has gone off-suit yet"
+    );
     for _ in 0..4 * 4 {
-        if bidel.hearts_broken {
+        if bidel_state(&bidel).hearts_broken {
             break;
         }
         bidel = bidel_play(&mut steps, &mut engine, bidel);
     }
     assert!(
-        bidel.hearts_broken,
+        bidel_state(&bidel).hearts_broken,
         "a heart went off-suit within the scripted tricks"
     );
 
@@ -513,42 +574,37 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     // `bidel_winner` at the match end and the moon rule are pinned by `bidel::state`'s unit tests;
     // what this file pins is the wire a live match actually emits.
     for _ in 0..52 {
-        if bidel.phase != Phase::Playing {
+        if bidel_state(&bidel).phase != BidelPhase::Playing {
             break;
         }
         bidel = bidel_play(&mut steps, &mut engine, bidel);
     }
-    assert_eq!(bidel.phase, Phase::HandComplete, "the hand ends");
-    assert_eq!(bidel.hand_counts, [0, 0, 0, 0], "every card was played");
-    assert!(bidel.legal.is_empty(), "nobody is on turn");
-    let summary = bidel
+    let state = bidel_state(&bidel);
+    assert_eq!(state.phase, BidelPhase::HandComplete, "the hand ends");
+    assert_eq!(state.hand_counts, [0, 0, 0, 0], "every card was played");
+    assert!(state.legal.is_empty(), "nobody is on turn");
+    let summary = state
         .last_hand
         .as_ref()
         .expect("the summary is on the wire");
-    let row = *summary.bidel.as_ref().expect("Bidel fills the bidel row");
-    assert_eq!(summary.hand_no, bidel.hand_no);
+    let row = summary.bidel;
+    assert_eq!(summary.hand_no, state.hand_no);
     assert_eq!(
         row.penalty.iter().sum::<u16>(),
         26,
         "thirteen hearts and Q♠"
     );
     assert_eq!(
-        bidel.penalties,
+        state.penalties,
         row.penalty.map(|points| -(points as i16)),
         "the four scores are the negation of the hand's four costs (AC-12)"
     );
     assert_eq!(row.moon, None, "first-legal play never shoots the moon");
-    assert_eq!(summary.tricks, [0, 0], "no teams, so no tricks row");
-    assert_eq!(summary.points, [0, 0], "the hand's score is `bidel`");
-    assert_eq!(summary.kot, None);
-    assert_eq!(summary.shelem, None);
-    assert_eq!(summary.next_hakem, None, "Bidel rotates the dealer");
-    assert_eq!(summary.next_dealer, bidel.dealer.next());
+    assert_eq!(summary.next_dealer, state.dealer.next());
     assert_eq!(
-        bidel.bidel_winner, None,
+        state.bidel_winner, None,
         "the match is still running, so no seat has won it (AC-13)"
     );
-    assert_eq!(bidel.winner, None, "no team winner in Bidel");
 
     // --- the next deal: the dealer one seat on, hand 2 open in `Passing` and its four totals carried
     bidel = step(
@@ -556,15 +612,16 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         &mut engine,
         Request::Act {
             seq: bidel.seq,
-            action: Action::BeginNextHand,
+            action: AnyAction::Bidel(BidelAction::BeginNextHand),
         },
     )
     .view;
-    assert_eq!(bidel.phase, Phase::Passing);
-    assert_eq!(bidel.hand_no, 2);
-    assert_eq!(bidel.hand_counts, [13, 13, 13, 13]);
+    let state = bidel_state(&bidel);
+    assert_eq!(state.phase, BidelPhase::Passing);
+    assert_eq!(state.hand_no, 2);
+    assert_eq!(state.hand_counts, [13, 13, 13, 13]);
     assert_eq!(
-        bidel.penalties,
+        state.penalties,
         row.penalty.map(|points| -(points as i16)),
         "the scores carry over (AC-12)"
     );
@@ -599,20 +656,18 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     assert!(
         reread
             .iter()
-            .any(|step| step.response.view.last_trick.is_some()),
+            .any(|step| has_last_trick(&step.response.view)),
         "the fixture carries a completed trick"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.last_hand.is_some()),
+        reread.iter().any(|step| has_last_hand(&step.response.view)),
         "the fixture carries the hand summary"
     );
     assert!(
         reread.iter().any(|step| matches!(
             step.request,
             Request::Act {
-                action: Action::BeginNextHand,
+                action: AnyAction::Hokm(HokmAction::BeginNextHand),
                 ..
             }
         )),
@@ -621,20 +676,20 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     assert!(
         reread
             .iter()
-            .any(|step| step.response.view.game == Game::Shelem),
+            .any(|step| matches!(&step.response.view.state, AnyState::Shelem(_))),
         "the fixture carries a Shelem session"
     );
     assert!(
         reread.iter().any(|step| matches!(
             step.request,
             Request::Act {
-                action: Action::Bid { .. },
+                action: AnyAction::Shelem(ShelemAction::Bid { .. }),
                 ..
             }
         )) && reread.iter().any(|step| matches!(
             step.request,
             Request::Act {
-                action: Action::Pass,
+                action: AnyAction::Shelem(ShelemAction::Pass),
                 ..
             }
         )),
@@ -644,107 +699,104 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
         reread.iter().any(|step| matches!(
             step.request,
             Request::Act {
-                action: Action::Discard { .. },
+                action: AnyAction::Shelem(ShelemAction::Discard { .. }),
                 ..
             }
         )),
         "the fixture carries a Shelem discard"
     );
     assert!(
-        reread.iter().any(|step| step
-            .response
-            .view
-            .auction
-            .as_ref()
-            .is_some_and(|auction| !auction.may_pass)),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Shelem(state) if !state.auction.may_pass
+        )),
         "the fixture carries the forced opener"
     );
     assert!(
-        reread.iter().any(|step| step
-            .response
-            .view
-            .last_hand
-            .as_ref()
-            .is_some_and(|hand| hand.shelem.is_some())),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Shelem(state) if state.last_hand.is_some()
+        )),
         "the fixture carries a Shelem hand summary"
     );
     assert!(
         reread
             .iter()
-            .any(|step| step.response.view.game == Game::Bidel),
+            .any(|step| matches!(&step.response.view.state, AnyState::Bidel(_))),
         "the fixture carries a Bidel session"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.phase == Phase::Passing),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.phase == BidelPhase::Passing
+        )),
         "the fixture carries Bidel's passing phase"
     );
     assert!(
         reread.iter().any(|step| matches!(
             step.request,
             Request::Act {
-                action: Action::PassCards { .. },
+                action: AnyAction::Bidel(BidelAction::PassCards { .. }),
                 ..
             }
         )) && reread.iter().any(|step| matches!(
             step.response.bot.as_ref().map(|bot| bot.action),
-            Some(Action::PassCards { .. })
+            Some(AnyAction::Bidel(BidelAction::PassCards { .. }))
         )),
         "the fixture carries both a human and a bot pass"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.game == Game::Bidel
-                && step.response.view.last_trick.is_some()),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.last_trick.is_some()
+        )),
         "the fixture carries a Bidel trick"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.game == Game::Bidel && step.response.view.first_trick),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.first_trick
+        )),
         "the fixture carries Bidel's first trick"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.game == Game::Bidel && step.response.view.hearts_broken),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.hearts_broken
+        )),
         "the fixture carries broken hearts"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.game == Game::Bidel
-                && step.response.view.phase == Phase::HandComplete),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.phase == BidelPhase::HandComplete
+        )),
         "the fixture carries Bidel's hand end"
     );
     assert!(
-        reread.iter().any(|step| step
-            .response
-            .view
-            .last_hand
-            .as_ref()
-            .is_some_and(|hand| hand.bidel.is_some())),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.last_hand.is_some()
+        )),
         "the fixture carries a Bidel hand summary"
     );
     assert!(
-        reread
-            .iter()
-            .any(|step| step.response.view.game == Game::Bidel
-                && step.response.view.penalties.iter().any(|score| *score < 0)),
+        reread.iter().any(|step| matches!(
+            &step.response.view.state,
+            AnyState::Bidel(state) if state.penalties.iter().any(|score| *score < 0)
+        )),
         "the fixture carries the four Bidel scores, counting down from 0"
     );
     assert!(
         reread.iter().any(|step| matches!(
             step.response.bot.as_ref().map(|bot| bot.action),
-            Some(Action::PlayCard { .. })
+            Some(action) if is_play_card(action)
         )) && reread.iter().any(|step| matches!(
             step.request,
             Request::Act {
-                action: Action::PlayCard { .. },
+                action,
                 ..
-            }
+            } if is_play_card(action)
         )),
         "the fixture carries both a human and a bot card"
     );

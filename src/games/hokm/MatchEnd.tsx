@@ -1,24 +1,18 @@
 import { Scoreboard } from '../../components/Scoreboard'
 import { t } from '../../i18n'
 import { useLocale } from '../../i18n/useLocale'
-import { ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
-import type { MatchView } from '../../ipc/types'
+import { LOCAL, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import type { GameEndProps } from '../registry'
 import { HandSummary } from './HandSummary'
 
-export interface HokmMatchEndProps {
-  view: MatchView
-  /** AC-48: the final-result sentence, spoken from this surface's status region. */
-  announcement?: string | undefined
-  onReplay: () => void
-  onMenu: () => void
-}
-
 /** AC-22: winner, final score, the hand it was won on, and the two ways out. */
-export function MatchEnd({ view, announcement = '', onReplay, onMenu }: HokmMatchEndProps) {
+export function MatchEnd({ view, announcement = '', onReplay, onMenu }: GameEndProps) {
   useLocale()
-  const myTeam = TEAM_OF[view.you]
-  const hand = view.last_hand
-  const won = view.winner === myTeam
+  const state = view.state
+  if (state.game !== 'hokm') return null
+  const myTeam = TEAM_OF[LOCAL]
+  const hand = state.last_hand
+  const won = state.winner === myTeam
 
   return (
     <main className="match-end" data-testid="match-end">
@@ -33,8 +27,8 @@ export function MatchEnd({ view, announcement = '', onReplay, onMenu }: HokmMatc
       <div className="match-end__score">
         <p className="match-end__label">{t('matchend.finalScore')}</p>
         <Scoreboard
-          yourTeam={ofTeam(view.scores, myTeam)}
-          theirTeam={ofTeam(view.scores, otherTeam(myTeam))}
+          yourTeam={ofTeam(state.scores, myTeam)}
+          theirTeam={ofTeam(state.scores, otherTeam(myTeam))}
         />
       </div>
 

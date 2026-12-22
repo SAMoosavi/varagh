@@ -2,10 +2,11 @@ import { t } from '../../i18n'
 import { formatScore } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
 import { ofTeam, otherTeam } from '../../game/ring'
-import type { HandSummary, Team } from '../../ipc/types'
+import type { Team } from '../../game/ring'
+import type { HokmHandSummary } from '../registry'
 
 export interface HokmHandSummaryProps {
-  hand: HandSummary
+  hand: HokmHandSummary
   /** The human's team, so the pairs read "your team – their team" in both directions (AC-12). */
   myTeam: Team
 }

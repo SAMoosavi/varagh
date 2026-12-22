@@ -3,11 +3,13 @@
 
 use std::process::Command;
 
-use hokm_engine::api::{think_ms, Difficulty, Engine, Game, Phase, Request};
+use hokm_engine::api::{Difficulty, Engine, Request};
+use hokm_engine::bot::think_ms;
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::Seat;
+use hokm_engine::games::{AnyAction, AnyState, Game};
 use hokm_engine::hokm::bot::for_level;
-use hokm_engine::hokm::{Action, GameState};
+use hokm_engine::hokm::{Action, GameState, Phase};
 use hokm_engine::rng::Rng;
 
 const LEVELS: [Difficulty; 3] = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard];
@@ -28,10 +30,7 @@ fn ac26_each_level_makes_its_own_choice() {
     let mut card_differs = [[false; 3]; 3];
     for seed in 0..400u64 {
         let state = GameState::new_match(Some(seed), Difficulty::Normal);
-        let hakem = state
-            .view(Seat::South)
-            .hakem
-            .expect("Hokm always has a hâkem");
+        let hakem = state.view(Seat::South).hakem;
         let calls = all_trump_calls(&state, hakem);
         let cards = first_trick_cards(seed);
         for (first, second) in [(0, 1), (0, 2), (1, 2)] {
@@ -72,14 +71,11 @@ fn all_trump_calls(state: &GameState, hakem: Seat) -> [hokm_engine::core::card::
 /// plays are made by one fixed policy, so all three levels see an identical table.
 fn first_trick_cards(seed: u64) -> [Card; 3] {
     let mut state = GameState::new_match(Some(seed), Difficulty::Normal);
-    let hakem = state
-        .view(Seat::South)
-        .hakem
-        .expect("Hokm always has a hâkem");
+    let hakem = state.view(Seat::South).hakem;
     let suit = for_level(Difficulty::Normal)
         .call_trump(&state.observe(hakem), &mut Rng::derive(seed, 0, hakem));
     state
-        .act(state.view(hakem).seq, Action::CallTrump { suit })
+        .act(state.seq(), Action::CallTrump { suit })
         .expect("trump call");
 
     let mut seen = [Card::new(hokm_engine::core::card::Rank::Two, suit); 3];
@@ -97,7 +93,7 @@ fn first_trick_cards(seed: u64) -> [Card; 3] {
             &mut Rng::derive(seed, 1, seat),
         );
         state
-            .act(view.seq, Action::PlayCard { card })
+            .act(state.seq(), Action::PlayCard { card })
             .expect("legal play");
     }
     seen
@@ -127,12 +123,13 @@ fn rejected_decisions(seed: u64, level: Difficulty) -> u32 {
         if matches!(view.phase, Phase::HandComplete | Phase::MatchComplete) {
             break;
         }
-        let seat = view.current;
-        let Some(turn) = state.bot_turn(seat, level) else {
+        let Some(turn) = state.bot_turn(level) else {
             return rejected + 1;
         };
-        let action = Action::try_from(turn.action).expect("a Hokm bot returns a Hokm action");
-        if state.act(view.seq, action).is_err() {
+        let AnyAction::Hokm(action) = turn.action else {
+            panic!("a Hokm bot returns a Hokm action");
+        };
+        if state.act(state.seq(), action).is_err() {
             rejected += 1;
         }
     }
@@ -201,12 +198,12 @@ fn ac31_observation_json_has_only_own_hand() {
             "one seat field per played card, plus the observer's own seat"
         );
         let turn = state
-            .bot_turn(seat, Difficulty::Hard)
+            .bot_turn(Difficulty::Hard)
             .expect("a decision is offered");
-        let action = Action::try_from(turn.action).expect("a Hokm bot returns a Hokm action");
-        state
-            .act(state.view(seat).seq, action)
-            .expect("legal decision");
+        let AnyAction::Hokm(action) = turn.action else {
+            panic!("a Hokm bot returns a Hokm action");
+        };
+        state.act(state.seq(), action).expect("legal decision");
     }
 }
 
@@ -245,15 +242,15 @@ fn bot_turn_answers_only_for_bots_and_never_mutates() {
     let second = engine.handle(Request::BotTurn).expect("bot turn");
     assert_eq!(first, second, "polling is idempotent");
     assert_eq!(first.view, before, "polling never mutates");
+    let current = match &before.state {
+        AnyState::Hokm(state) => state.current,
+        other => panic!("expected a Hokm state, got {other:?}"),
+    };
     match first.bot {
-        None => assert_eq!(
-            before.current,
-            Seat::South,
-            "the human's turn offers no bot move"
-        ),
+        None => assert_eq!(current, Seat::South, "the human's turn offers no bot move"),
         Some(turn) => {
-            assert_ne!(turn.seat, Seat::South);
-            assert_eq!(turn.seat, before.current);
+            assert_ne!(current, Seat::South);
+            assert!(matches!(turn.action, AnyAction::Hokm(_)));
             assert_eq!(turn.level, Difficulty::Hard);
             assert!((350..=1_500).contains(&turn.think_ms));
         }

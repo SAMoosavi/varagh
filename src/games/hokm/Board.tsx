@@ -5,27 +5,28 @@ import { HandRail } from '../../components/HandRail'
 import { Seats } from '../../components/Seats'
 import type { SeatPosition, SeatView } from '../../components/Seat'
 import { TrickArea } from '../../components/TrickArea'
-import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import { LOCAL, NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import type { Match } from '../../game/useMatch'
 import { t } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
-import type { MatchView } from '../../ipc/types'
+import type { View } from '../../ipc/types'
+import type { BoardProps, HokmState } from '../registry'
 import { HandSummary } from './HandSummary'
 
 /** The Hokm board for one seat (plan D2, D3): seats, trick, score and hand come from the view. */
-export function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
-  const onTurn = view.phase === 'trump_call' || view.phase === 'playing'
+export function seatsOf(state: HokmState): Record<SeatPosition, SeatView> {
+  const onTurn = state.phase === 'trump_call' || state.phase === 'playing'
   const seat = (side: SeatPosition): SeatView => {
-    const turn = onTurn && view.current === side
+    const turn = onTurn && state.current === side
     return {
       side,
       name: t(NAME_OF[side]),
-      tricks: ofTeam(view.tricks_won, TEAM_OF[side]),
+      tricks: ofTeam(state.tricks_won, TEAM_OF[side]),
       // The turn ring is the only directional cue and it mirrors with the board (design brief).
       active: turn,
-      mark: view.hakem === side,
-      marker: turn && side === view.you ? t('seat.yourTurn') : '',
+      mark: state.hakem === side,
+      marker: turn && side === LOCAL ? t('seat.yourTurn') : '',
       own: TEAM_OF[side] === TEAM_OF.south,
     }
   }
@@ -40,30 +41,31 @@ export function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
 
 export interface HokmBoardProps {
   match: Match
-  view: MatchView
+  view: View
+  state: HokmState
   /** AC-51: the shell focuses the pause control on Resume; the board renders it. */
   pauseRef: RefObject<HTMLButtonElement | null>
 }
 
-export function Board({ match, view, pauseRef }: HokmBoardProps) {
+function HokmBoard({ match, view, state, pauseRef }: HokmBoardProps) {
   const locale = useLocale()
-  const myTeam = TEAM_OF[view.you]
-  const summary = view.phase === 'hand_complete' ? view.last_hand : null
+  const myTeam = TEAM_OF[LOCAL]
+  const summary = state.phase === 'hand_complete' ? state.last_hand : null
   // The hand ends as soon as one team takes seven tricks, so the loser may still hold cards: they
   // are not playable and must not sit under the summary as a lone dimmed face.
-  const cards = view.phase === 'hand_complete' ? [] : view.your_hand
+  const cards = state.phase === 'hand_complete' ? [] : state.your_hand
 
   // No pill under the hand summary, and none before the trump call.
   const pill =
-    view.phase !== 'hand_complete' && view.trump !== null ? (
+    state.phase !== 'hand_complete' && state.trump !== null ? (
       <p className="trump-pill" data-testid="trump-pill">
-        <SuitGlyph suit={view.trump} size={16} />
-        <span>{t(`suit.${view.trump}`)}</span>
+        <SuitGlyph suit={state.trump} size={16} />
+        <span>{t(`suit.${state.trump}`)}</span>
       </p>
     ) : null
 
   const trumpChooser =
-    view.phase === 'trump_call' && view.current === view.you ? (
+    state.phase === 'trump_call' && state.current === LOCAL ? (
       <section className="trump-choose" data-testid="trump-choose" aria-labelledby="trump-title">
         <h2 className="trump-choose__title" id="trump-title">
           {t('trump.title')}
@@ -74,7 +76,7 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
               key={suit}
               type="button"
               className="trump-choose__option"
-              onClick={() => match.act({ type: 'call_trump', suit })}
+              onClick={() => match.act({ game: 'hokm', action: { type: 'call_trump', suit } })}
             >
               <SuitGlyph suit={suit} size={18} />
               <span>{t(`suit.${suit}`)}</span>
@@ -94,16 +96,14 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
           {t('summary.title')}
         </h2>
         <HandSummary hand={summary} myTeam={myTeam} />
-        {summary.next_hakem === null ? null : (
-          <p className="hand-panel__next">
-            {t('summary.nextHakem')}: {t(NAME_OF[summary.next_hakem])}
-          </p>
-        )}
+        <p className="hand-panel__next">
+          {t('summary.nextHakem')}: {t(NAME_OF[summary.next_hakem])}
+        </p>
         <button
           type="button"
           className="hand-panel__action"
           data-testid="begin-next-hand"
-          onClick={() => match.act({ type: 'begin_next_hand' })}
+          onClick={() => match.act({ game: 'hokm', action: { type: 'begin_next_hand' } })}
         >
           {t('summary.next')}
         </button>
@@ -119,11 +119,11 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
 
   // The held trick wins over the live one: for the 740 ms hold after the fourth card the engine has
   // already cleared `trick`, so the board shows the finished frame (and the winner outline) instead.
-  const shown = match.hold ?? view.trick
+  const shown = match.hold ?? state.trick
   const trick = shown === null ? [] : shown.plays.map(([seat, card]) => ({ seat, card }))
   const winner = match.hold === null ? null : match.hold.winner
 
-  const seats = seatsOf(view)
+  const seats = seatsOf(state)
   const seatViews = [seats.north, seats.west, seats.east, seats.south]
 
   return (
@@ -131,14 +131,14 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
       title={
         <span className="header__stack">
           <span className="header__line">
-            {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+            {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(state.hand_no, locale)}`}
           </span>
         </span>
       }
       inert={match.paused}
       score={{
-        yourTeam: ofTeam(view.scores, myTeam),
-        theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
+        yourTeam: ofTeam(state.scores, myTeam),
+        theirTeam: ofTeam(state.scores, otherTeam(myTeam)),
       }}
       back={
         <button
@@ -152,8 +152,8 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
         </button>
       }
       seq={view.seq}
-      phase={view.phase}
-      game={view.game}
+      phase={state.phase}
+      game={view.state.game}
     >
       <Seats
         seats={seatViews}
@@ -165,10 +165,11 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
             <HandRail
               hand={{
                 cards,
-                legal: view.legal,
-                onPlay: (card: Card) => match.act({ type: 'play_card', card }),
+                legal: state.legal,
+                onPlay: (card: Card) =>
+                  match.act({ game: 'hokm', action: { type: 'play_card', card } }),
                 // Only a live trick dims an unplayable card; the trump call must stay fully legible.
-                dimUnplayable: view.phase === 'playing',
+                dimUnplayable: state.phase === 'playing',
               }}
             />
           </>
@@ -176,4 +177,10 @@ export function Board({ match, view, pauseRef }: HokmBoardProps) {
       />
     </Frame>
   )
+}
+
+export function Board({ match, view, pauseRef }: BoardProps) {
+  return view.state.game === 'hokm' ? (
+    <HokmBoard match={match} view={view} state={view.state} pauseRef={pauseRef} />
+  ) : null
 }

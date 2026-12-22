@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react'
 import { formatNumber } from '../../i18n/format'
 import { t } from '../../i18n'
 import { useLocale } from '../../i18n/useLocale'
-import { NAME_OF, SEATS } from '../../game/ring'
-import type { MatchView, Seat } from '../../ipc/types'
+import { LOCAL, NAME_OF, SEATS, type Seat } from '../../game/ring'
+import type { View } from '../../ipc/types'
 
 export interface AuctionPanelProps {
-  view: MatchView
+  view: View
   onBid: (amount: number) => void
   onPass: () => void
 }
@@ -19,10 +19,10 @@ export interface AuctionPanelProps {
  */
 export function AuctionPanel({ view, onBid, onPass }: AuctionPanelProps) {
   const locale = useLocale()
-  const auction = view.auction
+  const state = view.state
+  const shelem = state.game === 'shelem' ? state : null
   const firstBid = useRef<HTMLButtonElement>(null)
-  const yourTurn = view.phase === 'auction' && view.current === view.you
-  const forced = !auction?.may_pass
+  const yourTurn = shelem !== null && shelem.phase === 'auction' && shelem.current === LOCAL
 
   // AC-14: focus enters the panel on the human's turn, so a keyboard player bids without hunting.
   // Keyed on the view, so every new turn re-focuses once and typing does not steal it back.
@@ -30,7 +30,9 @@ export function AuctionPanel({ view, onBid, onPass }: AuctionPanelProps) {
     if (yourTurn) firstBid.current?.focus()
   }, [yourTurn, view.seq])
 
-  if (auction === null) return null
+  if (shelem === null) return null
+  const auction = shelem.auction
+  const forced = !auction.may_pass
 
   const best = auction.high
   const holder = (index: number): string => {
@@ -49,7 +51,7 @@ export function AuctionPanel({ view, onBid, onPass }: AuctionPanelProps) {
       <p className="auction__turn" data-testid="auction-turn">
         {yourTurn
           ? t('auction.yourTurn')
-          : t('auction.turn').replace('{name}', t(NAME_OF[view.current]))}
+          : t('auction.turn').replace('{name}', t(NAME_OF[shelem.current]))}
       </p>
 
       <p className="auction__best" data-testid="auction-best">
@@ -64,7 +66,7 @@ export function AuctionPanel({ view, onBid, onPass }: AuctionPanelProps) {
             key={seat}
             className="auction__seat"
             data-seat={seat}
-            data-current={seat === view.current}
+            data-current={seat === shelem.current}
           >
             <span className="auction__name">{t(NAME_OF[seat])}</span>
             <span className="auction__value">{holder(index)}</span>

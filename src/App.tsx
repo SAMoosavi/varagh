@@ -5,8 +5,9 @@ import { HandRail } from './components/HandRail'
 import { Seats } from './components/Seats'
 import type { SeatView } from './components/Seat'
 import { TrickArea } from './components/TrickArea'
-import { hasLiveHand, useKeepAwake } from './game/keepAwake'
+import { useKeepAwake } from './game/keepAwake'
 import { useMatch } from './game/useMatch'
+import { REGISTRY } from './games/registry'
 import { t } from './i18n'
 import { useLocale } from './i18n/useLocale'
 import { CardsGallery } from './screens/CardsGallery'
@@ -100,7 +101,11 @@ export function App() {
 
   // AC-38/AC-39: keep the screen on exactly while the board shows a live hand. `paused` is a sheet
   // over the board, not a route, so a paused hand keeps the screen on.
-  useKeepAwake(route === 'match' && hasLiveHand(match.view))
+  useKeepAwake(
+    route === 'match' &&
+      match.view !== null &&
+      REGISTRY[match.view.state.game].isLive(match.view.state),
+  )
 
   return (
     <div className="app-shell">
@@ -129,7 +134,9 @@ export function App() {
         />
       ) : (
         <Menu
-          live={match.view !== null && match.view.phase !== 'match_complete'}
+          live={
+            match.view !== null && REGISTRY[match.view.state.game].isLive(match.view.state)
+          }
           onResume={() => navigate('#/match')}
           onPlay={(game, difficulty) => {
             rememberGame(game)

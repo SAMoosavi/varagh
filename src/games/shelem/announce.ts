@@ -1,7 +1,7 @@
-import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
+import { LOCAL, NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import { DICTS, type Key, type Locale } from '../../i18n'
 import { formatNumber } from '../../i18n/format'
-import type { MatchView } from '../../ipc/types'
+import type { View } from '../../ipc/types'
 
 /** The dictionary template owns the sentence; this fills its one or two names (as `cardName` does).
  *  The locale is explicit because a sentence must be spoken in the language the player chose, not in
@@ -14,24 +14,27 @@ const fill = (key: Key, params: Record<string, string>, locale: Locale): string 
 
 /** One sentence for a view transition, or null when nothing worth saying happened (AC-48). */
 export function announcementOf(
-  previous: MatchView,
-  next: MatchView,
+  previous: View,
+  next: View,
   locale: Locale,
 ): string | null {
-  const myTeam = TEAM_OF[next.you]
+  const before = previous.state
+  const after = next.state
+  if (before.game !== 'shelem' || after.game !== 'shelem') return null
+  const myTeam = TEAM_OF[LOCAL]
   const say = (key: Key): string => DICTS[locale][key]
 
-  if (next.phase === 'match_complete' && previous.phase !== 'match_complete') {
-    const won = next.winner === myTeam
+  if (after.phase === 'match_complete' && before.phase !== 'match_complete') {
+    const won = after.winner === myTeam
     return fill(won ? 'announce.matchWon' : 'announce.matchLost', {
-      ours: formatNumber(ofTeam(next.scores, myTeam), locale),
-      theirs: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
+      ours: formatNumber(ofTeam(after.scores, myTeam), locale),
+      theirs: formatNumber(ofTeam(after.scores, otherTeam(myTeam)), locale),
     }, locale)
   }
 
-  if (next.phase === 'hand_complete' && previous.phase !== 'hand_complete') {
-    const hand = next.last_hand
-    if (hand === null || hand.shelem === null) return null
+  if (after.phase === 'hand_complete' && before.phase !== 'hand_complete') {
+    const hand = after.last_hand
+    if (hand === null) return null
     // Shelem's hand is a contract, so its result is the news: made, failed, and a slam if it was
     // one (AC-41). No card is ever named.
     const { declarer, bid, made, slam } = hand.shelem
@@ -50,21 +53,21 @@ export function announcementOf(
 
   // The auction: our own turn first (focus is already in the bid grid, AC-14), the forced opening
   // said out loud, then one sentence per bid or pass and the contract when it closes (AC-41).
-  if (next.auction !== null && previous.auction !== null) {
-    if (next.current === next.you && previous.current !== next.you) {
-      const opening = next.auction.legal_bids[0]
-      if (!next.auction.may_pass && opening !== undefined) {
+  {
+    if (after.current === LOCAL && before.current !== LOCAL) {
+      const opening = after.auction.legal_bids[0]
+      if (!after.auction.may_pass && opening !== undefined) {
         return fill('announce.forced', { value: formatNumber(opening, locale) }, locale)
       }
       return say('announce.auctionTurn')
     }
-    const closed = previous.auction.declarer === null && next.auction.declarer !== null
-    if (closed && next.auction.high !== null) {
+    const closed = before.auction.declarer === null && after.auction.declarer !== null
+    if (closed && after.auction.high !== null) {
       return fill(
         'announce.contract',
         {
-          name: say(NAME_OF[next.auction.declarer ?? next.auction.high.seat]),
-          value: formatNumber(next.auction.high.amount, locale),
+          name: say(NAME_OF[after.auction.declarer ?? after.auction.high.seat]),
+          value: formatNumber(after.auction.high.amount, locale),
         },
         locale,
       )
@@ -72,8 +75,8 @@ export function announcementOf(
     const seats = ['south', 'east', 'north', 'west'] as const
     for (let index = 0; index < seats.length; index += 1) {
       const seat = seats[index]
-      const was = previous.auction.bids[index]
-      const now = next.auction.bids[index]
+      const was = before.auction.bids[index]
+      const now = after.auction.bids[index]
       if (seat === undefined || now === undefined) continue
       if (now !== null && now !== was) {
         return fill(
@@ -82,32 +85,32 @@ export function announcementOf(
           locale,
         )
       }
-      if (next.auction.passed[index] === true && previous.auction.passed[index] !== true) {
+      if (after.auction.passed[index] === true && before.auction.passed[index] !== true) {
         return fill('announce.pass', { name: say(NAME_OF[seat]) }, locale)
       }
     }
   }
 
   // The exchange is over: the discard never named a card, and trump is still unset (AC-41).
-  if (previous.phase === 'discard' && next.phase === 'playing') {
+  if (before.phase === 'discard' && after.phase === 'playing') {
     return say('announce.discardDone')
   }
 
-  if (previous.trump === null && next.trump !== null) {
-    return fill('announce.trump', { suit: say(`suit.${next.trump}`) }, locale)
+  if (before.trump === null && after.trump !== null) {
+    return fill('announce.trump', { suit: say(`suit.${after.trump}`) }, locale)
   }
 
-  if (previous.trick !== null && next.trick === null && next.last_trick !== null) {
-    const { winner } = next.last_trick
+  if (before.trick !== null && after.trick === null && after.last_trick !== null) {
+    const { winner } = after.last_trick
     const team = TEAM_OF[winner] === myTeam ? say('announce.teamYou') : say('announce.teamThem')
     return fill('announce.trick', {
       seat: say(NAME_OF[winner]),
       team,
-      tricks: formatNumber(ofTeam(next.tricks_won, TEAM_OF[winner]), locale),
+      tricks: formatNumber(ofTeam(after.tricks_won, TEAM_OF[winner]), locale),
     }, locale)
   }
 
-  if (next.phase === 'playing' && next.current === next.you && previous.current !== next.you) {
+  if (after.phase === 'playing' && after.current === LOCAL && before.current !== LOCAL) {
     return say('announce.yourTurn')
   }
 

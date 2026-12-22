@@ -2,10 +2,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn};
+use crate::api::Turn;
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
-use crate::shelem::state::GameState;
+use crate::core::trick::{CompletedTrick, TrickView};
+use crate::shelem::state::{GameState, Phase};
 
 /// A seat and the value it offered (AC-10): the best bid and its holder in one typed pair.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,6 +45,16 @@ pub struct ShelemHand {
     pub slam: bool,
 }
 
+/// One Shelem hand's public result (AC-25): two team totals and the game's own row.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HandSummary {
+    pub hand_no: u16,
+    pub tricks: [u8; 2],
+    pub points: [u16; 2],
+    pub next_dealer: Seat,
+    pub shelem: ShelemHand,
+}
+
 /// Shelem's own board state (plan D1, T3): the envelope carries this as `state`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct View {
@@ -69,7 +80,7 @@ pub struct View {
 
 impl GameState {
     /// The game's own fields for one seat, with the envelope's `seq`/`difficulty`/`turn` left out.
-    pub fn payload(&self, seat: Seat) -> View {
+    pub fn view(&self, seat: Seat) -> View {
         View {
             phase: self.phase,
             target: self.target,
@@ -90,47 +101,6 @@ impl GameState {
         }
     }
 
-    /// The flat wire view, derived from the payload so the shipped fixture stays byte-identical.
-    pub fn legacy_view(&self, seat: Seat) -> MatchView {
-        let state = self.payload(seat);
-        MatchView {
-            seq: self.seq,
-            phase: state.phase,
-            game: Game::Shelem,
-            you: seat,
-            difficulty: self.difficulty,
-            target: state.target,
-            scores: state.scores,
-            hand_no: state.hand_no,
-            // Shelem has a declarer, not a hâkem; it is read from `auction` (AC-24).
-            hakem: None,
-            dealer: state.dealer,
-            trump: state.trump,
-            current: state.current,
-            trick: state.trick,
-            last_trick: state.last_trick,
-            your_hand: state.your_hand,
-            legal: state.legal,
-            hand_counts: state.hand_counts,
-            tricks_won: state.tricks_won,
-            last_hand: state.last_hand,
-            auction: Some(state.auction),
-            winner: state.winner,
-            bidel_winner: None,
-            // Shelem keeps two team scores; `penalties` is Bidel's four-seat column (plan D2).
-            penalties: [0; 4],
-            // Shelem has no heart-breaking and no first-trick ban; both are Bidel's (AC-7, AC-8).
-            hearts_broken: false,
-            first_trick: false,
-            // Shelem has no exchange, so there is no pass direction (plan D2).
-            pass_direction: None,
-        }
-    }
-
-    pub fn view(&self, seat: Seat) -> MatchView {
-        self.legacy_view(seat)
-    }
-
     /// Who owes the next decision (plan D1): the game derives it from its own phase and seat.
     pub fn turn(&self) -> Turn {
         match self.phase {
@@ -141,9 +111,7 @@ impl GameState {
                     Turn::Bot
                 }
             }
-            Phase::TrumpCall | Phase::Passing | Phase::HandComplete | Phase::MatchComplete => {
-                Turn::Idle
-            }
+            Phase::HandComplete | Phase::MatchComplete => Turn::Idle,
         }
     }
 }

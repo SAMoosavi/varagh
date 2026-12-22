@@ -1,6 +1,5 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { useEffect } from 'react'
-import type { MatchView } from '../ipc/types'
 
 /**
  * AC-38/AC-39: one place that keeps the display on while a hand is live and lets it sleep again.
@@ -11,19 +10,6 @@ import type { MatchView } from '../ipc/types'
  * mount → cleanup → mount asks the platform for the lock exactly once, and a release is still
  * applied on unmount.
  */
-
-/** A hand is on screen: the board is showing an auction, an exchange, a trump call, a trick or a
- *  summary it is reading (AC-35 keeps Shelem's two extra phases awake too). */
-const LIVE_PHASES: ReadonlySet<MatchView['phase']> = new Set([
-  'auction',
-  'discard',
-  'trump_call',
-  'playing',
-  'hand_complete',
-])
-
-export const hasLiveHand = (view: Pick<MatchView, 'phase'> | null): boolean =>
-  view !== null && LIVE_PHASES.has(view.phase)
 
 let want = false
 let queued = false

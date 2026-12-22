@@ -2,18 +2,17 @@ import { formatNumber } from '../../i18n/format'
 import { t } from '../../i18n'
 import { useLocale } from '../../i18n/useLocale'
 import { NAME_OF } from '../../game/ring'
-import type { HandSummary } from '../../ipc/types'
+import type { BidelHandSummary } from '../registry'
 import { SEAT_ORDER } from './seats'
 
 export interface HandSummaryPanelProps {
-  hand: HandSummary
+  hand: BidelHandSummary
 }
 
 /** Bidel's hand summary: four seats and the penalty each took, never a team row (AC-10, AC-13). */
 export function HandSummaryPanel({ hand }: HandSummaryPanelProps) {
   const locale = useLocale()
   const bidel = hand.bidel
-  if (bidel === null) return null
   return (
     <div className="hand-summary" data-testid="hand-summary-rows">
       <p className="hand-summary__label">{t('summary.bidel.penalty')}</p>

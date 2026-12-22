@@ -3,16 +3,23 @@ import fixture from '../../contract/fixture.json'
 import { RANKS, SUITS } from '../cards/types'
 import {
   ACTIONS,
-  DIFFICULTIES,
-  ENGINE_ERRORS,
-  GAMES,
+  GAME_IDS,
   KOTS,
   PASS_DIRECTIONS,
   PHASES,
+  type AnyAction,
+  type Kot,
+  type PassDirection,
+  type HokmAction,
+  type ShelemAction,
+  type BidelAction,
+} from '../games/registry'
+import { SEATS, TEAMS } from '../game/ring'
+import {
+  DIFFICULTIES,
+  ENGINE_ERRORS,
   REQUESTS,
-  SEATS,
-  TEAMS,
-  type Action,
+  TURNS,
   type Request,
   type Response,
 } from '../ipc/types'
@@ -46,10 +53,11 @@ const steps = fixture.map((step) => ({
 const DOMAINS = new Set<string>([
   ...SEATS,
   ...TEAMS,
-  ...GAMES,
+  ...GAME_IDS,
   ...PHASES,
   ...PASS_DIRECTIONS,
   ...DIFFICULTIES,
+  ...TURNS,
   ...SUITS,
   ...RANKS,
   ...KOTS,
@@ -88,7 +96,9 @@ const isObject = (value: unknown): value is Obj =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 
 const views = wire.map((step) => step.response.view)
-const present = (key: string): unknown => views.find((view) => view[key] !== null)?.[key]
+const states = views.map((view) => view.state).filter(isObject)
+const statesOf = (game: string): Obj[] => states.filter((state) => state.game === game)
+const present = (key: string): unknown => states.find((state) => state[key] != null)?.[key]
 
 describe('engine contract fixture', () => {
   it('has a typed step for every request and response in the scripted match', () => {
@@ -105,13 +115,12 @@ describe('engine contract fixture', () => {
   })
 
   it('pins the exact field list of every wire object', () => {
-    expect(keysOf(views[0])).toEqual(
+    // The envelope carries only the four shared fields; every game field lives in `state` (I2).
+    expect(keysOf(views[0])).toEqual(sorted('seq', 'turn', 'difficulty', 'state'))
+    expect(keysOf(statesOf('hokm')[0])).toEqual(
       sorted(
-        'seq',
-        'phase',
         'game',
-        'you',
-        'difficulty',
+        'phase',
         'target',
         'scores',
         'hand_no',
@@ -126,10 +135,46 @@ describe('engine contract fixture', () => {
         'hand_counts',
         'tricks_won',
         'last_hand',
+        'winner',
+      ),
+    )
+    expect(keysOf(statesOf('shelem')[0])).toEqual(
+      sorted(
+        'game',
+        'phase',
+        'target',
+        'scores',
+        'hand_no',
+        'dealer',
+        'trump',
+        'current',
+        'trick',
+        'last_trick',
+        'your_hand',
+        'legal',
+        'hand_counts',
+        'tricks_won',
+        'last_hand',
         'auction',
         'winner',
-        'bidel_winner',
+      ),
+    )
+    expect(keysOf(statesOf('bidel')[0])).toEqual(
+      sorted(
+        'game',
+        'phase',
+        'target',
+        'hand_no',
+        'dealer',
+        'current',
+        'trick',
+        'last_trick',
+        'your_hand',
+        'legal',
+        'hand_counts',
+        'last_hand',
         'penalties',
+        'bidel_winner',
         'hearts_broken',
         'first_trick',
         'pass_direction',
@@ -137,43 +182,56 @@ describe('engine contract fixture', () => {
     )
     expect(keysOf(present('trick'))).toEqual(sorted('led_by', 'led_suit', 'plays'))
     expect(keysOf(present('last_trick'))).toEqual(sorted('plays', 'winner'))
-    expect(keysOf(present('last_hand'))).toEqual(
-      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer', 'shelem', 'bidel'),
+    const handKeys = (game: string): string[] | undefined =>
+      statesOf(game)
+        .map((state) => state.last_hand)
+        .find(isObject)
+        ? keysOf(
+            statesOf(game)
+              .map((state) => state.last_hand)
+              .find(isObject),
+          )
+        : undefined
+    expect(handKeys('hokm')).toEqual(
+      sorted('hand_no', 'tricks', 'points', 'kot', 'next_hakem', 'next_dealer'),
     )
+    expect(handKeys('shelem')).toEqual(
+      sorted('hand_no', 'tricks', 'points', 'next_dealer', 'shelem'),
+    )
+    expect(handKeys('bidel')).toEqual(sorted('hand_no', 'next_dealer', 'bidel'))
     expect(keysOf(present('auction'))).toEqual(
       sorted('high', 'bids', 'passed', 'legal_bids', 'may_pass', 'declarer'),
     )
-    const auctions = wire.flatMap((step) =>
-      isObject(step.response.view.auction) ? [step.response.view.auction] : [],
-    )
+    const auctions = states.flatMap((state) => (isObject(state.auction) ? [state.auction] : []))
     expect(keysOf(auctions.map((auction) => auction.high).find(isObject))).toEqual(
       sorted('seat', 'amount'),
     )
-    const shelemRows = wire.flatMap((step) =>
-      isObject(step.response.view.last_hand) && isObject(step.response.view.last_hand.shelem)
-        ? [step.response.view.last_hand.shelem]
+    const shelemRows = states.flatMap((state) =>
+      isObject(state.last_hand) && isObject(state.last_hand.shelem)
+        ? [state.last_hand.shelem]
         : [],
     )
     expect(keysOf(shelemRows[0])).toEqual(
       sorted('declarer', 'bid', 'card_points', 'trick_points', 'made', 'slam'),
     )
     // Bidel's row is four seats and the moon: no field can hold a card or a team.
-    const bidelRows = wire.flatMap((step) =>
-      isObject(step.response.view.last_hand) && isObject(step.response.view.last_hand.bidel)
-        ? [step.response.view.last_hand.bidel]
-        : [],
+    const bidelRows = states.flatMap((state) =>
+      isObject(state.last_hand) && isObject(state.last_hand.bidel) ? [state.last_hand.bidel] : [],
     )
     expect(keysOf(bidelRows[0])).toEqual(sorted('penalty', 'moon'))
     expect(keysOf(wire.find((step) => step.response.bot !== null)?.response.bot)).toEqual(
-      sorted('seat', 'action', 'think_ms', 'level'),
+      sorted('action', 'think_ms', 'level'),
     )
   })
 
   it('pins every action shape and the card shape the UI sends', () => {
-    const actions = [
+    const wrappers = [
       ...wire.flatMap((step) => (step.request.type === 'act' ? [step.request.action] : [])),
       ...wire.flatMap((step) => (step.response.bot === null ? [] : [step.response.bot.action])),
     ].filter(isObject)
+    expect(wrappers.length).toBeGreaterThan(0)
+    expect(wrappers.every((wrapper) => keysOf(wrapper).join() === 'action,game')).toBe(true)
+    const actions = wrappers.flatMap((wrapper) => (isObject(wrapper.action) ? [wrapper.action] : []))
     const ofType = (type: string): unknown => actions.find((action) => action.type === type)
     expect(keysOf(ofType('call_trump'))).toEqual(sorted('type', 'suit'))
     expect(keysOf(ofType('play_card'))).toEqual(sorted('type', 'card'))
@@ -185,25 +243,43 @@ describe('engine contract fixture', () => {
     expect(keysOf(ofType('discard'))).toEqual(sorted('type', 'cards'))
     const discarded = actions.find((action) => action.type === 'discard')?.cards
     expect(Array.isArray(discarded) ? discarded.length : 0).toBe(4)
-    expect(keysOf({ type: 'discard', cards: [card, card, card, card] } satisfies Action)).toEqual(
-      sorted('type', 'cards'),
-    )
+    expect(
+      keysOf({
+        game: 'shelem',
+        action: { type: 'discard', cards: [card, card, card, card] },
+      } satisfies AnyAction),
+    ).toEqual(sorted('game', 'action'))
     // Bidel's pass is the same shape with three cards: fixed on the wire, so 2 or 4 cannot be sent.
     expect(keysOf(ofType('pass_cards'))).toEqual(sorted('type', 'cards'))
     const passed = actions.find((action) => action.type === 'pass_cards')?.cards
     expect(Array.isArray(passed) ? passed.length : 0).toBe(3)
-    expect(keysOf({ type: 'pass_cards', cards: [card, card, card] } satisfies Action)).toEqual(
-      sorted('type', 'cards'),
-    )
+    expect(
+      keysOf({
+        game: 'bidel',
+        action: { type: 'pass_cards', cards: [card, card, card] },
+      } satisfies AnyAction),
+    ).toEqual(sorted('game', 'action'))
     const used = new Set(actions.map((action) => action.type))
     expect([...ACTIONS].filter((type) => used.has(type)).sort()).toEqual([...used].sort())
 
-    const hand = views[0]?.your_hand
+    // The tagged action types the UI sends are pinned to each game's own union.
+    const typed: {
+      hokm: HokmAction
+      shelem: ShelemAction
+      bidel: BidelAction
+    } = {
+      hokm: { type: 'begin_next_hand' },
+      shelem: { type: 'pass' },
+      bidel: { type: 'pass_cards', cards: [card, card, card] },
+    }
+    expect(typed.hokm.type).toBe('begin_next_hand')
+
+    const hand = states[0]?.your_hand
     expect(keysOf(Array.isArray(hand) ? hand[0] : undefined)).toEqual(sorted('rank', 'suit'))
   })
 
   it('covers every phase, both trick shapes and every game', () => {
-    const phases = new Set(steps.map((step) => step.response.view.phase))
+    const phases = new Set(states.map((state) => state.phase))
     expect([...phases].sort()).toEqual([
       'auction',
       'discard',
@@ -212,38 +288,40 @@ describe('engine contract fixture', () => {
       'playing',
       'trump_call',
     ])
-    const games = new Set(steps.map((step) => step.response.view.game))
-    expect([...games].sort()).toEqual([...GAMES].sort())
-    expect(steps.some((step) => step.response.view.trick !== null)).toBe(true)
-    expect(steps.some((step) => step.response.view.last_trick !== null)).toBe(true)
-    expect(steps.some((step) => step.response.view.last_hand !== null)).toBe(true)
+    const games = new Set(states.map((state) => state.game))
+    expect([...games].sort()).toEqual([...GAME_IDS].sort())
+    expect(new Set(views.map((view) => view.turn)).size).toBeGreaterThan(0)
+    expect(states.some((state) => state.trick !== null)).toBe(true)
+    expect(states.some((state) => state.last_trick !== null)).toBe(true)
+    expect(states.some((state) => state.last_hand !== null)).toBe(true)
     // Bidel's two play flags: the fixture carries the first trick and a broken heart (AC-7, AC-8).
-    expect(steps.some((step) => step.response.view.first_trick)).toBe(true)
-    expect(steps.some((step) => step.response.view.hearts_broken)).toBe(true)
+    const bidel = statesOf('bidel')
+    expect(bidel.some((state) => state.first_trick === true)).toBe(true)
+    expect(bidel.some((state) => state.hearts_broken === true)).toBe(true)
   })
 
   // The Bidel hand, field by field (AC-10…AC-13), the way Hokm's and Shelem's rows are pinned above.
   // The script walks a deal, the four-way pass, thirteen tricks and the next deal; the match end
   // (`MatchComplete`) is not in the fixture because it needs a total of 100 — see the Rust comment.
   it('pins the Bidel hand end to end: four totals, both flags, the legal list and the summary', () => {
-    const bidel = views.filter((view) => view.game === 'bidel')
+    const bidel = statesOf('bidel')
     expect(bidel.length).toBeGreaterThan(50)
     const numbers = (value: unknown): number[] =>
       Array.isArray(value) ? value.filter((item): item is number => typeof item === 'number') : []
 
-    // AC-12: four seats hold four totals, and the team games keep that field zero (one board, two
-    // score shapes). AC-10: the first deal has scored nothing yet.
-    expect(bidel.every((view) => numbers(view.penalties).length === 4)).toBe(true)
+    // AC-12: four seats hold four totals; the team games no longer carry a `penalties` field at all
+    // (the flat union is gone), and the first deal has scored nothing yet.
+    expect(bidel.every((state) => numbers(state.penalties).length === 4)).toBe(true)
     expect(
-      views
-        .filter((view) => view.game !== 'bidel')
-        .every((view) => numbers(view.penalties).every((points) => points === 0)),
+      states
+        .filter((state) => state.game !== 'bidel')
+        .every((state) => !('penalties' in state)),
     ).toBe(true)
     expect(bidel[0]?.penalties).toEqual([0, 0, 0, 0])
 
     // AC-10, AC-11: the finished hand's row is `bidel`, its four scores sum to 26 when no seat shot
     // the moon, and the same four numbers are the totals the view carries.
-    const ended = bidel.find((view) => view.phase === 'hand_complete')
+    const ended = bidel.find((state) => state.phase === 'hand_complete')
     expect(ended).toBeDefined()
     const hand: Obj | null = ended !== undefined && isObject(ended.last_hand) ? ended.last_hand : null
     expect(hand).not.toBeNull()
@@ -256,61 +334,67 @@ describe('engine contract fixture', () => {
     expect(row?.moon).toBeNull()
     const score = penalty.map((points) => 0 - points)
     expect(ended?.penalties).toEqual(score)
-    expect(bidel.every((view) => numbers(view.penalties).every((points) => points <= 0))).toBe(true)
-    // Bidel has no teams: the team columns of the shared summary stay zero and empty.
-    expect(hand?.tricks).toEqual([0, 0])
-    expect(hand?.points).toEqual([0, 0])
-    expect(hand?.kot).toBeNull()
-    expect(hand?.shelem).toBeNull()
-    expect(hand?.next_hakem).toBeNull()
+    expect(bidel.every((state) => numbers(state.penalties).every((points) => points <= 0))).toBe(
+      true,
+    )
+    // Bidel has no teams: the hand row carries no team fields at all.
+    expect(hand).not.toHaveProperty('tricks')
+    expect(hand).not.toHaveProperty('points')
+    expect(hand).not.toHaveProperty('kot')
+    expect(hand).not.toHaveProperty('shelem')
+    expect(hand).not.toHaveProperty('next_hakem')
     expect(hand?.hand_no).toBe(ended?.hand_no)
-    const teamSummaries = wire
-      .filter((step) => step.response.view.game !== 'bidel')
-      .flatMap((step) => (isObject(step.response.view.last_hand) ? [step.response.view.last_hand] : []))
+    const teamSummaries = states
+      .filter((state) => state.game !== 'bidel')
+      .flatMap((state) => (isObject(state.last_hand) ? [state.last_hand] : []))
     expect(teamSummaries.length).toBeGreaterThan(0)
-    expect(teamSummaries.every((summary) => summary.bidel === null)).toBe(true)
+    expect(teamSummaries.every((summary) => !('bidel' in summary))).toBe(true)
 
-    // AC-7, AC-8: the two flags are the board's words for the bans, and both are false in the team
-    // games, which have neither rule.
+    // AC-7, AC-8: the two flags are the board's words for the bans, and the team games have neither
+    // field; the same holds for the pass direction.
     expect(bidel[0]?.first_trick).toBe(true)
-    expect(bidel.find((view) => view.phase === 'hand_complete')?.first_trick).toBe(false)
+    expect(bidel.find((state) => state.phase === 'hand_complete')?.first_trick).toBe(false)
     expect(bidel[0]?.hearts_broken).toBe(false)
-    expect(bidel.some((view) => view.hearts_broken === true)).toBe(true)
-    expect(views.filter((view) => view.game !== 'bidel').every((view) => view.first_trick === false)).toBe(true)
-    expect(views.filter((view) => view.game !== 'bidel').every((view) => view.hearts_broken === false)).toBe(true)
+    expect(bidel.some((state) => state.hearts_broken === true)).toBe(true)
+    const teamStates = states.filter((state) => state.game !== 'bidel')
+    expect(teamStates.every((state) => !('first_trick' in state))).toBe(true)
+    expect(teamStates.every((state) => !('hearts_broken' in state))).toBe(true)
 
     // AC-3: the pass direction is the engine's, named on the wire for the hands that pass; the team
     // games carry none. The board renders this field instead of a second copy of the cycle.
-    const passing = bidel.filter((view) => view.phase === 'passing')
+    const passing = bidel.filter((state) => state.phase === 'passing')
     expect(passing.length).toBeGreaterThan(0)
-    expect(passing.find((view) => view.hand_no === 1)?.pass_direction).toBe('right')
-    expect(passing.find((view) => view.hand_no === 2)?.pass_direction).toBe('left')
-    expect(new Set(passing.map((view) => view.pass_direction))).toEqual(new Set(['right', 'left']))
-    expect(views.filter((view) => view.game !== 'bidel').every((view) => view.pass_direction === null)).toBe(true)
+    expect(passing.find((state) => state.hand_no === 1)?.pass_direction).toBe('right')
+    expect(passing.find((state) => state.hand_no === 2)?.pass_direction).toBe('left')
+    expect(new Set(passing.map((state) => state.pass_direction))).toEqual(
+      new Set<PassDirection>(['right', 'left']),
+    )
+    expect(teamStates.every((state) => !('pass_direction' in state))).toBe(true)
 
     // AC-4, AC-6: `legal` is the engine's list, never the UI's, so every card offered is one the seat
     // holds, and an empty list is exactly "not this seat's turn". Cards are compared whole, so the
     // test never grows a rank or suit rule of its own.
     const asCard = (value: unknown): string => JSON.stringify(value)
-    const offersOwnCards = (view: Obj): boolean => {
-      const hand = Array.isArray(view.your_hand) ? view.your_hand.map(asCard) : []
-      const legal = Array.isArray(view.legal) ? view.legal.map(asCard) : []
+    const offersOwnCards = (state: Obj): boolean => {
+      const hand = Array.isArray(state.your_hand) ? state.your_hand.map(asCard) : []
+      const legal = Array.isArray(state.legal) ? state.legal.map(asCard) : []
       return legal.every((offered) => hand.includes(offered))
     }
     expect(bidel.every(offersOwnCards)).toBe(true)
-    expect(bidel.some((view) => Array.isArray(view.legal) && view.legal.length > 0)).toBe(true)
-    expect(bidel.some((view) => Array.isArray(view.legal) && view.legal.length === 0)).toBe(true)
+    expect(bidel.some((state) => Array.isArray(state.legal) && state.legal.length > 0)).toBe(true)
+    expect(bidel.some((state) => Array.isArray(state.legal) && state.legal.length === 0)).toBe(true)
 
     // AC-13: the match is unfinished at the last step, so `bidel_winner` is null everywhere and the
-    // phase is what tells an unfinished match from a drawn one. Bidel never fills the team winner.
-    expect(bidel.map((view) => view.phase)).toContain('hand_complete')
-    expect([...new Set(bidel.map((view) => view.phase))].sort()).toEqual([
+    // phase is what tells an unfinished match from a drawn one. Bidel carries no team winner field.
+    expect(bidel.map((state) => state.phase)).toContain('hand_complete')
+    expect([...new Set(bidel.map((state) => state.phase))].sort()).toEqual([
       'hand_complete',
       'passing',
       'playing',
     ])
-    expect(views.every((view) => view.bidel_winner === null)).toBe(true)
-    expect(bidel.every((view) => view.winner === null)).toBe(true)
+    expect(bidel.every((state) => state.bidel_winner === null)).toBe(true)
+    expect(teamStates.every((state) => !('bidel_winner' in state))).toBe(true)
+    expect(bidel.every((state) => !('winner' in state))).toBe(true)
 
     // AC-12: the next deal carries the four totals, rotates the dealer and keeps the last hand's
     // summary on the wire for the panel that is still mounted.
@@ -321,5 +405,7 @@ describe('engine contract fixture', () => {
     expect(last?.penalties).toEqual(score)
     expect(last?.dealer).not.toBe(ended?.dealer)
     expect(last?.last_hand).toEqual(hand)
+    // Kot is only Hokm's summary domain; the union value list stays pinned for that game.
+    expect(KOTS).toContain<Kot>('kot')
   })
 })

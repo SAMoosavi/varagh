@@ -11,12 +11,13 @@ use std::fs;
 use std::path::PathBuf;
 
 use serde::Deserialize;
+use serde::Serialize;
 
-use hokm_engine::api::{
-    Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView, Phase,
-};
+use hokm_engine::api::{BotTurn, Difficulty, EngineError, Turn, View};
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::{Seat, SEATS};
+use hokm_engine::core::trick::CompletedTrick;
+use hokm_engine::games::{AnyAction, AnyState};
 use hokm_engine::{bidel, hokm, shelem};
 
 /// A recorded file. The shapes mirror `bin/sim.rs`'s writer field for field; nothing here reads a
@@ -39,7 +40,7 @@ struct LevelReplay {
 struct MatchReplay {
     seed: u64,
     hands: Vec<HandReplay>,
-    final_view: MatchView,
+    final_view: View,
 }
 
 #[derive(Deserialize)]
@@ -48,19 +49,21 @@ struct HandReplay {
     deal: [Vec<Card>; SEATS],
     steps: Vec<StepReplay>,
     tricks: Vec<CompletedTrick>,
-    summary: Option<HandSummary>,
+    /// The game's own hand summary, serialised.
+    summary: Option<serde_json::Value>,
 }
 
 #[derive(Deserialize)]
 struct StepReplay {
     seq: u32,
-    phase: Phase,
+    /// The game's own phase, serialised.
+    phase: serde_json::Value,
     seat: Seat,
     legal: Vec<Card>,
     legal_bids: Vec<u16>,
     may_pass: Option<bool>,
     hand_counts: [u8; 4],
-    action: Action,
+    action: AnyAction,
 }
 
 /// The three live states behind one interface, so the loop below is written once (it mirrors the
@@ -81,34 +84,156 @@ impl Any {
         }
     }
 
-    fn view(&self, seat: Seat) -> MatchView {
+    fn state(&self, seat: Seat) -> AnyState {
         match self {
-            Self::Hokm(state) => state.view(seat),
-            Self::Shelem(state) => state.view(seat),
-            Self::Bidel(state) => state.view(seat),
+            Self::Hokm(state) => AnyState::Hokm(state.view(seat)),
+            Self::Shelem(state) => AnyState::Shelem(state.view(seat)),
+            Self::Bidel(state) => AnyState::Bidel(state.view(seat)),
         }
     }
 
-    fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
+    fn seq(&self) -> u32 {
         match self {
-            Self::Hokm(state) => {
-                hokm::Action::try_from(action).and_then(|action| state.act(seq, action))
-            }
-            Self::Shelem(state) => {
-                shelem::Action::try_from(action).and_then(|action| state.act(seq, action))
-            }
-            Self::Bidel(state) => {
-                bidel::Action::try_from(action).and_then(|action| state.act(seq, action))
-            }
+            Self::Hokm(state) => state.seq(),
+            Self::Shelem(state) => state.seq(),
+            Self::Bidel(state) => state.seq(),
         }
     }
 
-    fn bot(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+    fn difficulty(&self) -> Difficulty {
         match self {
-            Self::Hokm(state) => state.bot_turn(seat, level),
-            Self::Shelem(state) => state.bot_turn(seat, level),
-            Self::Bidel(state) => state.bot_turn(seat, level),
+            Self::Hokm(state) => state.difficulty(),
+            Self::Shelem(state) => state.difficulty(),
+            Self::Bidel(state) => state.difficulty(),
         }
+    }
+
+    fn turn(&self) -> Turn {
+        match self {
+            Self::Hokm(state) => state.turn(),
+            Self::Shelem(state) => state.turn(),
+            Self::Bidel(state) => state.turn(),
+        }
+    }
+
+    fn view(&self) -> View {
+        View {
+            seq: self.seq(),
+            turn: self.turn(),
+            difficulty: self.difficulty(),
+            state: self.state(Seat::South),
+        }
+    }
+
+    fn act(&mut self, seq: u32, action: AnyAction) -> Result<(), EngineError> {
+        match (self, action) {
+            (Self::Hokm(state), AnyAction::Hokm(action)) => state.act(seq, action),
+            (Self::Shelem(state), AnyAction::Shelem(action)) => state.act(seq, action),
+            (Self::Bidel(state), AnyAction::Bidel(action)) => state.act(seq, action),
+            _ => Err(EngineError::WrongPhase),
+        }
+    }
+
+    fn bot(&self, level: Difficulty) -> Option<BotTurn> {
+        match self {
+            Self::Hokm(state) => state.bot_turn(level),
+            Self::Shelem(state) => state.bot_turn(level),
+            Self::Bidel(state) => state.bot_turn(level),
+        }
+    }
+}
+
+fn json<T: Serialize>(value: &T) -> serde_json::Value {
+    serde_json::to_value(value).unwrap_or_else(|error| panic!("serialising failed: {error}"))
+}
+
+fn your_hand(state: &AnyState) -> &[Card] {
+    match state {
+        AnyState::Hokm(view) => &view.your_hand,
+        AnyState::Shelem(view) => &view.your_hand,
+        AnyState::Bidel(view) => &view.your_hand,
+    }
+}
+
+fn current(state: &AnyState) -> Seat {
+    match state {
+        AnyState::Hokm(view) => view.current,
+        AnyState::Shelem(view) => view.current,
+        AnyState::Bidel(view) => view.current,
+    }
+}
+
+fn legal(state: &AnyState) -> &[Card] {
+    match state {
+        AnyState::Hokm(view) => &view.legal,
+        AnyState::Shelem(view) => &view.legal,
+        AnyState::Bidel(view) => &view.legal,
+    }
+}
+
+fn hand_counts(state: &AnyState) -> [u8; 4] {
+    match state {
+        AnyState::Hokm(view) => view.hand_counts,
+        AnyState::Shelem(view) => view.hand_counts,
+        AnyState::Bidel(view) => view.hand_counts,
+    }
+}
+
+fn phase_json(state: &AnyState) -> serde_json::Value {
+    match state {
+        AnyState::Hokm(view) => json(&view.phase),
+        AnyState::Shelem(view) => json(&view.phase),
+        AnyState::Bidel(view) => json(&view.phase),
+    }
+}
+
+fn last_hand_json(state: &AnyState) -> Option<serde_json::Value> {
+    match state {
+        AnyState::Hokm(view) => view.last_hand.as_ref().map(json),
+        AnyState::Shelem(view) => view.last_hand.as_ref().map(json),
+        AnyState::Bidel(view) => view.last_hand.as_ref().map(json),
+    }
+}
+
+fn last_trick_of(state: &AnyState) -> Option<&CompletedTrick> {
+    match state {
+        AnyState::Hokm(view) => view.last_trick.as_ref(),
+        AnyState::Shelem(view) => view.last_trick.as_ref(),
+        AnyState::Bidel(view) => view.last_trick.as_ref(),
+    }
+}
+
+fn is_hand_over(state: &AnyState) -> bool {
+    match state {
+        AnyState::Hokm(view) => matches!(
+            view.phase,
+            hokm::Phase::HandComplete | hokm::Phase::MatchComplete
+        ),
+        AnyState::Shelem(view) => matches!(
+            view.phase,
+            shelem::Phase::HandComplete | shelem::Phase::MatchComplete
+        ),
+        AnyState::Bidel(view) => matches!(
+            view.phase,
+            bidel::Phase::HandComplete | bidel::Phase::MatchComplete
+        ),
+    }
+}
+
+fn is_match_over(state: &AnyState) -> bool {
+    match state {
+        AnyState::Hokm(view) => view.phase == hokm::Phase::MatchComplete,
+        AnyState::Shelem(view) => view.phase == shelem::Phase::MatchComplete,
+        AnyState::Bidel(view) => view.phase == bidel::Phase::MatchComplete,
+    }
+}
+
+fn begin_next(game: &str) -> AnyAction {
+    match game {
+        "hokm" => AnyAction::Hokm(hokm::Action::BeginNextHand),
+        "shelem" => AnyAction::Shelem(shelem::Action::BeginNextHand),
+        "bidel" => AnyAction::Bidel(bidel::Action::BeginNextHand),
+        other => panic!("no replay for game {other}"),
     }
 }
 
@@ -171,25 +296,28 @@ fn play(game: &str, matched: &MatchReplay, level: Difficulty) {
     for (position, hand) in matched.hands.iter().enumerate() {
         let hand_no = position + 1;
         let deal: [Vec<Card>; SEATS] =
-            std::array::from_fn(|index| state.view(Seat::ALL[index]).your_hand);
+            std::array::from_fn(|index| your_hand(&state.state(Seat::ALL[index])).to_vec());
         assert_eq!(deal, hand.deal, "{game} {level:?} hand {hand_no}: the deal");
 
         let mut tricks = Vec::new();
         let mut last_trick: Option<CompletedTrick> = None;
         for step in &hand.steps {
-            let seen = state.view(step.seat);
+            let seen = state.state(step.seat);
             let at = format!("{game} {level:?} hand {hand_no} seq {}", step.seq);
-            assert_eq!(seen.seq, step.seq, "{at}: sequence number");
-            assert_eq!(seen.phase, step.phase, "{at}: phase");
-            assert_eq!(seen.current, step.seat, "{at}: the seat on turn");
-            assert_eq!(seen.legal, step.legal, "{at}: the legal set");
-            assert_eq!(seen.hand_counts, step.hand_counts, "{at}: hand counts");
-            if let Some(auction) = &seen.auction {
-                assert_eq!(auction.legal_bids, step.legal_bids, "{at}: the bid ladder");
-                assert_eq!(Some(auction.may_pass), step.may_pass, "{at}: may pass");
+            assert_eq!(state.seq(), step.seq, "{at}: sequence number");
+            assert_eq!(phase_json(&seen), step.phase, "{at}: phase");
+            assert_eq!(current(&seen), step.seat, "{at}: the seat on turn");
+            assert_eq!(legal(&seen), step.legal.as_slice(), "{at}: the legal set");
+            assert_eq!(hand_counts(&seen), step.hand_counts, "{at}: hand counts");
+            if let AnyState::Shelem(view) = &seen {
+                assert_eq!(
+                    view.auction.legal_bids, step.legal_bids,
+                    "{at}: the bid ladder"
+                );
+                assert_eq!(Some(view.auction.may_pass), step.may_pass, "{at}: may pass");
             }
             assert_eq!(
-                state.bot(step.seat, level).map(|turn| turn.action),
+                state.bot(level).map(|turn| turn.action),
                 Some(step.action),
                 "{at}: the bot's choice"
             );
@@ -198,11 +326,11 @@ fn play(game: &str, matched: &MatchReplay, level: Difficulty) {
                 .unwrap_or_else(|error| panic!("{at}: the engine refused: {error:?}"));
 
             // `last_trick` is Some from the first completed trick on, so a new value is a new trick.
-            let after = state.view(Seat::South);
-            if let Some(done) = after.last_trick {
-                if last_trick.as_ref() != Some(&done) {
+            let after = state.state(Seat::South);
+            if let Some(done) = last_trick_of(&after) {
+                if last_trick.as_ref() != Some(done) {
                     tricks.push(done.clone());
-                    last_trick = Some(done);
+                    last_trick = Some(done.clone());
                 }
             }
         }
@@ -211,32 +339,31 @@ fn play(game: &str, matched: &MatchReplay, level: Difficulty) {
             "{game} {level:?} hand {hand_no}: trick winners"
         );
 
-        let after = state.view(Seat::South);
+        let after = state.state(Seat::South);
         assert_eq!(
-            after.last_hand, hand.summary,
+            last_hand_json(&after),
+            hand.summary,
             "{game} {level:?} hand {hand_no}: the hand's summary"
         );
         assert!(
-            matches!(after.phase, Phase::HandComplete | Phase::MatchComplete),
-            "{game} {level:?} hand {hand_no}: the hand is over, got {:?}",
-            after.phase
+            is_hand_over(&after),
+            "{game} {level:?} hand {hand_no}: the hand is over"
         );
-        if after.phase == Phase::MatchComplete {
+        if is_match_over(&after) {
             assert_eq!(
                 position + 1,
                 matched.hands.len(),
                 "{game} {level:?}: no hand is recorded after the match ends"
             );
         } else {
-            state
-                .act(after.seq, Action::BeginNextHand)
-                .unwrap_or_else(|error| {
-                    panic!("{game} {level:?} hand {hand_no}: next hand refused: {error:?}")
-                });
+            let seq = state.seq();
+            state.act(seq, begin_next(game)).unwrap_or_else(|error| {
+                panic!("{game} {level:?} hand {hand_no}: next hand refused: {error:?}")
+            });
         }
     }
     assert_eq!(
-        state.view(Seat::South),
+        state.view(),
         matched.final_view,
         "{game} {level:?} seed {}: the final view — scores, winner and last summary",
         matched.seed

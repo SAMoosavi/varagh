@@ -5,26 +5,27 @@ import { HandRail } from '../../components/HandRail'
 import { Seats } from '../../components/Seats'
 import type { SeatPosition, SeatView } from '../../components/Seat'
 import { TrickArea } from '../../components/TrickArea'
-import { NAME_OF, TEAM_OF } from '../../game/ring'
+import { LOCAL, NAME_OF, TEAM_OF } from '../../game/ring'
 import type { Match } from '../../game/useMatch'
 import { t, type Locale } from '../../i18n'
 import { formatNumber, isolateLtr } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
-import type { MatchView, PassDirection } from '../../ipc/types'
+import type { View } from '../../ipc/types'
+import type { BidelState, BoardProps, PassDirection } from '../registry'
 import { PassingPanel } from './PassingPanel'
 import { SEAT_ORDER } from './seats'
 import { HandSummaryPanel } from './Summary'
 
 /** Bidel's board for one seat: four per-seat scores, trick, pass and hand all come from the view.
  *  Exported for the Bidel test: the per-seat number is the one place a score could leak a team. */
-export function seatsOf(view: MatchView, locale: Locale): Record<SeatPosition, SeatView> {
-  const onTurn = view.phase === 'playing' || view.phase === 'passing'
+export function seatsOf(state: BidelState, locale: Locale): Record<SeatPosition, SeatView> {
+  const onTurn = state.phase === 'playing' || state.phase === 'passing'
   const seat = (side: SeatPosition): SeatView => {
-    const penalty = view.penalties[SEAT_ORDER.indexOf(side)] ?? 0
-    const turn = onTurn && view.current === side
+    const penalty = state.penalties[SEAT_ORDER.indexOf(side)] ?? 0
+    const turn = onTurn && state.current === side
     const marker = [
       `${t('seat.penalty')} ${isolateLtr(formatNumber(penalty, locale))}`,
-      turn && side === view.you ? t('seat.yourTurn') : '',
+      turn && side === LOCAL ? t('seat.yourTurn') : '',
     ].filter((part) => part !== '')
     return {
       side,
@@ -58,15 +59,16 @@ export interface BidelSurfaces {
   penaltyLabel: boolean
 }
 
-export function bidelSurfaces(view: MatchView): BidelSurfaces {
-  const bidel = view.game === 'bidel'
+export function bidelSurfaces(view: View): BidelSurfaces {
+  const state = view.state
+  const bidel = state.game === 'bidel' ? state : null
   return {
     // The engine reports `passing` only on the hands that pass and names the direction itself; hand 4
     // opens in `playing` with `pass_direction: null` (AC-3).
-    pass: bidel && view.phase === 'passing' ? view.pass_direction : null,
-    heartsBroken: bidel && view.phase === 'playing' && view.hearts_broken,
-    ban: bidel && view.phase === 'playing' && view.first_trick,
-    penaltyLabel: bidel,
+    pass: bidel !== null && bidel.phase === 'passing' ? bidel.pass_direction : null,
+    heartsBroken: bidel !== null && bidel.phase === 'playing' && bidel.hearts_broken,
+    ban: bidel !== null && bidel.phase === 'playing' && bidel.first_trick,
+    penaltyLabel: bidel !== null,
   }
 }
 
@@ -91,19 +93,20 @@ export function BidelBan() {
 
 export interface BidelBoardProps {
   match: Match
-  view: MatchView
+  view: View
+  state: BidelState
   /** AC-51: the shell focuses the pause control on Resume; the board renders it. */
   pauseRef: RefObject<HTMLButtonElement | null>
 }
 
-export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
+function BidelBoardView({ match, view, state, pauseRef }: BidelBoardProps) {
   const locale = useLocale()
 
   // The exchange's selection (AC-4): three cards for the pass, held here because the hand shows it
   // and the panel counts it. The hand number is the selection's owner, so a new exchange starts
   // empty without an effect resetting it. `sent` is the atomic pass: the human's three are held
   // while the other seats choose, and a second Confirm cannot go.
-  const exchange = view.phase === 'passing' ? view.hand_no : null
+  const exchange = state.phase === 'passing' ? state.hand_no : null
   const [choice, setChoice] = useState<{ hand: number | null; cards: Card[]; sent: boolean }>({
     hand: null,
     cards: [],
@@ -111,7 +114,7 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
   })
   const chosen = choice.hand === exchange ? choice.cards : []
   const sent =
-    choice.hand === exchange && choice.sent && (match.error === null || view.current !== view.you)
+    choice.hand === exchange && choice.sent && (match.error === null || state.current !== LOCAL)
   const toggle = (card: Card): void =>
     setChoice((previous) => {
       if (sent) return previous
@@ -134,10 +137,10 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
       {t('seat.penalty')}
     </span>
   ) : null
-  const summary = view.phase === 'hand_complete' ? view.last_hand : null
+  const summary = state.phase === 'hand_complete' ? state.last_hand : null
   // The hand ends as soon as someone reaches −100, so the others may still hold cards: they are not
   // playable and must not sit under the summary as a lone dimmed face.
-  const cards = view.phase === 'hand_complete' ? [] : view.your_hand
+  const cards = state.phase === 'hand_complete' ? [] : state.your_hand
   const pill = bidel.heartsBroken ? <BidelPill /> : null
 
   const passing =
@@ -153,7 +156,7 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
           // The flag goes first: the engine's answer is a round-trip away, and a second Confirm in
           // that window would be a second send for a seat that has already chosen.
           setChoice({ hand: exchange, cards: chosen, sent: true })
-          match.act({ type: 'pass_cards', cards: [first, second, third] })
+          match.act({ game: 'bidel', action: { type: 'pass_cards', cards: [first, second, third] } })
           // AC-17: the exchange is over for this player; hand focus back for the play that follows.
           document.querySelector<HTMLButtonElement>('[data-testid="hand-rail"] .card-button')?.focus()
         }}
@@ -174,7 +177,7 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
           type="button"
           className="hand-panel__action"
           data-testid="begin-next-hand"
-          onClick={() => match.act({ type: 'begin_next_hand' })}
+          onClick={() => match.act({ game: 'bidel', action: { type: 'begin_next_hand' } })}
         >
           {t('summary.next')}
         </button>
@@ -193,11 +196,11 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
 
   // The held trick wins over the live one: for the 740 ms hold after the fourth card the engine has already
   // cleared `trick`, so the board shows the finished frame (and the winner outline) instead.
-  const shown = match.hold ?? view.trick
+  const shown = match.hold ?? state.trick
   const trick = shown === null ? [] : shown.plays.map(([seat, card]) => ({ seat, card }))
   const winner = match.hold === null ? null : match.hold.winner
 
-  const seats = seatsOf(view, locale)
+  const seats = seatsOf(state, locale)
   const seatViews = [seats.north, seats.west, seats.east, seats.south]
 
   return (
@@ -205,7 +208,7 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
       title={
         <span className="header__stack">
           <span className="header__line">
-            {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
+            {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(state.hand_no, locale)}`}
           </span>
           {penaltyLabel}
         </span>
@@ -226,8 +229,8 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
         </button>
       }
       seq={view.seq}
-      phase={view.phase}
-      game={view.game}
+      phase={state.phase}
+      game={view.state.game}
     >
       <Seats
         seats={seatViews}
@@ -239,10 +242,11 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
             <HandRail
               hand={{
                 cards,
-                legal: view.legal,
-                onPlay: (card: Card) => match.act({ type: 'play_card', card }),
+                legal: state.legal,
+                onPlay: (card: Card) =>
+                  match.act({ game: 'bidel', action: { type: 'play_card', card } }),
                 // Only a live trick dims an unplayable card; the exchange keeps every card legible.
-                dimUnplayable: view.phase === 'playing',
+                dimUnplayable: state.phase === 'playing',
                 select:
                   bidel.pass === null
                     ? undefined
@@ -259,4 +263,10 @@ export function BidelBoard({ match, view, pauseRef }: BidelBoardProps) {
       />
     </Frame>
   )
+}
+
+export function BidelBoard({ match, view, pauseRef }: BoardProps) {
+  return view.state.game === 'bidel' ? (
+    <BidelBoardView match={match} view={view} state={view.state} pauseRef={pauseRef} />
+  ) : null
 }
