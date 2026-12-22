@@ -1,11 +1,35 @@
-import { en, type Dict, type Key } from './en'
+import { REGISTRY, type GameKey } from '../games/registry'
+import { en, type Dict as BaseDict, type Key as BaseKey } from './en'
 import { fa } from './fa'
 
-export type { Dict, Key }
+export type Key = BaseKey | GameKey
+export type Dict = Record<Key, string>
 export type Locale = 'en' | 'fa'
 
 const STORAGE_KEY = 'varagh.locale'
-export const DICTS: Record<Locale, Dict> = { en, fa }
+
+// Built on first read, not at import time: the registry imports the games, whose boards import
+// this module, so touching `REGISTRY` while modules are still evaluating would hit its TDZ.
+let merged: Record<Locale, Dict> | null = null
+const dictionaries = (): Record<Locale, Dict> => {
+  if (merged !== null) return merged
+  const merge = (locale: Locale, base: BaseDict): Dict => {
+    const dict: Record<string, string> = {}
+    Object.assign(dict, base)
+    for (const entry of Object.values(REGISTRY)) Object.assign(dict, entry.i18n[locale])
+    return dict as Dict
+  }
+  merged = { en: merge('en', en), fa: merge('fa', fa) }
+  return merged
+}
+export const DICTS: Record<Locale, Dict> = {
+  get en() {
+    return dictionaries().en
+  },
+  get fa() {
+    return dictionaries().fa
+  },
+}
 
 // Endonyms, shown in their own language in both locales (design brief, Menu): the menu and the
 // pause sheet share one list, so a mid-match switch offers exactly what the menu does (AC-50).
@@ -43,6 +67,7 @@ let locale: Locale = detectLocale()
 const listeners = new Set<() => void>()
 
 const applyDocument = (): void => {
+  if (typeof document === 'undefined') return
   document.documentElement.lang = locale
   document.documentElement.dir = locale === 'fa' ? 'rtl' : 'ltr'
 }
@@ -53,7 +78,7 @@ applyDocument()
 
 export const getLocale = (): Locale => locale
 
-export const t = (key: Key): string => DICTS[locale][key]
+export const t = (key: Key): string => dictionaries()[locale][key]
 
 export const setLocale = (next: Locale): void => {
   if (next === locale) return

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 import { cardKey, SuitGlyph, SUITS, type Card } from '../../cards'
 import { Frame } from '../../components/Frame'
 import { HandRail } from '../../components/HandRail'
@@ -8,11 +8,9 @@ import { TrickArea } from '../../components/TrickArea'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import type { Match } from '../../game/useMatch'
 import { t, type Locale } from '../../i18n'
-import { formatNumber, formatScore, isolateLtr } from '../../i18n/format'
+import { formatNumber, isolateLtr } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
 import { SEATS, type MatchView, type PassDirection } from '../../ipc/types'
-import { AuctionPanel } from './AuctionPanel'
-import { DiscardPanel } from './DiscardPanel'
 import { HandSummaryPanel } from './HandSummaryPanel'
 import { PassingPanel } from './PassingPanel'
 
@@ -22,8 +20,6 @@ export function seatsOf(view: MatchView, locale: Locale): Record<SeatPosition, S
   const onTurn =
     view.phase === 'trump_call' ||
     view.phase === 'playing' ||
-    view.phase === 'auction' ||
-    view.phase === 'discard' ||
     // Bidel's exchange owes a choice per seat, so the ring shows whose pass is outstanding (AC-3).
     view.phase === 'passing'
   // Bidel scores four seats for themselves (AC-12): each seat's number is its cumulative score,
@@ -110,30 +106,17 @@ export interface LegacyBoardProps {
 export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
   const locale = useLocale()
 
-  // The exchange's selection (AC-4, AC-16): four of sixteen for the widow, three for Bidel's pass,
-  // held here because the hand shows it and the panel counts it. The hand number is the selection's
-  // owner, so a new exchange starts empty without an effect resetting it. `sent` is Bidel's atomic
-  // pass: the human's three are held while the other seats choose, and a second Confirm cannot go.
-  const exchange = view.phase === 'discard' || view.phase === 'passing' ? view.hand_no : null
+  // Bidel's exchange selection (AC-4): three cards for the pass, held here because the hand shows
+  // it and the panel counts it. The hand number is the selection's owner, so a new exchange starts
+  // empty without an effect resetting it. `sent` is Bidel's atomic pass: the human's three are held
+  // while the other seats choose, and a second Confirm cannot go.
+  const exchange = view.phase === 'passing' ? view.hand_no : null
   const [choice, setChoice] = useState<{ hand: number | null; cards: Card[]; sent: boolean }>({
     hand: null,
     cards: [],
     sent: false,
   })
   const chosen = choice.hand === exchange ? choice.cards : []
-
-  // AC-40: the auction panel takes focus in on every turn, so it has to hand it on when it closes.
-  // Entering the exchange otherwise leaves focus on <body>, and a keyboard player has to Tab the
-  // whole board to reach the sixteen cards.
-  const phase = view.phase
-  const current = view.current
-  const focusedPhase = useRef<typeof phase>(phase)
-  useEffect(() => {
-    const previous = focusedPhase.current
-    focusedPhase.current = phase
-    if (previous === 'discard' || phase !== 'discard' || current !== view.you) return
-    document.querySelector<HTMLButtonElement>('[data-testid="hand-rail"] .card-button')?.focus()
-  }, [phase, current, view])
 
   const myTeam = TEAM_OF[view.you]
   // Bidel's own surfaces are decided from the view in one place; the shared board below branches
@@ -146,94 +129,40 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
       {t('seat.penalty')}
     </span>
   ) : null
-  // AC-24: the contract is on the header for the whole hand — declarer, bid and both teams' running
-  // tricks — beside the match score, never instead of it.
-  const contractAuction = view.auction
-  const declarer = contractAuction?.declarer ?? null
-  const contract =
-    view.game !== 'shelem' || declarer === null || contractAuction?.high == null ? null : (
-      <span className="header__contract" data-testid="contract-line">
-        <span>{t(NAME_OF[declarer])}</span>
-        <span>
-          {t('summary.shelem.bid')}{' '}
-          <span dir="ltr">{formatNumber(contractAuction.high.amount, locale)}</span>
-        </span>
-        <span>
-          {t('summary.tricks')}{' '}
-          <span dir="ltr">
-            {formatScore(
-              ofTeam(view.tricks_won, myTeam),
-              ofTeam(view.tricks_won, otherTeam(myTeam)),
-              locale,
-            )}
-          </span>
-        </span>
-      </span>
-    )
   const summary = view.phase === 'hand_complete' ? view.last_hand : null
   // The hand ends as soon as one team takes seven tricks, so the loser may still hold cards: they
   // are not playable and must not sit under the summary as a lone dimmed face.
   const cards = view.phase === 'hand_complete' ? [] : view.your_hand
 
-  // No pill under the hand summary. Hokm has none before its call; Shelem says out loud that trump
-  // is not set until the declarer leads (AC-18), with a shape as well as the words.
+  // No pill under the hand summary. Hokm has none before its call; Shelem's "trump not set" pill
+  // belongs to its own board.
   const trump =
     view.phase === 'hand_complete' ? null : view.trump !== null ? (
       <p className="trump-pill" data-testid="trump-pill">
         <SuitGlyph suit={view.trump} size={16} />
         <span>{t(`suit.${view.trump}`)}</span>
       </p>
-    ) : view.game === 'shelem' ? (
-      <p className="trump-pill trump-pill--unset" data-testid="trump-pill">
-        <span className="trump-pill__shape" aria-hidden="true" />
-        <span>{t('trump.unset')}</span>
-      </p>
     ) : null
   const pill = view.game === 'bidel' ? (bidel.heartsBroken ? <BidelPill /> : null) : trump
 
-  const auction =
-    view.phase === 'auction' ? (
-      <AuctionPanel
-        view={view}
-        onBid={(amount) => match.act({ type: 'bid', amount })}
-        onPass={() => match.act({ type: 'pass' })}
-      />
-    ) : null
-
-  const discarding = view.phase === 'discard' && view.current === view.you
   // A refused pass must not leave the exchange waiting with no way back: an error while the turn is
   // still ours reopens it, and the chosen three stay put. The flag itself is local, not wire state,
   // because the engine's "current has moved" answer is a round-trip away.
   const sent =
     choice.hand === exchange && choice.sent && (match.error === null || view.current !== view.you)
-  // `limit` is the only number each exchange may express: Bidel sends a fixed three, the widow
-  // takes as many as the player likes before confirming exactly four. A sent pass is frozen.
-  const toggle = (card: Card, limit = Number.POSITIVE_INFINITY): void =>
+  // Bidel sends a fixed three; a sent pass is frozen.
+  const toggle = (card: Card): void =>
     setChoice((previous) => {
       if (sent) return previous
       const cards = previous.hand === exchange ? previous.cards : []
       const holds = cards.some((held) => cardKey(held) === cardKey(card))
-      if (!holds && cards.length >= limit) return { hand: exchange, cards, sent: false }
+      if (!holds && cards.length >= 3) return { hand: exchange, cards, sent: false }
       return {
         hand: exchange,
         cards: holds ? cards.filter((held) => cardKey(held) !== cardKey(card)) : [...cards, card],
         sent: false,
       }
     })
-  const discard =
-    discarding ? (
-      <DiscardPanel
-        chosen={chosen}
-        onUndo={() => setChoice({ hand: exchange, cards: [], sent: false })}
-        onConfirm={() => {
-          const [first, second, third, fourth] = chosen
-          if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
-            return
-          }
-          match.act({ type: 'discard', cards: [first, second, third, fourth] })
-        }}
-      />
-    ) : null
 
   const passing =
     bidel.pass === null ? null : (
@@ -330,7 +259,6 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
             {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
           </span>
           {penaltyLabel}
-          {contract}
         </span>
       }
       inert={match.paused}
@@ -365,7 +293,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         rail={
           <>
             {error}
-            {auction ?? discard ?? passing ?? trumpChooser ?? handDone ?? firstTrick}
+            {passing ?? trumpChooser ?? handDone ?? firstTrick}
             <HandRail
               hand={{
                 cards,
@@ -373,13 +301,12 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
                 onPlay: (card: Card) => match.act({ type: 'play_card', card }),
                 // Only a live trick dims an unplayable card; the trump call must stay fully legible.
                 dimUnplayable: view.phase === 'playing',
-                select: discarding
-                  ? { chosen, onToggle: toggle }
-                  : bidel.pass === null
+                select:
+                  bidel.pass === null
                     ? undefined
                     : {
                         chosen,
-                        onToggle: (card: Card) => toggle(card, 3),
+                        onToggle: toggle,
                         // The three stay marked while the other seats choose, but nothing can change.
                         locked: sent,
                       },

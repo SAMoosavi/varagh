@@ -61,6 +61,17 @@ describe('storage is not fatal', () => {
   })
 })
 
+describe('game dictionaries', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('merges the registered game strings into both locales', async () => {
+    const { DICTS } = await loadI18n(() => null)
+    expect(DICTS.en['auction.title']).toBe('Auction')
+    expect(DICTS.fa['auction.title']).toBe('حراج')
+    expect(Object.keys(DICTS.fa).sort()).toEqual(Object.keys(DICTS.en).sort())
+  })
+})
+
 describe('numbers (AC-12)', () => {
   it('uses Persian digits in fa and Latin digits in en', () => {
     expect(formatNumber(0, 'fa')).toBe('۰')

@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { formatNumber } from '../../i18n/format'
-import { t } from '../../i18n'
-import { useLocale } from '../../i18n/useLocale'
 import { NAME_OF } from '../../game/ring'
-import { SEATS, type MatchView, type Seat } from '../../ipc/types'
+import { t } from '../../i18n'
+import { formatNumber } from '../../i18n/format'
+import { useLocale } from '../../i18n/useLocale'
+import type { MatchView, Seat } from '../../ipc/types'
+
+// Wire order, kept local so this module does not pull the shared contract into the registry's
+// import graph (which would cycle back through `GAME_IDS`).
+const SEATS = ['south', 'east', 'north', 'west'] as const
 
 export interface AuctionPanelProps {
   view: MatchView

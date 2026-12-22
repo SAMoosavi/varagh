@@ -78,72 +78,14 @@ export function announcementOf(
             locale,
           )} ${totals}`
     }
-    // Shelem's hand is a contract, so its result is the news: made, failed, and a slam if it was
-    // one (AC-41). No card is ever named.
-    if (hand.shelem !== null) {
-      const { declarer, bid, made, slam } = hand.shelem
-      const result = fill(
-        made ? 'announce.shelemMade' : 'announce.shelemFailed',
-        {
-          name: say(NAME_OF[declarer]),
-          value: formatNumber(bid, locale),
-          ours: formatNumber(ofTeam(hand.points, myTeam), locale),
-          theirs: formatNumber(ofTeam(hand.points, otherTeam(myTeam)), locale),
-        },
-        locale,
-      )
-      return slam ? `${say('announce.slam')} ${result}` : result
-    }
+    // The rest of the hand is Hokm's trick count (Bidel returned above; Shelem has its own
+    // registry entry and never reaches this function).
     return fill('announce.hand', {
       ours: formatNumber(ofTeam(hand.tricks, myTeam), locale),
       theirs: formatNumber(ofTeam(hand.tricks, otherTeam(myTeam)), locale),
       ourScore: formatNumber(ofTeam(next.scores, myTeam), locale),
       theirScore: formatNumber(ofTeam(next.scores, otherTeam(myTeam)), locale),
     }, locale)
-  }
-
-  // The auction: our own turn first (focus is already in the bid grid, AC-14), the forced opening
-  // said out loud, then one sentence per bid or pass and the contract when it closes (AC-41).
-  if (next.auction !== null && previous.auction !== null) {
-    if (next.current === next.you && previous.current !== next.you) {
-      const opening = next.auction.legal_bids[0]
-      if (!next.auction.may_pass && opening !== undefined) {
-        return fill('announce.forced', { value: formatNumber(opening, locale) }, locale)
-      }
-      return say('announce.auctionTurn')
-    }
-    const closed = previous.auction.declarer === null && next.auction.declarer !== null
-    if (closed && next.auction.high !== null) {
-      return fill(
-        'announce.contract',
-        {
-          name: say(NAME_OF[next.auction.declarer ?? next.auction.high.seat]),
-          value: formatNumber(next.auction.high.amount, locale),
-        },
-        locale,
-      )
-    }
-    for (let index = 0; index < SEATS.length; index += 1) {
-      const seat = SEATS[index]
-      const was = previous.auction.bids[index]
-      const now = next.auction.bids[index]
-      if (seat === undefined || now === undefined) continue
-      if (now !== null && now !== was) {
-        return fill(
-          'announce.bid',
-          { name: say(NAME_OF[seat]), value: formatNumber(now, locale) },
-          locale,
-        )
-      }
-      if (next.auction.passed[index] === true && previous.auction.passed[index] !== true) {
-        return fill('announce.pass', { name: say(NAME_OF[seat]) }, locale)
-      }
-    }
-  }
-
-  // The exchange is over: the discard never named a card, and trump is still unset (AC-41).
-  if (previous.phase === 'discard' && next.phase === 'playing') {
-    return say('announce.discardDone')
   }
 
   if (previous.trump === null && next.trump !== null) {
@@ -180,6 +122,13 @@ export function announcementOf(
   return null
 }
 
+/** One sentence for a view transition, or null when nothing worth saying happened (AC-48). */
+export type Announce = (
+  previous: MatchView,
+  next: MatchView,
+  locale: Locale,
+) => string | null
+
 /** The transition behind the last sentence, kept so a language switch re-says it in the new one. */
 interface Transition {
   before: MatchView
@@ -194,12 +143,15 @@ interface Transition {
  * "information from previous renders" (an effect would blank the region for a frame on every
  * view, and a language switch must re-say the sentence in the new language).
  */
-export function useAnnouncement(view: MatchView | null): string {
+export function useAnnouncement(
+  view: MatchView | null,
+  announce: Announce = announcementOf,
+): string {
   const locale = useLocale()
   const [last, setLast] = useState<Transition | null>(null)
   const [seen, setSeen] = useState<MatchView | null>(null)
 
-  const text = last === null ? '' : (announcementOf(last.before, last.after, locale) ?? '')
+  const text = last === null ? '' : (announce(last.before, last.after, locale) ?? '')
 
   if (view !== seen) {
     setSeen(view)
@@ -207,7 +159,7 @@ export function useAnnouncement(view: MatchView | null): string {
     // no action taken yet says that in both games, without naming either game's opening phase.
     if (view !== null && seen !== null) {
       if (view.hand_no === 1 && view.seq === 0) setLast(null)
-      else if (announcementOf(seen, view, locale) !== null) setLast({ before: seen, after: view })
+      else if (announce(seen, view, locale) !== null) setLast({ before: seen, after: view })
     }
   }
 
