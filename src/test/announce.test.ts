@@ -5,6 +5,7 @@ import type { MatchView } from '../ipc/types'
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
 const { announcementOf } = await import('../games/legacy/announce')
+const { announcementOf: bidelAnnouncementOf } = await import('../games/bidel/announce')
 
 const view = (over: Partial<MatchView> = {}): MatchView => ({
   seq: 1,
@@ -276,7 +277,7 @@ describe('Bidel announcements (AC-10, AC-11, AC-13)', () => {
       last_hand: hand([12, 8, 6, 0], null),
       penalties: [-50, -40, -30, -20],
     })
-    const said = announcementOf(before, ended, 'en') ?? ''
+    const said = bidelAnnouncementOf(before, ended, 'en') ?? ''
     expect(said).toBe(
       'Hand over: You \u206612\u2069, Parisa \u20668\u2069, Partner \u20666\u2069, Arash \u20660\u2069. Totals: You \u2066−50\u2069, Parisa \u2066−40\u2069, Partner \u2066−30\u2069, Arash \u2066−20\u2069.',
     )
@@ -290,7 +291,7 @@ describe('Bidel announcements (AC-10, AC-11, AC-13)', () => {
       last_hand: hand([0, 26, 26, 26], 'south'),
       penalties: [0, -26, -26, -26],
     })
-    expect(announcementOf(before, ended, 'en')).toBe(
+    expect(bidelAnnouncementOf(before, ended, 'en')).toBe(
       'You took every penalty card — the others take 26. Hand over: You \u20660\u2069, Parisa \u206626\u2069, Partner \u206626\u2069, Arash \u206626\u2069. Totals: You \u20660\u2069, Parisa \u2066−26\u2069, Partner \u2066−26\u2069, Arash \u2066−26\u2069.',
     )
   })
@@ -298,11 +299,11 @@ describe('Bidel announcements (AC-10, AC-11, AC-13)', () => {
   it('names the winning seat, or says the match is drawn', () => {
     const ended = bidel({ phase: 'hand_complete' })
     const won = bidel({ phase: 'match_complete', penalties: [-90, -110, -70, -60], bidel_winner: 'north' })
-    expect(announcementOf(ended, won, 'en')).toBe(
+    expect(bidelAnnouncementOf(ended, won, 'en')).toBe(
       'Match over. Partner won with \u2066−70\u2069. Totals: You \u2066−90\u2069, Parisa \u2066−110\u2069, Partner \u2066−70\u2069, Arash \u2066−60\u2069.',
     )
     const drawn = bidel({ phase: 'match_complete', penalties: [-100, -110, -100, -120], bidel_winner: null })
-    expect(announcementOf(ended, drawn, 'en')).toBe(
+    expect(bidelAnnouncementOf(ended, drawn, 'en')).toBe(
       'Match over. The match is drawn. Totals: You \u2066−100\u2069, Parisa \u2066−110\u2069, Partner \u2066−100\u2069, Arash \u2066−120\u2069.',
     )
   })
@@ -314,7 +315,7 @@ describe('Bidel announcements (AC-10, AC-11, AC-13)', () => {
       last_hand: hand([12, 8, 6, 0], null),
       penalties: [-50, -40, -30, -20],
     })
-    const said = announcementOf(before, ended, 'fa') ?? ''
+    const said = bidelAnnouncementOf(before, ended, 'fa') ?? ''
     expect(said).toContain('دور تمام شد')
     expect(said).toContain('۱۲')
     expect(said, 'the minus is U+2212 before Persian digits').toContain('\u2212۵۰')

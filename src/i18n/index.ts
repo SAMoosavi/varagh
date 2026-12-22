@@ -1,11 +1,36 @@
-import { en, type Dict, type Key } from './en'
-import { fa } from './fa'
+import { REGISTRY, type GameId } from '../games/registry'
+import { en as baseEn } from './en'
+import { fa as baseFa } from './fa'
 
-export type { Dict, Key }
 export type Locale = 'en' | 'fa'
 
+// Game strings live in `src/games/<id>/i18n.ts`; the registry is the one list to merge.
+type GameKey = {
+  [K in GameId]: keyof (typeof REGISTRY)[K]['i18n']['en']
+}[GameId]
+export type Key = keyof typeof baseEn | GameKey
+export type Dict = Record<Key, string>
+
+const merge = (locale: Locale): Dict => {
+  const merged: Record<string, string> = { ...(locale === 'en' ? baseEn : baseFa) }
+  for (const entry of Object.values(REGISTRY)) Object.assign(merged, entry.i18n[locale])
+  return merged as Dict
+}
+
+// Built on first read: the registry imports game modules that read the dictionary at call time,
+// and a lazy merge keeps that import cycle out of module evaluation.
+let mergedEn: Dict | null = null
+let mergedFa: Dict | null = null
+export const DICTS: Record<Locale, Dict> = {
+  get en() {
+    return (mergedEn ??= merge('en'))
+  },
+  get fa() {
+    return (mergedFa ??= merge('fa'))
+  },
+}
+
 const STORAGE_KEY = 'varagh.locale'
-export const DICTS: Record<Locale, Dict> = { en, fa }
 
 // Endonyms, shown in their own language in both locales (design brief, Menu): the menu and the
 // pause sheet share one list, so a mid-match switch offers exactly what the menu does (AC-50).
@@ -43,6 +68,7 @@ let locale: Locale = detectLocale()
 const listeners = new Set<() => void>()
 
 const applyDocument = (): void => {
+  if (typeof document === 'undefined') return
   document.documentElement.lang = locale
   document.documentElement.dir = locale === 'fa' ? 'rtl' : 'ltr'
 }

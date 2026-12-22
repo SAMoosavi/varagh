@@ -1,4 +1,5 @@
 import { SuitGlyph, type Suit } from '../cards'
+import { REGISTRY } from '../games/registry'
 import { t, type Key } from '../i18n'
 import { useLocale } from '../i18n/useLocale'
 
@@ -57,17 +58,6 @@ const SHELEM: ProseGroup = {
   ],
 }
 
-// specs/bidel/help-copy.md: the third game, in Shelem's shape — deal, play, scoring (AC-19).
-const BIDEL: ProseGroup = {
-  id: 'help-bidel',
-  title: 'help.bidel.title',
-  sections: [
-    { id: 'help-bidel-deal', title: 'help.bidel.deal.title', body: 'help.bidel.deal.body' },
-    { id: 'help-bidel-play', title: 'help.bidel.play.title', body: 'help.bidel.play.body' },
-    { id: 'help-bidel-score', title: 'help.bidel.score.title', body: 'help.bidel.score.body' },
-  ],
-}
-
 // AC-43 / AC-11: the researched vocabulary, spelled exactly as in the research table.
 const VOCABULARY: ReadonlyArray<VocabularyRow> = [
   { fa: 'حاکم', latin: 'hâkem', sense: 'help.vocab.hakem' },
@@ -88,14 +78,31 @@ const VOCABULARY: ReadonlyArray<VocabularyRow> = [
   { fa: 'اعلام‌کننده', latin: 'elâm-konande', sense: 'help.vocab.declarer' },
   { fa: 'پاس', latin: 'pâs', sense: 'help.vocab.pas' },
   { fa: 'رسید / نرسید', latin: 'resid / naresid', sense: 'help.vocab.result' },
-  // Bidel's own words, as the board spells them (AC-19). The terms are the copy's; the senses are
-  // this task's own prose, because specs/bidel/help-copy.md gives the five terms and no meanings.
-  { fa: 'بی‌دل', latin: 'Bidel', sense: 'help.vocab.bidel' },
-  { fa: 'بی‌بی پیک', latin: 'queen of spades', sense: 'help.vocab.queenOfSpades' },
-  { fa: 'دل شکستن', latin: 'hearts broken', sense: 'help.vocab.heartsBroken' },
-  { fa: 'پاس', latin: 'pass', sense: 'help.vocab.pass' },
-  { fa: 'شلیک', latin: 'shoot the moon', sense: 'help.vocab.shootMoon' },
 ]
+
+// Game-owned help comes from the registry: a registry entry adds its prose and vocabulary, and
+// dropping the entry drops both (AC-13).
+const GAME_GROUPS: ProseGroup[] = Object.values(REGISTRY).flatMap((entry) =>
+  entry.help === null
+    ? []
+    : [
+        {
+          id: entry.help.group.id,
+          title: entry.help.group.title as Key,
+          sections: entry.help.group.sections.map((section) => ({
+            id: section.id,
+            title: section.title as Key,
+            body: section.body as Key,
+          })),
+        },
+      ],
+)
+
+const GAME_VOCABULARY: VocabularyRow[] = Object.values(REGISTRY).flatMap((entry) =>
+  entry.help === null
+    ? []
+    : entry.help.vocab.map((row) => ({ ...row, sense: row.sense as Key })),
+)
 
 function Prose({ group }: { group: ProseGroup }) {
   return (
@@ -122,7 +129,9 @@ export function Help({ onBack }: HelpProps) {
     ...HOKM.sections.map((section) => ({ id: section.id, title: section.title })),
     { id: 'help-vocab', title: 'help.vocab.title' as const },
     ...SHELEM.sections.map((section) => ({ id: section.id, title: section.title })),
-    ...BIDEL.sections.map((section) => ({ id: section.id, title: section.title })),
+    ...GAME_GROUPS.flatMap((group) =>
+      group.sections.map((section) => ({ id: section.id, title: section.title })),
+    ),
   ]
 
   return (
@@ -162,7 +171,7 @@ export function Help({ onBack }: HelpProps) {
             </tr>
           </thead>
           <tbody>
-            {VOCABULARY.map((row) => (
+            {[...VOCABULARY, ...GAME_VOCABULARY].map((row) => (
               <tr key={row.latin}>
                 <td>
                   <span className="help__term">
@@ -181,7 +190,9 @@ export function Help({ onBack }: HelpProps) {
 
         <Prose group={SHELEM} />
 
-        <Prose group={BIDEL} />
+        {GAME_GROUPS.map((group) => (
+          <Prose key={group.id} group={group} />
+        ))}
       </article>
     </main>
   )

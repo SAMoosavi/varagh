@@ -2,7 +2,7 @@ import { formatNumber, formatScore } from '../../i18n/format'
 import { t } from '../../i18n'
 import { useLocale } from '../../i18n/useLocale'
 import { NAME_OF, ofTeam, otherTeam } from '../../game/ring'
-import { SEATS, type HandSummary, type Team } from '../../ipc/types'
+import type { HandSummary, Team } from '../../ipc/types'
 
 export interface HandSummaryPanelProps {
   hand: HandSummary
@@ -10,39 +10,11 @@ export interface HandSummaryPanelProps {
   myTeam: Team
 }
 
-/** One hand's arithmetic (AC-19, AC-20 for Hokm; AC-25 for Shelem; AC-10 for Bidel). */
+/** One hand's arithmetic (AC-19, AC-20 for Hokm; AC-25 for Shelem). */
 export function HandSummaryPanel({ hand, myTeam }: HandSummaryPanelProps) {
   const locale = useLocale()
   const theirs = otherTeam(myTeam)
   const shelem = hand.shelem
-  const bidel = hand.bidel
-  // Bidel's hand is four seats, not two teams: the row is the seat and the penalty it took (AC-10).
-  if (bidel !== null) {
-    return (
-      <div className="hand-summary" data-testid="hand-summary-rows">
-        <p className="hand-summary__label">{t('summary.bidel.penalty')}</p>
-        <dl className="hand-summary__pairs">
-          {SEATS.map((seat, index) => (
-            <div className="hand-summary__row" key={seat}>
-              <dt className="hand-summary__label">{t(NAME_OF[seat])}</dt>
-              <dd className="hand-summary__value" dir="ltr">
-                {formatNumber(bidel.penalty[index] ?? 0, locale)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {bidel.moon === null ? null : (
-          // The moon gives every other seat the whole 26 (AC-11): the shooter is named in words,
-          // so the zero beside their name is readable without knowing the rule.
-          <p className="hand-summary__kot" data-testid="summary-moon">
-            {t('summary.bidel.moon')
-              .replace('{name}', t(NAME_OF[bidel.moon]))
-              .replace('{value}', formatNumber(26, locale))}
-          </p>
-        )}
-      </div>
-    )
-  }
   // Shelem breaks the award into the two halves a player can check: card points and trick points,
   // and then the hand score the scoreboard actually gained (AC-25).
   const rows =

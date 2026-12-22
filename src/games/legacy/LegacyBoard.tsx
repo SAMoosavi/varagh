@@ -7,44 +7,33 @@ import type { SeatPosition, SeatView } from '../../components/Seat'
 import { TrickArea } from '../../components/TrickArea'
 import { NAME_OF, ofTeam, otherTeam, TEAM_OF } from '../../game/ring'
 import type { Match } from '../../game/useMatch'
-import { t, type Locale } from '../../i18n'
-import { formatNumber, formatScore, isolateLtr } from '../../i18n/format'
+import { t } from '../../i18n'
+import { formatNumber, formatScore } from '../../i18n/format'
 import { useLocale } from '../../i18n/useLocale'
-import { SEATS, type MatchView, type PassDirection } from '../../ipc/types'
+import type { MatchView } from '../../ipc/types'
 import { AuctionPanel } from './AuctionPanel'
 import { DiscardPanel } from './DiscardPanel'
 import { HandSummaryPanel } from './HandSummaryPanel'
-import { PassingPanel } from './PassingPanel'
 
 /** The board for one seat: seats, trick, score, trump and hand all come from the view (plan D2).
- *  Exported for the Bidel test: the per-seat number is the one place a score could leak a team. */
-export function seatsOf(view: MatchView, locale: Locale): Record<SeatPosition, SeatView> {
+ *  Exported for the board test: the per-seat number is the one place a score could leak a team. */
+export function seatsOf(view: MatchView): Record<SeatPosition, SeatView> {
   const onTurn =
     view.phase === 'trump_call' ||
     view.phase === 'playing' ||
     view.phase === 'auction' ||
-    view.phase === 'discard' ||
-    // Bidel's exchange owes a choice per seat, so the ring shows whose pass is outstanding (AC-3).
-    view.phase === 'passing'
-  // Bidel scores four seats for themselves (AC-12): each seat's number is its cumulative score,
-  // counting down from 0. `marker` says what the number means in words and isolates it, so a spoken
-  // negative score keeps its minus before the digits.
-  const bidel = view.game === 'bidel'
+    view.phase === 'discard'
   const seat = (side: SeatPosition): SeatView => {
-    const penalty = view.penalties[SEATS.indexOf(side)] ?? 0
     const turn = onTurn && view.current === side
-    const marker = [
-      bidel ? `${t('seat.penalty')} ${isolateLtr(formatNumber(penalty, locale))}` : '',
-      turn && side === view.you ? t('seat.yourTurn') : '',
-    ].filter((part) => part !== '')
+    const marker = turn && side === view.you ? t('seat.yourTurn') : ''
     return {
       side,
       name: t(NAME_OF[side]),
-      tricks: bidel ? penalty : ofTeam(view.tricks_won, TEAM_OF[side]),
+      tricks: ofTeam(view.tricks_won, TEAM_OF[side]),
       // The turn ring is the only directional cue and it mirrors with the board (design brief).
       active: turn,
       mark: view.hakem === side,
-      marker: marker.join(', '),
+      marker,
       own: TEAM_OF[side] === TEAM_OF.south,
     }
   }
@@ -57,49 +46,6 @@ export function seatsOf(view: MatchView, locale: Locale): Record<SeatPosition, S
   }
 }
 
-/** What Bidel adds to the shared board, decided once from the view (AC-3, AC-7, AC-8, AC-12). */
-export interface BidelSurfaces {
-  /** Where this hand's pass goes; null outside the exchange and on hand 4, which has none. */
-  pass: PassDirection | null
-  /** Hearts have been broken: the pill says it in words and a shape (AC-8). */
-  heartsBroken: boolean
-  /** Trick 1's ban, said in the prompt chain; false at a summary and on every later trick (AC-7). */
-  ban: boolean
-  /** The four seat numbers are penalty totals, not tricks: the header names the unit once (AC-12). */
-  penaltyLabel: boolean
-}
-
-export function bidelSurfaces(view: MatchView): BidelSurfaces {
-  const bidel = view.game === 'bidel'
-  return {
-    // The engine reports `passing` only on the hands that pass and names the direction itself; hand 4
-    // opens in `playing` with `pass_direction: null` (AC-3).
-    pass: bidel && view.phase === 'passing' ? view.pass_direction : null,
-    heartsBroken: bidel && view.phase === 'playing' && view.hearts_broken,
-    ban: bidel && view.phase === 'playing' && view.first_trick,
-    penaltyLabel: bidel,
-  }
-}
-
-/** Hearts broken (AC-8): the trump pill's slot, free in Bidel, with a word and the suit glyph. */
-export function BidelPill() {
-  return (
-    <p className="trump-pill" data-testid="hearts-pill">
-      <SuitGlyph suit="hearts" size={16} />
-      <span>{t('bidel.heartsBroken')}</span>
-    </p>
-  )
-}
-
-/** Trick 1's ban (AC-7), a sentence where the board already renders its state, not a tooltip. */
-export function BidelBan() {
-  return (
-    <p className="bidel-note" data-testid="bidel-ban">
-      {t('bidel.ban')}
-    </p>
-  )
-}
-
 export interface LegacyBoardProps {
   match: Match
   view: MatchView
@@ -110,15 +56,13 @@ export interface LegacyBoardProps {
 export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
   const locale = useLocale()
 
-  // The exchange's selection (AC-4, AC-16): four of sixteen for the widow, three for Bidel's pass,
-  // held here because the hand shows it and the panel counts it. The hand number is the selection's
-  // owner, so a new exchange starts empty without an effect resetting it. `sent` is Bidel's atomic
-  // pass: the human's three are held while the other seats choose, and a second Confirm cannot go.
-  const exchange = view.phase === 'discard' || view.phase === 'passing' ? view.hand_no : null
-  const [choice, setChoice] = useState<{ hand: number | null; cards: Card[]; sent: boolean }>({
+  // The exchange's selection (AC-4, AC-16): four of sixteen for the widow, held here because the
+  // hand shows it and the panel counts it. The hand number is the selection's owner, so a new
+  // exchange starts empty without an effect resetting it.
+  const exchange = view.phase === 'discard' ? view.hand_no : null
+  const [choice, setChoice] = useState<{ hand: number | null; cards: Card[] }>({
     hand: null,
     cards: [],
-    sent: false,
   })
   const chosen = choice.hand === exchange ? choice.cards : []
 
@@ -136,22 +80,12 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
   }, [phase, current, view])
 
   const myTeam = TEAM_OF[view.you]
-  // Bidel's own surfaces are decided from the view in one place; the shared board below branches
-  // on `game === 'bidel'` and nothing Hokm or Shelem renders changes (plan D7).
-  const bidel = bidelSurfaces(view)
-  // AC-12: the four seat numbers are penalty totals, where 0 is best; one label teaches the unit to
-  // a sighted player, the spoken seat markers already carry it.
-  const penaltyLabel = bidel.penaltyLabel ? (
-    <span className="header__penalty" data-testid="penalty-label">
-      {t('seat.penalty')}
-    </span>
-  ) : null
   // AC-24: the contract is on the header for the whole hand — declarer, bid and both teams' running
   // tricks — beside the match score, never instead of it.
   const contractAuction = view.auction
   const declarer = contractAuction?.declarer ?? null
   const contract =
-    view.game !== 'shelem' || declarer === null || contractAuction?.high == null ? null : (
+    declarer === null || contractAuction?.high == null ? null : (
       <span className="header__contract" data-testid="contract-line">
         <span>{t(NAME_OF[declarer])}</span>
         <span>
@@ -189,7 +123,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         <span>{t('trump.unset')}</span>
       </p>
     ) : null
-  const pill = view.game === 'bidel' ? (bidel.heartsBroken ? <BidelPill /> : null) : trump
+  const pill = trump
 
   const auction =
     view.phase === 'auction' ? (
@@ -201,30 +135,20 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
     ) : null
 
   const discarding = view.phase === 'discard' && view.current === view.you
-  // A refused pass must not leave the exchange waiting with no way back: an error while the turn is
-  // still ours reopens it, and the chosen three stay put. The flag itself is local, not wire state,
-  // because the engine's "current has moved" answer is a round-trip away.
-  const sent =
-    choice.hand === exchange && choice.sent && (match.error === null || view.current !== view.you)
-  // `limit` is the only number each exchange may express: Bidel sends a fixed three, the widow
-  // takes as many as the player likes before confirming exactly four. A sent pass is frozen.
-  const toggle = (card: Card, limit = Number.POSITIVE_INFINITY): void =>
+  const toggle = (card: Card): void =>
     setChoice((previous) => {
-      if (sent) return previous
       const cards = previous.hand === exchange ? previous.cards : []
       const holds = cards.some((held) => cardKey(held) === cardKey(card))
-      if (!holds && cards.length >= limit) return { hand: exchange, cards, sent: false }
       return {
         hand: exchange,
         cards: holds ? cards.filter((held) => cardKey(held) !== cardKey(card)) : [...cards, card],
-        sent: false,
       }
     })
   const discard =
     discarding ? (
       <DiscardPanel
         chosen={chosen}
-        onUndo={() => setChoice({ hand: exchange, cards: [], sent: false })}
+        onUndo={() => setChoice({ hand: exchange, cards: [] })}
         onConfirm={() => {
           const [first, second, third, fourth] = chosen
           if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
@@ -234,26 +158,6 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         }}
       />
     ) : null
-
-  const passing =
-    bidel.pass === null ? null : (
-      <PassingPanel
-        chosen={chosen}
-        direction={bidel.pass}
-        waiting={sent}
-        onUndo={() => setChoice({ hand: exchange, cards: [], sent: false })}
-        onConfirm={() => {
-          const [first, second, third] = chosen
-          if (first === undefined || second === undefined || third === undefined) return
-          // The flag goes first: the engine's answer is a round-trip away, and a second Confirm in
-          // that window would be a second send for a seat that has already chosen.
-          setChoice({ hand: exchange, cards: chosen, sent: true })
-          match.act({ type: 'pass_cards', cards: [first, second, third] })
-          // AC-17: the exchange is over for this player; hand focus back for the play that follows.
-          document.querySelector<HTMLButtonElement>('[data-testid="hand-rail"] .card-button')?.focus()
-        }}
-      />
-    )
 
   const trumpChooser =
     view.phase === 'trump_call' && view.current === view.you ? (
@@ -310,16 +214,13 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
       </p>
     )
 
-  // Trick 1's ban lives in the same prompt chain as every other state sentence (AC-7).
-  const firstTrick = bidel.ban ? <BidelBan /> : null
-
   // The held trick wins over the live one: for the 740 ms hold after the fourth card the engine has already
   // cleared `trick`, so the board shows the finished frame (and the winner outline) instead.
   const shown = match.hold ?? view.trick
   const trick = shown === null ? [] : shown.plays.map(([seat, card]) => ({ seat, card }))
   const winner = match.hold === null ? null : match.hold.winner
 
-  const seats = seatsOf(view, locale)
+  const seats = seatsOf(view)
   const seatViews = [seats.north, seats.west, seats.east, seats.south]
 
   return (
@@ -329,21 +230,14 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
           <span className="header__line">
             {`${t(`difficulty.${view.difficulty}`)} · ${t('match.hand')} ${formatNumber(view.hand_no, locale)}`}
           </span>
-          {penaltyLabel}
           {contract}
         </span>
       }
       inert={match.paused}
-      score={
-        // Bidel has no teams and leaves `scores` at zero: a 0 – 0 here would claim a score the game
-        // does not have, so the header carries none and the four seat totals say it instead.
-        view.game === 'bidel'
-          ? null
-          : {
-              yourTeam: ofTeam(view.scores, myTeam),
-              theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
-            }
-      }
+      score={{
+        yourTeam: ofTeam(view.scores, myTeam),
+        theirTeam: ofTeam(view.scores, otherTeam(myTeam)),
+      }}
       back={
         <button
           type="button"
@@ -365,7 +259,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
         rail={
           <>
             {error}
-            {auction ?? discard ?? passing ?? trumpChooser ?? handDone ?? firstTrick}
+            {auction ?? discard ?? trumpChooser ?? handDone}
             <HandRail
               hand={{
                 cards,
@@ -373,16 +267,7 @@ export function LegacyBoard({ match, view, pauseRef }: LegacyBoardProps) {
                 onPlay: (card: Card) => match.act({ type: 'play_card', card }),
                 // Only a live trick dims an unplayable card; the trump call must stay fully legible.
                 dimUnplayable: view.phase === 'playing',
-                select: discarding
-                  ? { chosen, onToggle: toggle }
-                  : bidel.pass === null
-                    ? undefined
-                    : {
-                        chosen,
-                        onToggle: (card: Card) => toggle(card, 3),
-                        // The three stay marked while the other seats choose, but nothing can change.
-                        locked: sent,
-                      },
+                select: discarding ? { chosen, onToggle: toggle } : undefined,
               }}
             />
           </>

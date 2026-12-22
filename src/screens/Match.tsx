@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { PauseSheet } from '../components/PauseSheet'
-import { useAnnouncement } from '../games/legacy/announce'
-import { LegacyBoard } from '../games/legacy/LegacyBoard'
-import { MatchEnd } from '../games/legacy/MatchEnd'
+import { REGISTRY } from '../games/registry'
+import { useAnnouncement } from '../game/useAnnouncement'
 import type { Match as MatchState } from '../game/useMatch'
 import { t } from '../i18n'
 
@@ -26,8 +25,9 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
     wasPaused.current = match.paused
   }, [match.paused])
   // AC-48: one sentence per transition, rendered in the single polite status region below. The hook
-  // runs before the early returns so the final result is announced on the MatchEnd surface too.
-  const announcement = useAnnouncement(view)
+  // runs before the early returns so the final result is announced on the end surface too.
+  const entry = view === null ? null : REGISTRY[view.game]
+  const announcement = useAnnouncement(view, entry?.announce ?? null)
 
   // Between Play and the first view there is no match *yet*: a quiet wait, not the dead end.
   if (view === null && match.starting) {
@@ -51,9 +51,11 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
     )
   }
 
+  const game = REGISTRY[view.game]
+
   if (view.phase === 'match_complete') {
     return (
-      <MatchEnd
+      <game.End
         view={view}
         announcement={announcement}
         onReplay={() => match.start(view.game, view.difficulty)}
@@ -68,7 +70,7 @@ export function Match({ match, onMenu, onHelp }: MatchProps) {
       <p className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </p>
-      <LegacyBoard match={match} view={view} pauseRef={pauseButton} />
+      <game.Board match={match} view={view} pauseRef={pauseButton} />
 
       {match.paused ? (
         <div className="match-overlay">
