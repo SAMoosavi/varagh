@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { HokmState } from '../games/registry'
+import { SAMPLE_RESPONSE } from './sample'
 
 // One switchable transport: the browser path (default) and the native plugin path share this module.
 const tauri = vi.hoisted(() => ({ native: false, invoke: vi.fn() }))
@@ -24,14 +26,17 @@ afterEach(() => {
   tauri.invoke.mockReset()
 })
 
-describe('hasLiveHand', () => {
+describe('registry live phases', () => {
   it('counts the phases with a hand on screen, never the end screen (AC-38)', async () => {
-    const { hasLiveHand } = await load(undefined)
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
+    vi.stubGlobal('document', { documentElement: {} })
+    vi.stubGlobal('navigator', { language: 'en' })
+    const { REGISTRY } = await import('../games/registry')
+    const base = SAMPLE_RESPONSE.view.state as HokmState & { game: 'hokm' }
     for (const phase of ['trump_call', 'playing', 'hand_complete'] as const) {
-      expect(hasLiveHand({ phase }), phase).toBe(true)
+      expect(REGISTRY.hokm.isLive({ ...base, phase }), phase).toBe(true)
     }
-    expect(hasLiveHand({ phase: 'match_complete' })).toBe(false)
-    expect(hasLiveHand(null)).toBe(false)
+    expect(REGISTRY.hokm.isLive({ ...base, phase: 'match_complete' })).toBe(false)
   })
 })
 

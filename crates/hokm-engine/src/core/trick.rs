@@ -1,8 +1,8 @@
 //! Follow-suit legality (AC-15) and trick resolution (AC-16).
 //!
-//! Trump is `Option<Suit>`: `Some(suit)` for Hokm, `None` for a plain whist round (Shelem before
-//! its lead decides trump) — the same cells serve both. Legality itself never depends on trump:
-//! you must follow the suit that was led.
+//! Trump is `Option<Suit>`: `Some(suit)` when the game has a trump suit, `None` when it does not
+//! (a plain whist round, or before the first lead decides) — the same cells serve both. Legality
+//! itself never depends on trump: you must follow the suit that was led.
 //!
 //! "Called suit" in the rule text means the **led** suit: the suit of the first card played to the
 //! trick. There is no separate call.
@@ -17,6 +17,22 @@ use crate::core::seat::{Seat, SEATS};
 pub struct PlayedCard {
     pub seat: Seat,
     pub card: Card,
+}
+
+/// The trick in progress on the wire: the leader and led suit of the first card, and the plays so
+/// far. `core` owns the geometry, so each trick game's payload shares one wire mirror.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrickView {
+    pub led_by: Seat,
+    pub led_suit: Suit,
+    pub plays: Vec<(Seat, Card)>,
+}
+
+/// The cards played to one completed trick, in play order, and who took it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CompletedTrick {
+    pub plays: Vec<(Seat, Card)>,
+    pub winner: Seat,
 }
 
 /// The cards played to the current trick, in play order.

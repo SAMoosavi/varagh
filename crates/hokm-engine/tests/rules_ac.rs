@@ -250,11 +250,10 @@ fn ac28_a_seed_plus_the_deal_is_reproducible_end_to_end() {
 
 // --- T7: Hokm state machine (deal, trump, play, hand end, rotation) -------------------------
 
-use hokm_engine::api::{
-    Action, BotObservation, Difficulty, Engine, EngineError, Game, Phase, Request,
-};
-use hokm_engine::hokm::{GameState, TRICKS_TO_WIN_HAND};
-use hokm_engine::MATCH_TARGET;
+use hokm_engine::api::{Difficulty, Engine, EngineError, Request};
+use hokm_engine::games::{AnyAction, AnyState, Game};
+use hokm_engine::hokm::bot::Observation;
+use hokm_engine::hokm::{Action, GameState, Phase, MATCH_TARGET, TRICKS_TO_WIN_HAND};
 use std::collections::BTreeSet;
 
 fn new_state(seed: u64) -> GameState {
@@ -262,7 +261,7 @@ fn new_state(seed: u64) -> GameState {
 }
 
 fn seq_of(state: &GameState) -> u32 {
-    state.view(Seat::South).seq
+    state.seq()
 }
 
 /// Applies an action the engine is expected to accept.
@@ -385,10 +384,7 @@ fn ac14_the_trump_screen_shows_exactly_the_hakems_five_cards_then_deals_the_rest
     let mut seen_hakem_seats = [false; 4];
     for seed in 0..50u64 {
         let mut state = new_state(seed);
-        let hakem = state
-            .view(Seat::South)
-            .hakem
-            .expect("Hokm always has a hâkem");
+        let hakem = state.view(Seat::South).hakem;
         seen_hakem_seats[hakem as usize] = true;
 
         let hakem_view = state.view(hakem);
@@ -505,7 +501,7 @@ fn ac19_a_hand_stops_the_instant_a_team_has_seven_tricks() {
 
         let card = deck_cards().into_iter().next().expect("a card to try");
         assert_eq!(
-            state.act(view.seq, Action::PlayCard { card }),
+            state.act(state.seq(), Action::PlayCard { card }),
             Err(EngineError::WrongPhase),
             "seed {seed}: the fourteenth trick cannot be played"
         );
@@ -527,12 +523,12 @@ fn ac21_the_hakem_keeps_the_role_on_a_win_and_passes_it_on_a_loss() {
         play_until_hand_end(&mut state, &mut rng);
 
         let before = state.view(Seat::South);
-        let hakem = before.hakem.expect("Hokm always has a hâkem");
+        let hakem = before.hakem;
         let hakem_won = before.tricks_won[hakem.team().index()] == TRICKS_TO_WIN_HAND;
         act(&mut state, Action::BeginNextHand);
 
         let after = state.view(Seat::South);
-        let after_hakem = after.hakem.expect("Hokm always has a hâkem");
+        let after_hakem = after.hakem;
         assert_eq!(after.phase, Phase::TrumpCall);
         assert_eq!(after.hand_no, before.hand_no + 1);
         assert_eq!(after.trump, None);
@@ -623,7 +619,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
         assert_eq!(
             engine.handle(Request::Act {
                 seq: stale,
-                action: Action::CallTrump { suit: Suit::Clubs },
+                action: AnyAction::Hokm(Action::CallTrump { suit: Suit::Clubs }),
             }),
             Err(EngineError::StaleSeq)
         );
@@ -637,15 +633,18 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
     let called = engine
         .handle(Request::Act {
             seq: 0,
-            action: Action::CallTrump { suit: Suit::Clubs },
+            action: AnyAction::Hokm(Action::CallTrump { suit: Suit::Clubs }),
         })
         .expect("accepted");
     assert_eq!(called.view.seq, 1, "only an accepted action bumps seq");
-    assert_eq!(called.view.phase, Phase::Playing);
+    let AnyState::Hokm(called_state) = &called.view.state else {
+        panic!("expected a Hokm state");
+    };
+    assert_eq!(called_state.phase, Phase::Playing);
     assert_eq!(
         engine.handle(Request::Act {
             seq: 1,
-            action: Action::CallTrump { suit: Suit::Hearts },
+            action: AnyAction::Hokm(Action::CallTrump { suit: Suit::Hearts }),
         }),
         Err(EngineError::WrongPhase)
     );
@@ -665,7 +664,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
                     .find(|card| !hand.contains(card))
                     .expect("the deck holds a card this hand does not");
                 assert_eq!(
-                    state.act(before.seq, Action::PlayCard { card }),
+                    state.act(state.seq(), Action::PlayCard { card }),
                     Err(EngineError::IllegalCard)
                 );
                 assert_eq!(state.view(Seat::South), before);
@@ -678,7 +677,7 @@ fn ac23_stale_seq_illegal_cards_and_wrong_phases_are_typed_and_inert() {
                     let off = hand.iter().copied().find(|card| card.suit != led);
                     if let (true, Some(card)) = (can_follow, off) {
                         assert_eq!(
-                            state.act(before.seq, Action::PlayCard { card }),
+                            state.act(state.seq(), Action::PlayCard { card }),
                             Err(EngineError::IllegalCard)
                         );
                         assert_eq!(state.view(Seat::South), before);
@@ -741,7 +740,7 @@ fn ac28_the_same_seed_and_actions_are_byte_identical_over_a_full_hand() {
                 let response = engine
                     .handle(Request::Act {
                         seq,
-                        action: *action,
+                        action: AnyAction::Hokm(*action),
                     })
                     .expect("the script is legal");
                 seq = response.view.seq;
@@ -807,7 +806,7 @@ fn ac31_an_observation_holds_one_seats_cards_and_only_public_history() {
     }
 
     // The observation type is the only way a policy sees state, and it is not a `GameState`.
-    let observation: BotObservation<'_> = state.observe(observer);
+    let observation: Observation<'_> = state.observe(observer);
     assert_eq!(json_of(&observation), text);
 }
 
@@ -851,8 +850,8 @@ fn ac20_a_played_hand_scores_one_point_and_records_its_summary() {
 
 #[test]
 fn ac20_the_kot_label_is_kot_by_the_hakem_and_hakem_koti_against() {
-    use hokm_engine::api::Kot;
     use hokm_engine::hokm::scoring::score_hand;
+    use hokm_engine::hokm::Kot;
 
     let hakem = Team::A;
     assert_eq!(
@@ -889,7 +888,7 @@ fn ac21_the_summarys_next_hakem_is_the_seat_that_actually_calls_trump_next() {
         act(&mut state, Action::BeginNextHand);
 
         let next = state.view(Seat::South);
-        let next_hakem = next.hakem.expect("Hokm always has a hâkem");
+        let next_hakem = next.hakem;
         assert_eq!(next.hakem, summary.next_hakem, "seed {seed}");
         assert_eq!(next.dealer, summary.next_dealer, "seed {seed}");
         assert_eq!(
@@ -910,8 +909,7 @@ fn play_until_match_end(state: &mut GameState, rng: &mut Rng) {
             Phase::TrumpCall => act(state, Action::CallTrump { suit: Suit::Clubs }),
             Phase::Playing => play_one(state, rng),
             Phase::HandComplete => act(state, Action::BeginNextHand),
-            // Hokm never enters the other games' phases, and the match is over when it does.
-            Phase::MatchComplete | Phase::Auction | Phase::Passing | Phase::Discard => return,
+            Phase::MatchComplete => return,
         }
     }
     panic!("the match never ended");
@@ -943,7 +941,7 @@ fn ac22_a_three_point_match_ends_at_three_and_refuses_another_hand() {
             "seed {seed}: the end screen needs the hand"
         );
         assert_eq!(
-            state.act(view.seq, Action::BeginNextHand),
+            state.act(state.seq(), Action::BeginNextHand),
             Err(EngineError::WrongPhase),
             "seed {seed}: no further hand starts after the match"
         );

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { en } from '../i18n/en'
-import { fa } from '../i18n/fa'
+import { en, fa } from '../i18n/dict'
 import { formatNumber, formatScore } from '../i18n/format'
 
 const source = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -58,6 +57,17 @@ describe('storage is not fatal', () => {
     )
     expect(() => setLocale('en')).not.toThrow()
     expect(getLocale()).toBe('en')
+  })
+})
+
+describe('game dictionaries', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('merges the registered game strings into both locales', async () => {
+    const { DICTS } = await loadI18n(() => null)
+    expect(DICTS.en['auction.title']).toBe('Auction')
+    expect(DICTS.fa['auction.title']).toBe('حراج')
+    expect(Object.keys(DICTS.fa).sort()).toEqual(Object.keys(DICTS.en).sort())
   })
 })
 

@@ -3,9 +3,10 @@
 
 use std::process::Command;
 
-use hokm_engine::api::{Difficulty, Phase};
+use hokm_engine::api::Difficulty;
 use hokm_engine::core::seat::Seat;
-use hokm_engine::shelem::GameState;
+use hokm_engine::games::AnyAction;
+use hokm_engine::shelem::{GameState, Phase};
 
 const LEVELS: [Difficulty; 3] = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard];
 
@@ -28,12 +29,14 @@ fn play_hand(seed: u64, level: Difficulty) -> (u64, u32) {
         if matches!(view.phase, Phase::HandComplete | Phase::MatchComplete) {
             break;
         }
-        let seat = view.current;
         // A seat on turn in a decision phase always has a decision: anything else is a stall (AC-29).
-        let Some(turn) = state.bot_turn(seat, level) else {
+        let Some(turn) = state.bot_turn(level) else {
             return (rejected + 1, decisions);
         };
-        if state.act(view.seq, turn.action).is_err() {
+        let AnyAction::Shelem(action) = turn.action else {
+            panic!("a Shelem bot returns a Shelem action");
+        };
+        if state.act(state.seq(), action).is_err() {
             rejected += 1;
         }
         decisions += 1;
@@ -129,10 +132,7 @@ fn ac30_the_levels_differ_across_the_whole_game() {
 fn ac32_a_bot_bid_keeps_the_presentation_window() {
     for level in LEVELS {
         let state = GameState::new_match(Some(11), level);
-        let seat = state.view(Seat::South).current;
-        let turn = state
-            .bot_turn(seat, level)
-            .expect("a bid opens the auction");
+        let turn = state.bot_turn(level).expect("a bid opens the auction");
         assert!(
             (350..=1_500).contains(&turn.think_ms),
             "{} bid in {} ms",

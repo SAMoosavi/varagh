@@ -53,8 +53,7 @@ interface WireShelemHand {
   slam: boolean
 }
 
-interface WireView {
-  seq: number
+interface WireState {
   phase: string
   current: string
   target: number
@@ -68,8 +67,12 @@ interface WireView {
   last_hand: {
     tricks: number[]
     points: number[]
-    shelem: WireShelemHand | null
+    shelem: WireShelemHand
   } | null
+}
+
+interface WireView extends WireState {
+  seq: number
 }
 
 /** The engine's own view of the match, read through the same bridge the app posts to. */
@@ -80,8 +83,8 @@ async function engineView(page: Page): Promise<WireView> {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ type: 'view' }),
     })
-    const body = (await response.json()) as { view: WireView }
-    return body.view
+    const body = (await response.json()) as { view: { seq: number; state: WireState } }
+    return { seq: body.view.seq, ...body.view.state }
   })
 }
 

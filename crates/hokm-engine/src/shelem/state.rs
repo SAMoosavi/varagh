@@ -6,16 +6,18 @@
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::api::{
-    Action, AuctionView, Bid, BotObservation, BotTurn, CompletedTrick, Difficulty, EngineError,
-    HandSummary, Phase, ShelemHand, TrickView,
-};
+use serde::{Deserialize, Serialize};
+
+use crate::api::{BotTurn, Difficulty, EngineError};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team, SEATS};
-use crate::core::trick::{is_legal, legal_cards, PlayedCard, Trick};
+use crate::core::trick::{is_legal, legal_cards, CompletedTrick, PlayedCard, Trick, TrickView};
+use crate::games::AnyAction;
 use crate::rng::Rng;
+use crate::shelem::bot::Observation;
 use crate::shelem::deal::{self, Hands};
 use crate::shelem::scoring::{self, card_points};
+use crate::shelem::view::{AuctionView, Bid, HandSummary, ShelemHand};
 
 /// The lowest opening bid (AC-9).
 pub(crate) const AUCTION_MIN: u16 = 100;
@@ -25,6 +27,31 @@ pub(super) const AUCTION_MAX: u16 = 165;
 pub(crate) const AUCTION_STEP: u16 = 5;
 /// Tricks in a Shelem hand: twelve played plus the discarding declarer's first (AC-17, AC-23).
 pub(super) const TRICKS_IN_HAND: u16 = 13;
+
+/// Shelem's phases (plan D1, AC-1): the game owns its own phase type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    Auction,
+    Discard,
+    Playing,
+    HandComplete,
+    MatchComplete,
+}
+
+/// One Shelem move, tagged by its type (plan D1, T5a): the seat on turn is derived from state.
+///
+/// `Discard`'s fixed four-card array is the wire's guarantee that 3 or 5 cards cannot be expressed
+/// at all (AC-16); the type belongs to Shelem, not to the shared envelope.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Action {
+    Bid { amount: u16 },
+    Pass,
+    Discard { cards: [Card; 4] },
+    PlayCard { card: Card },
+    BeginNextHand,
+}
 
 /// One Shelem match: the per-hand rules state plus the protocol counter (plan D2, D4).
 #[derive(Debug)]
@@ -68,10 +95,10 @@ impl GameState {
     /// Starts a match at its first auction: the dealer is seeded, the deal is the same for the same
     /// seed, and the auction opens with the dealer's next seat (A2).
     pub fn new_match(seed: Option<u64>, difficulty: Difficulty) -> Self {
-        Self::with_target(seed, difficulty, crate::SHELEM_MATCH_TARGET)
+        Self::with_target(seed, difficulty, crate::shelem::MATCH_TARGET)
     }
 
-    /// The same match at a different target. `new_match` is this with `SHELEM_MATCH_TARGET`
+    /// The same match at a different target. `new_match` is this with `shelem::MATCH_TARGET`
     /// (AC-27): one end condition, reachable in a test without playing to 1200.
     pub fn with_target(seed: Option<u64>, difficulty: Difficulty, target: u16) -> Self {
         let seed = seed.unwrap_or_else(seed_from_clock);
@@ -120,6 +147,15 @@ impl GameState {
         self.seed
     }
 
+    /// The protocol counter: the envelope's `seq`.
+    pub fn seq(&self) -> u32 {
+        self.seq
+    }
+
+    pub fn difficulty(&self) -> Difficulty {
+        self.difficulty
+    }
+
     /// Applies one action. Every check runs before any mutation, so `Err` leaves the state alone
     /// (plan D2); the refused action's `seq` stays current and the board does not move.
     pub fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
@@ -138,10 +174,6 @@ impl GameState {
             Action::Discard { cards } => self.discard(cards)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Trump is the first card led; there is no call in Shelem (A8).
-            Action::CallTrump { .. } | Action::PassCards { .. } => {
-                return Err(EngineError::WrongPhase)
-            }
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -332,18 +364,15 @@ impl GameState {
             hand_no: self.hand_no,
             tricks: self.tricks_won,
             points: hand.points,
-            kot: None,
-            next_hakem: None,
             next_dealer: self.dealer.next(),
-            shelem: Some(ShelemHand {
+            shelem: ShelemHand {
                 declarer,
                 bid: self.bid,
                 card_points: self.card_points,
                 trick_points: self.tricks_won.map(|won| u16::from(won) * 5),
                 made: hand.made,
                 slam: hand.slam,
-            }),
-            bidel: None,
+            },
         });
         self.phase = match scoring::match_winner(self.scores, hand.points, self.target) {
             Some(winner) => {
@@ -429,8 +458,8 @@ impl GameState {
 
     /// Everything a policy may see: its own hand plus public information (AC-31, plan D3). The
     /// widow and the discard have no field here, so a policy cannot read them even deliberately.
-    pub fn observe(&self, seat: Seat) -> BotObservation<'_> {
-        BotObservation {
+    pub fn observe(&self, seat: Seat) -> Observation<'_> {
+        Observation {
             seat,
             hand: &self.hands[seat as usize],
             trick: self.trick_view(),
@@ -446,15 +475,12 @@ impl GameState {
     /// One bot decision for the seat on turn: a bid, a discard or a card, through the same path the
     /// UI uses (AC-19, AC-29). The legal bid list and the pass ruling are the engine's own, so a
     /// level chooses among offered values and can never invent an illegal one.
-    pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
-        let view = self.view(seat);
-        if view.current != seat {
-            return None;
-        }
+    pub fn bot_turn(&self, level: Difficulty) -> Option<BotTurn> {
+        let seat = self.current;
         let observation = self.observe(seat);
-        let policy = crate::bot::for_level(level);
-        let mut rng = Rng::derive(self.seed, view.seq, seat);
-        let action = match view.phase {
+        let policy = crate::shelem::bot::for_level(level);
+        let mut rng = Rng::derive(self.seed, self.seq, seat);
+        let action = match self.phase {
             Phase::Auction => {
                 let legal = self.legal_bids();
                 match policy.bid(&observation, &legal, self.may_pass(), &mut rng) {
@@ -465,15 +491,17 @@ impl GameState {
             Phase::Discard => Action::Discard {
                 cards: discard_choice(observation.hand),
             },
-            Phase::Playing => Action::PlayCard {
-                card: policy.choose(&observation, &view.legal, &mut rng),
-            },
+            Phase::Playing => {
+                let legal = self.legal_cards(seat);
+                Action::PlayCard {
+                    card: policy.choose(&observation, &legal, &mut rng),
+                }
+            }
             _ => return None,
         };
         Some(BotTurn {
-            seat,
-            action,
-            think_ms: crate::api::think_ms(self.seed, view.seq, seat),
+            action: AnyAction::Shelem(action),
+            think_ms: crate::bot::think_ms(self.seed, self.seq, seat),
             level,
         })
     }
@@ -542,15 +570,17 @@ mod tests {
     }
 
     /// AC-31: a decision sees its own seat's cards and public history only. The widow, another
-    /// seat's hand and the discarded cards have no field in `BotObservation`, so this asserts the
+    /// seat's hand and the discarded cards have no field in `Observation`, so this asserts the
     /// half that could regress: what an observation carries is exactly what everyone can see.
     #[test]
     fn ac31_the_observation_carries_only_public_information() {
         let mut state = GameState::new_match(Some(9), Difficulty::Normal);
         while state.phase == Phase::Auction {
-            let seat = state.current;
-            let turn = state.bot_turn(seat, Difficulty::Normal).expect("a bid");
-            state.act(state.seq, turn.action).expect("a legal bid");
+            let turn = state.bot_turn(Difficulty::Normal).expect("a bid");
+            let crate::games::AnyAction::Shelem(action) = turn.action else {
+                panic!("a Shelem bot returns a Shelem action");
+            };
+            state.act(state.seq(), action).expect("a legal bid");
         }
 
         let observation = state.observe(Seat::South);
@@ -629,12 +659,8 @@ mod match_tests {
                 card: state.legal_cards(state.current)[0],
             },
             Phase::HandComplete | Phase::MatchComplete => return,
-            // Neither the trump call nor the pass-cards exchange is a Shelem phase.
-            Phase::TrumpCall | Phase::Passing => {
-                unreachable!("Shelem has no trump call and no Bidel pass")
-            }
         };
-        state.act(state.seq, action).expect("a legal action");
+        state.act(state.seq(), action).expect("a legal action");
     }
 
     #[test]
@@ -674,8 +700,8 @@ mod match_tests {
     fn ac27_the_target_is_the_shelem_constant_and_hokms_is_untouched() {
         let state = GameState::new_match(Some(1), Difficulty::Normal);
         assert_eq!(state.target, 1200);
-        assert_eq!(state.target, crate::SHELEM_MATCH_TARGET);
-        assert_eq!(crate::MATCH_TARGET, 7, "Hokm's target is independent");
+        assert_eq!(state.target, crate::shelem::MATCH_TARGET);
+        assert_eq!(crate::hokm::MATCH_TARGET, 7, "Hokm's target is independent");
     }
 
     #[test]
@@ -729,7 +755,7 @@ mod match_tests {
         let hand = state.last_hand.as_ref().expect("a summary");
         assert_eq!(hand.points, [330, 0]);
         assert_eq!(hand.tricks, [13, 0]);
-        let shelem = hand.shelem.as_ref().expect("the Shelem row");
+        let shelem = &hand.shelem;
         assert!(shelem.slam && shelem.made);
         assert_eq!(shelem.bid, 165);
         assert_eq!(shelem.trick_points, [65, 0]);

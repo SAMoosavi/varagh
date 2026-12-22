@@ -7,19 +7,39 @@
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::api::{
-    Action, BidelHand, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase,
-    TrickView,
-};
+use serde::{Deserialize, Serialize};
+
+use crate::api::{BotTurn, Difficulty, EngineError};
 use crate::bidel::deal::{self, Hands};
+use crate::bidel::view::{BidelHand, HandSummary};
 use crate::bidel::{passing, play, scoring};
 use crate::core::card::{Card, Rank, Suit};
 use crate::core::seat::{Seat, SEATS};
-use crate::core::trick::Trick;
+use crate::core::trick::{CompletedTrick, Trick, TrickView};
+use crate::games::AnyAction;
 use crate::rng::Rng;
 
 /// Tricks in a hand: thirteen, one per card (AC-10).
 pub(super) const TRICKS_IN_HAND: usize = 13;
+
+/// Bidel's phases (plan D1, AC-1): the game owns its own phase type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    Passing,
+    Playing,
+    HandComplete,
+    MatchComplete,
+}
+
+/// One Bidel move, tagged by its type (plan D1, T4a): the seat on turn is derived from state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Action {
+    PassCards { cards: [Card; 3] },
+    PlayCard { card: Card },
+    BeginNextHand,
+}
 
 /// One Bidel match: the per-hand state plus the protocol counter (plan D2, D3).
 #[derive(Debug)]
@@ -96,6 +116,15 @@ impl GameState {
         self.seed
     }
 
+    /// The protocol counter: the envelope's `seq`.
+    pub fn seq(&self) -> u32 {
+        self.seq
+    }
+
+    pub fn difficulty(&self) -> Difficulty {
+        self.difficulty
+    }
+
     /// Applies one action. Every check runs before any mutation, so `Err` leaves the state alone
     /// (plan D2); the refused action's `seq` stays current and the board does not move.
     pub fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
@@ -106,11 +135,6 @@ impl GameState {
             Action::PassCards { cards } => self.pass_cards(cards)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Hokm's call, Shelem's auction and pass belong to the other games.
-            Action::CallTrump { .. }
-            | Action::Bid { .. }
-            | Action::Pass
-            | Action::Discard { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -270,23 +294,17 @@ impl GameState {
         }
         self.last_hand = Some(HandSummary {
             hand_no: self.hand_no,
-            // No teams and no tricks to divide: Bidel's row is `bidel` (plan D2).
-            tricks: [0, 0],
-            points: [0, 0],
-            kot: None,
-            next_hakem: None,
             next_dealer: self.dealer.next(),
-            shelem: None,
-            bidel: Some(BidelHand {
+            bidel: BidelHand {
                 penalty: hand,
                 moon,
-            }),
+            },
         });
-        self.winner = scoring::match_winner(self.penalties, hand, crate::BIDEL_MATCH_TARGET);
+        self.winner = scoring::match_winner(self.penalties, hand, crate::bidel::MATCH_TARGET);
         self.phase = if self
             .penalties
             .iter()
-            .any(|points| *points >= crate::BIDEL_MATCH_TARGET)
+            .any(|points| *points >= crate::bidel::MATCH_TARGET)
         {
             Phase::MatchComplete
         } else {
@@ -343,8 +361,8 @@ impl GameState {
 
     /// Everything a Bidel policy may see: its own hand and the public table (AC-15). The three other
     /// hands have no field here, so a policy cannot read one even deliberately.
-    pub fn observe(&self, seat: Seat) -> crate::bot::bidel::Observation<'_> {
-        crate::bot::bidel::Observation {
+    pub fn observe(&self, seat: Seat) -> crate::bidel::bot::Observation<'_> {
+        crate::bidel::bot::Observation {
             seat,
             hand: &self.hands[seat as usize],
             tricks: &self.tricks,
@@ -355,28 +373,24 @@ impl GameState {
     /// One Bidel decision for the seat on turn: its three cards while passing, or its card in play,
     /// through the level's policy (plan D6, AC-15). The policy answers from the seat's own hand and
     /// `play::legal`, so it cannot offer a card the engine would refuse.
-    pub fn bot_turn(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
-        let view = self.view(seat);
-        if view.current != seat {
-            return None;
-        }
+    pub fn bot_turn(&self, level: Difficulty) -> Option<BotTurn> {
+        let seat = self.current;
         let observation = self.observe(seat);
-        let policy = crate::bot::bidel::for_level(level);
+        let policy = crate::bidel::bot::for_level(level);
         // Derived from `(seed, seq, seat)`, never advanced: polling twice returns the same move.
-        let mut rng = Rng::derive(self.seed, view.seq, seat);
-        let action = match view.phase {
+        let mut rng = Rng::derive(self.seed, self.seq, seat);
+        let action = match self.phase {
             Phase::Passing => Action::PassCards {
                 cards: policy.pass(&observation, &mut rng),
             },
             Phase::Playing => Action::PlayCard {
-                card: policy.play(&observation, &view.legal, &mut rng),
+                card: policy.play(&observation, &self.legal_cards(seat), &mut rng),
             },
             _ => return None,
         };
         Some(BotTurn {
-            seat,
-            action,
-            think_ms: crate::api::think_ms(self.seed, view.seq, seat),
+            action: AnyAction::Bidel(action),
+            think_ms: crate::bot::think_ms(self.seed, self.seq, seat),
             level,
         })
     }
@@ -642,22 +656,16 @@ mod tests {
     fn the_view_carries_the_bidel_fields_for_the_asking_seat_only() {
         let state = GameState::new_match(Some(7), Difficulty::Normal);
         let south = state.view(Seat::South);
-        assert_eq!(south.game, crate::api::Game::Bidel);
         assert_eq!(south.phase, Phase::Passing);
         assert_eq!(south.hand_no, 1);
         assert_eq!(south.dealer, state.dealer);
         assert_eq!(south.current, Seat::South);
-        assert_eq!(south.you, Seat::South);
         assert_eq!(south.your_hand, state.hands[Seat::South as usize]);
         assert_eq!(south.legal, state.hands[Seat::South as usize]);
         assert_eq!(south.hand_counts, [13, 13, 13, 13]);
         assert_eq!(south.penalties, [0; 4]);
-        assert_eq!(south.scores, [0, 0]);
-        assert_eq!(south.target, crate::BIDEL_MATCH_TARGET);
+        assert_eq!(south.target, crate::bidel::MATCH_TARGET);
         assert_eq!(south.target, 100);
-        assert_eq!(south.hakem, None);
-        assert_eq!(south.trump, None);
-        assert_eq!(south.auction, None);
 
         let north = state.view(Seat::North);
         assert_eq!(north.your_hand, state.hands[Seat::North as usize]);
@@ -716,15 +724,18 @@ mod tests {
     fn play_hand(state: &mut GameState) {
         while matches!(state.phase, Phase::Passing | Phase::Playing) {
             let turn = state
-                .bot_turn(state.current, Difficulty::Normal)
+                .bot_turn(Difficulty::Normal)
                 .expect("every seat has a legal action");
-            state.act(state.seq, turn.action).expect("a legal action");
+            let crate::games::AnyAction::Bidel(action) = turn.action else {
+                panic!("a Bidel bot returns a Bidel action");
+            };
+            state.act(state.seq(), action).expect("a legal action");
         }
     }
 
     fn begin_next(state: &mut GameState) {
         state
-            .act(state.seq, Action::BeginNextHand)
+            .act(state.seq(), Action::BeginNextHand)
             .expect("the next hand starts");
     }
 
@@ -755,7 +766,7 @@ mod tests {
             let row = state
                 .last_hand
                 .as_ref()
-                .and_then(|hand| hand.bidel)
+                .map(|hand| hand.bidel)
                 .expect("the hand is scored");
             let total: u16 = state.penalties.iter().sum();
             match row.moon {
@@ -793,7 +804,7 @@ mod tests {
         let row = state
             .last_hand
             .as_ref()
-            .and_then(|hand| hand.bidel)
+            .map(|hand| hand.bidel)
             .expect("the hand is scored");
         assert_eq!(row.moon, Some(Seat::West), "the summary names the shooter");
         assert_eq!(row.penalty, [26, 26, 26, 0]);
@@ -832,7 +843,7 @@ mod tests {
         let second = state
             .last_hand
             .as_ref()
-            .and_then(|hand| hand.bidel)
+            .map(|hand| hand.bidel)
             .expect("the second hand is scored")
             .penalty;
         assert_eq!(
@@ -854,14 +865,14 @@ mod tests {
                 state
                     .penalties
                     .iter()
-                    .all(|points| *points < crate::BIDEL_MATCH_TARGET),
+                    .all(|points| *points < crate::bidel::MATCH_TARGET),
                 "no hand starts once a total has reached the target"
             );
             play_hand(&mut state);
             let reached = state
                 .penalties
                 .iter()
-                .any(|points| *points >= crate::BIDEL_MATCH_TARGET);
+                .any(|points| *points >= crate::bidel::MATCH_TARGET);
             assert_eq!(
                 state.phase,
                 if reached {
@@ -982,13 +993,13 @@ mod tests {
         assert_eq!(state.phase, Phase::Passing);
         assert_eq!(state.hand_no, 2);
         assert_eq!(state.dealer, dealer.next(), "the deal rotates one seat");
-        assert_eq!(passing::direction(2), Some(passing::Passing::Left));
+        assert_eq!(passing::direction(2), Some(passing::PassDirection::Left));
         assert_eq!(state.current, Seat::ALL[0], "the lowest seat passes first");
 
         let given = pass_all(&mut state);
         for (giver, cards) in given.iter().enumerate() {
             let seat = Seat::ALL[giver];
-            let receiver = passing::Passing::Left.target(seat);
+            let receiver = passing::PassDirection::Left.target(seat);
             for card in cards {
                 assert!(
                     state.hands[receiver as usize].contains(card),
@@ -1024,7 +1035,7 @@ mod tests {
 
     #[test]
     fn ac3_the_view_carries_the_hands_pass_direction() {
-        use crate::api::PassDirection;
+        use crate::bidel::PassDirection;
         let mut state = GameState::new_match(Some(7), Difficulty::Normal);
         for (hand_no, direction) in [
             (1, Some(PassDirection::Right)),
@@ -1060,6 +1071,5 @@ mod tests {
         );
         assert_eq!(view.last_hand, state.last_hand);
         assert_eq!(view.bidel_winner, None, "the match still runs");
-        assert_eq!(view.winner, None, "the team field stays empty in Bidel");
     }
 }

@@ -16,14 +16,13 @@ use std::fs;
 
 use serde::Serialize;
 
-use hokm_engine::api::{
-    bot_turn, Action, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, MatchView,
-    Phase,
-};
+use hokm_engine::api::{BotTurn, Difficulty, EngineError, Turn, View};
 use hokm_engine::bidel;
 use hokm_engine::core::card::Card;
 use hokm_engine::core::seat::{Seat, SEATS};
-use hokm_engine::hokm::{deal, GameState, TRICKS_TO_WIN_HAND};
+use hokm_engine::core::trick::CompletedTrick;
+use hokm_engine::games::{AnyAction, AnyState};
+use hokm_engine::hokm::{self, sim::Row, GameState};
 use hokm_engine::shelem;
 
 /// FNV-1a 64: the deal fingerprint, stable across platforms and versions.
@@ -71,15 +70,6 @@ impl Default for Args {
             record: None,
         }
     }
-}
-
-struct Row {
-    name: String,
-    games: u64,
-    /// Wins by level: `[first named, second named]`.
-    wins: [u64; 2],
-    illegal: u64,
-    deal_hash: u64,
 }
 
 /// A Shelem pairing's row (AC-30): the hand win rate, plus the contract each level took and made.
@@ -134,7 +124,9 @@ fn main() {
             let rows: Vec<Row> = args
                 .pairings
                 .iter()
-                .map(|&(first, second)| play_pairing(args.seed, args.deals, first, second))
+                .map(|&(first, second)| {
+                    hokm::sim::play_pairing(args.seed, args.deals, first, second)
+                })
                 .collect();
             println!("varagh hokm sim");
             println!("deals {}", args.deals);
@@ -167,65 +159,6 @@ fn main() {
     }
 }
 
-fn play_pairing(seed: u64, deals: u64, first: Difficulty, second: Difficulty) -> Row {
-    let mut wins = [0u64; 2];
-    let mut illegal = 0u64;
-    let mut hash = FNV_OFFSET;
-    for index in 0..deals {
-        let deal_seed = seed.wrapping_add(index);
-        // The same deal twice, sides swapped: a deal that favours a seat favours each level once.
-        for levels in [[first, second], [second, first]] {
-            let (winner, bad) = play_hand(deal_seed, levels);
-            illegal += bad;
-            if let Some(team) = winner {
-                wins[usize::from(levels[team] == second)] += 1;
-            }
-        }
-        hash = hash_deal(hash, deal_seed);
-    }
-    Row {
-        name: format!("{}:{}", label(first), label(second)),
-        games: deals.saturating_mul(2),
-        wins,
-        illegal,
-        deal_hash: hash,
-    }
-}
-
-/// Plays one hand with the seats on each team driven by their level; returns the winning team and
-/// how many decisions the engine rejected (a policy bug, so the count must stay 0 — AC-26).
-fn play_hand(deal_seed: u64, levels: [Difficulty; 2]) -> (Option<usize>, u64) {
-    // The match-level difficulty is a label only; each decision is passed its own seat's level.
-    let mut state = GameState::new_match(Some(deal_seed), levels[0]);
-    let mut illegal = 0;
-    loop {
-        let view = state.view(Seat::South);
-        match view.phase {
-            Phase::TrumpCall | Phase::Playing => {
-                let seat = view.current;
-                let Some(turn) = bot_turn(&state, seat, levels[seat.team().index()]) else {
-                    illegal += 1; // no decision offered on a seat that is on turn
-                    break;
-                };
-                if state.act(view.seq, turn.action).is_err() {
-                    illegal += 1;
-                    break;
-                }
-            }
-            // One deal = one hand; the next hand belongs to a different deal. Hokm never enters the
-            // Shelem or Bidel phases (the other sims are T10 and T7), but the shared enum can.
-            Phase::HandComplete | Phase::MatchComplete => break,
-            Phase::Auction | Phase::Passing | Phase::Discard => break,
-        }
-    }
-    let view = state.view(Seat::South);
-    let winner = view
-        .tricks_won
-        .iter()
-        .position(|tricks| *tricks >= TRICKS_TO_WIN_HAND);
-    (winner, illegal)
-}
-
 /// Plays one Shelem hand per deal: the auction, the exchange and the thirteen tricks, all bot.
 fn play_shelem_hand(deal_seed: u64, levels: [Difficulty; 2]) -> ShelemOutcome {
     let mut state = shelem::GameState::new_match(Some(deal_seed), levels[0]);
@@ -233,20 +166,21 @@ fn play_shelem_hand(deal_seed: u64, levels: [Difficulty; 2]) -> ShelemOutcome {
     loop {
         let view = state.view(Seat::South);
         match view.phase {
-            Phase::Auction | Phase::Discard | Phase::Playing => {
+            shelem::Phase::Auction | shelem::Phase::Discard | shelem::Phase::Playing => {
                 let seat = view.current;
-                let Some(turn) = state.bot_turn(seat, levels[seat.team().index()]) else {
+                let Some(turn) = state.bot_turn(levels[seat.team().index()]) else {
                     outcome.illegal += 1; // no decision offered on a seat that is on turn
                     return outcome;
                 };
-                if state.act(view.seq, turn.action).is_err() {
+                let AnyAction::Shelem(action) = turn.action else {
+                    panic!("a Shelem bot returns a Shelem action");
+                };
+                if state.act(state.seq(), action).is_err() {
                     outcome.illegal += 1;
                     return outcome;
                 }
             }
-            Phase::HandComplete | Phase::MatchComplete => break,
-            // Hokm's opening phase and Bidel's exchange; a Shelem hand never has one.
-            Phase::TrumpCall | Phase::Passing => return outcome,
+            shelem::Phase::HandComplete | shelem::Phase::MatchComplete => break,
         }
     }
 
@@ -255,10 +189,7 @@ fn play_shelem_hand(deal_seed: u64, levels: [Difficulty; 2]) -> ShelemOutcome {
         outcome.no_outcome = 1;
         return outcome;
     };
-    let Some(hand) = summary.shelem else {
-        outcome.no_declarer = 1;
-        return outcome;
-    };
+    let hand = &summary.shelem;
     let team = hand.declarer.team().index();
     outcome.winner = Some(usize::from(summary.points[0] < summary.points[1]));
     outcome.declarer_level = Some(team);
@@ -314,7 +245,7 @@ fn play_shelem_pairing(seed: u64, deals: u64, first: Difficulty, second: Difficu
                 }
             }
         }
-        row.deal_hash = hash_deal(row.deal_hash, deal_seed);
+        row.deal_hash = hokm::sim::hash_deal(row.deal_hash, deal_seed);
     }
     row
 }
@@ -358,17 +289,6 @@ fn print_shelem_table(rows: &[ShelemRow]) {
             row.deal_hash,
         );
     }
-}
-
-fn hash_deal(hash: u64, deal_seed: u64) -> u64 {
-    let mut hash = hash;
-    for Card { rank, suit } in deal::deck_for(deal_seed, 1) {
-        for byte in [rank as u8, suit as u8] {
-            hash ^= u64::from(byte);
-            hash = hash.wrapping_mul(FNV_PRIME);
-        }
-    }
-    hash
 }
 
 /// Wilson score interval for `wins / games` at 95%. The normal approximation fails exactly where
@@ -449,28 +369,25 @@ fn play_bidel_hand(deal_seed: u64, levels: [Difficulty; SEATS]) -> ([u16; SEATS]
     loop {
         let view = state.view(Seat::South);
         match view.phase {
-            Phase::Passing | Phase::Playing => {
+            bidel::Phase::Passing | bidel::Phase::Playing => {
                 let seat = view.current;
-                let Some(turn) = state.bot_turn(seat, levels[seat as usize]) else {
+                let Some(turn) = state.bot_turn(levels[seat as usize]) else {
                     illegal += 1; // no decision offered on a seat that is on turn
                     break;
                 };
-                if state.act(view.seq, turn.action).is_err() {
+                let AnyAction::Bidel(action) = turn.action else {
+                    panic!("a Bidel bot returns a Bidel action");
+                };
+                if state.act(state.seq(), action).is_err() {
                     illegal += 1;
                     break;
                 }
             }
-            Phase::HandComplete | Phase::MatchComplete => break,
-            // Hokm's trump call, Shelem's auction and discard: a Bidel hand never has one.
-            Phase::TrumpCall | Phase::Auction | Phase::Discard => break,
+            bidel::Phase::HandComplete | bidel::Phase::MatchComplete => break,
         }
     }
     let view = state.view(Seat::South);
-    let penalty = view
-        .last_hand
-        .as_ref()
-        .and_then(|hand| hand.bidel.as_ref())
-        .map_or([0; SEATS], |row| row.penalty);
+    let penalty = view.last_hand.map_or([0; SEATS], |hand| hand.bidel.penalty);
     (penalty, illegal)
 }
 
@@ -591,8 +508,8 @@ struct LevelReplay {
 struct MatchReplay {
     seed: u64,
     hands: Vec<HandReplay>,
-    /// The final public view: both scores, the winner and the last summary in one typed value.
-    final_view: MatchView,
+    /// The final public view: the envelope with the game's state, turn and seq.
+    final_view: View,
 }
 
 #[derive(Serialize)]
@@ -602,13 +519,15 @@ struct HandReplay {
     steps: Vec<StepReplay>,
     /// Each completed trick in play order, with its winner.
     tricks: Vec<CompletedTrick>,
-    summary: Option<HandSummary>,
+    /// The game's own hand summary, serialised: the game owns its shape.
+    summary: Option<serde_json::Value>,
 }
 
 #[derive(Serialize)]
 struct StepReplay {
     seq: u32,
-    phase: Phase,
+    /// The game's own phase, serialised.
+    phase: serde_json::Value,
     /// The seat the engine put on turn: the action never carries its actor.
     seat: Seat,
     /// The cards the engine offered this seat; empty for a Shelem bid.
@@ -617,7 +536,7 @@ struct StepReplay {
     legal_bids: Vec<u16>,
     may_pass: Option<bool>,
     hand_counts: [u8; 4],
-    action: Action,
+    action: AnyAction,
 }
 
 /// The three states behind one interface, so the record loop is written once (the test's replay loop
@@ -637,35 +556,179 @@ impl Any {
         }
     }
 
-    fn view(&self, seat: Seat) -> MatchView {
+    fn state(&self, seat: Seat) -> AnyState {
         match self {
-            Self::Hokm(state) => state.view(seat),
-            Self::Shelem(state) => state.view(seat),
-            Self::Bidel(state) => state.view(seat),
+            Self::Hokm(state) => AnyState::Hokm(state.view(seat)),
+            Self::Shelem(state) => AnyState::Shelem(state.view(seat)),
+            Self::Bidel(state) => AnyState::Bidel(state.view(seat)),
         }
     }
 
-    fn act(&mut self, seq: u32, action: Action) -> Result<(), EngineError> {
+    fn seq(&self) -> u32 {
         match self {
-            Self::Hokm(state) => state.act(seq, action),
-            Self::Shelem(state) => state.act(seq, action),
-            Self::Bidel(state) => state.act(seq, action),
+            Self::Hokm(state) => state.seq(),
+            Self::Shelem(state) => state.seq(),
+            Self::Bidel(state) => state.seq(),
         }
     }
 
-    fn bot(&self, seat: Seat, level: Difficulty) -> Option<BotTurn> {
+    fn difficulty(&self) -> Difficulty {
         match self {
-            Self::Hokm(state) => bot_turn(state, seat, level),
-            Self::Shelem(state) => state.bot_turn(seat, level),
-            Self::Bidel(state) => state.bot_turn(seat, level),
+            Self::Hokm(state) => state.difficulty(),
+            Self::Shelem(state) => state.difficulty(),
+            Self::Bidel(state) => state.difficulty(),
         }
+    }
+
+    fn turn(&self) -> Turn {
+        match self {
+            Self::Hokm(state) => state.turn(),
+            Self::Shelem(state) => state.turn(),
+            Self::Bidel(state) => state.turn(),
+        }
+    }
+
+    fn view(&self) -> View {
+        View {
+            seq: self.seq(),
+            turn: self.turn(),
+            difficulty: self.difficulty(),
+            state: self.state(Seat::South),
+        }
+    }
+
+    fn act(&mut self, seq: u32, action: AnyAction) -> Result<(), EngineError> {
+        match (self, action) {
+            (Self::Hokm(state), AnyAction::Hokm(action)) => state.act(seq, action),
+            (Self::Shelem(state), AnyAction::Shelem(action)) => state.act(seq, action),
+            (Self::Bidel(state), AnyAction::Bidel(action)) => state.act(seq, action),
+            _ => Err(EngineError::WrongPhase),
+        }
+    }
+
+    fn bot(&self, level: Difficulty) -> Option<BotTurn> {
+        match self {
+            Self::Hokm(state) => state.bot_turn(level),
+            Self::Shelem(state) => state.bot_turn(level),
+            Self::Bidel(state) => state.bot_turn(level),
+        }
+    }
+}
+
+fn json<T: Serialize>(value: &T) -> serde_json::Value {
+    serde_json::to_value(value).unwrap_or_else(|error| panic!("serialising failed: {error}"))
+}
+
+fn your_hand(state: &AnyState) -> &[Card] {
+    match state {
+        AnyState::Hokm(view) => &view.your_hand,
+        AnyState::Shelem(view) => &view.your_hand,
+        AnyState::Bidel(view) => &view.your_hand,
+    }
+}
+
+fn current(state: &AnyState) -> Seat {
+    match state {
+        AnyState::Hokm(view) => view.current,
+        AnyState::Shelem(view) => view.current,
+        AnyState::Bidel(view) => view.current,
+    }
+}
+
+fn legal(state: &AnyState) -> &[Card] {
+    match state {
+        AnyState::Hokm(view) => &view.legal,
+        AnyState::Shelem(view) => &view.legal,
+        AnyState::Bidel(view) => &view.legal,
+    }
+}
+
+fn hand_counts(state: &AnyState) -> [u8; 4] {
+    match state {
+        AnyState::Hokm(view) => view.hand_counts,
+        AnyState::Shelem(view) => view.hand_counts,
+        AnyState::Bidel(view) => view.hand_counts,
+    }
+}
+
+fn phase_json(state: &AnyState) -> serde_json::Value {
+    match state {
+        AnyState::Hokm(view) => json(&view.phase),
+        AnyState::Shelem(view) => json(&view.phase),
+        AnyState::Bidel(view) => json(&view.phase),
+    }
+}
+
+fn last_hand_json(state: &AnyState) -> Option<serde_json::Value> {
+    match state {
+        AnyState::Hokm(view) => view.last_hand.as_ref().map(json),
+        AnyState::Shelem(view) => view.last_hand.as_ref().map(json),
+        AnyState::Bidel(view) => view.last_hand.as_ref().map(json),
+    }
+}
+
+fn last_trick_of(state: &AnyState) -> Option<&CompletedTrick> {
+    match state {
+        AnyState::Hokm(view) => view.last_trick.as_ref(),
+        AnyState::Shelem(view) => view.last_trick.as_ref(),
+        AnyState::Bidel(view) => view.last_trick.as_ref(),
+    }
+}
+
+fn is_hand_over(state: &AnyState) -> bool {
+    match state {
+        AnyState::Hokm(view) => matches!(
+            view.phase,
+            hokm::Phase::HandComplete | hokm::Phase::MatchComplete
+        ),
+        AnyState::Shelem(view) => matches!(
+            view.phase,
+            shelem::Phase::HandComplete | shelem::Phase::MatchComplete
+        ),
+        AnyState::Bidel(view) => matches!(
+            view.phase,
+            bidel::Phase::HandComplete | bidel::Phase::MatchComplete
+        ),
+    }
+}
+
+fn is_match_over(state: &AnyState) -> bool {
+    match state {
+        AnyState::Hokm(view) => view.phase == hokm::Phase::MatchComplete,
+        AnyState::Shelem(view) => view.phase == shelem::Phase::MatchComplete,
+        AnyState::Bidel(view) => view.phase == bidel::Phase::MatchComplete,
+    }
+}
+
+fn step_of(state: &AnyState, seq: u32, seat: Seat, action: AnyAction) -> StepReplay {
+    let (legal_bids, may_pass) = match state {
+        AnyState::Shelem(view) => (view.auction.legal_bids.clone(), Some(view.auction.may_pass)),
+        _ => (Vec::new(), None),
+    };
+    StepReplay {
+        seq,
+        phase: phase_json(state),
+        seat,
+        legal: legal(state).to_vec(),
+        legal_bids,
+        may_pass,
+        hand_counts: hand_counts(state),
+        action,
+    }
+}
+
+fn begin_next(game: Sim) -> AnyAction {
+    match game {
+        Sim::Hokm => AnyAction::Hokm(hokm::Action::BeginNextHand),
+        Sim::Shelem => AnyAction::Shelem(shelem::Action::BeginNextHand),
+        Sim::Bidel => AnyAction::Bidel(bidel::Action::BeginNextHand),
     }
 }
 
 /// Every seat's hand as its own view reports it: the whole deal for Bidel, the first five for Hokm
 /// (the rest arrive with the trump call) and twelve plus the hidden widow for Shelem.
 fn deal_of(state: &Any) -> [Vec<Card>; SEATS] {
-    std::array::from_fn(|index| state.view(Seat::ALL[index]).your_hand)
+    std::array::from_fn(|index| your_hand(&state.state(Seat::ALL[index])).to_vec())
 }
 
 fn record(game: Sim, seed: u64, matches: u64) -> Replay {
@@ -697,54 +760,45 @@ fn record_match(game: Sim, seed: u64, level: Difficulty) -> MatchReplay {
             summary: None,
         };
         let mut last_trick: Option<CompletedTrick> = None;
-        let phase;
+        let match_over;
         loop {
-            let view = state.view(Seat::South);
-            if matches!(view.phase, Phase::HandComplete | Phase::MatchComplete) {
-                hand.summary = view.last_hand;
-                phase = view.phase;
+            let south = state.state(Seat::South);
+            if is_hand_over(&south) {
+                hand.summary = last_hand_json(&south);
+                match_over = is_match_over(&south);
                 break;
             }
-            let seat = view.current;
-            let seen = state.view(seat);
-            let turn = state
-                .bot(seat, level)
-                .unwrap_or_else(|| panic!("{} offered no move at seq {}", game.name(), seen.seq));
-            let auction = seen.auction.as_ref();
-            hand.steps.push(StepReplay {
-                seq: seen.seq,
-                phase: seen.phase,
-                seat,
-                legal: seen.legal,
-                legal_bids: auction.map_or_else(Vec::new, |auction| auction.legal_bids.clone()),
-                may_pass: auction.map(|auction| auction.may_pass),
-                hand_counts: seen.hand_counts,
-                action: turn.action,
+            let seat = current(&south);
+            let seen = state.state(seat);
+            let turn = state.bot(level).unwrap_or_else(|| {
+                panic!("{} offered no move at seq {}", game.name(), state.seq())
             });
+            hand.steps
+                .push(step_of(&seen, state.seq(), seat, turn.action));
             state
-                .act(seen.seq, turn.action)
+                .act(state.seq(), turn.action)
                 .unwrap_or_else(|error| panic!("{} refused a bot move: {error:?}", game.name()));
             // `last_trick` is Some from the first completed trick on, so a new one is a new value.
-            if let Some(done) = state.view(Seat::South).last_trick {
-                if last_trick.as_ref() != Some(&done) {
+            let after = state.state(Seat::South);
+            if let Some(done) = last_trick_of(&after) {
+                if last_trick.as_ref() != Some(done) {
                     hand.tricks.push(done.clone());
-                    last_trick = Some(done);
+                    last_trick = Some(done.clone());
                 }
             }
         }
         hands.push(hand);
-        if phase == Phase::MatchComplete {
+        if match_over {
             break;
         }
-        let seq = state.view(Seat::South).seq;
         state
-            .act(seq, Action::BeginNextHand)
+            .act(state.seq(), begin_next(game))
             .unwrap_or_else(|error| panic!("{} refused the next hand: {error:?}", game.name()));
     }
     MatchReplay {
         seed,
         hands,
-        final_view: state.view(Seat::South),
+        final_view: state.view(),
     }
 }
 

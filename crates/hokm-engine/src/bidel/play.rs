@@ -4,8 +4,8 @@
 //! (AC-5), the first-trick ban on hearts and Q♠ (AC-7) and the ban on leading an unbroken heart
 //! (AC-8) — so the state machine and the view cannot disagree about what is legal.
 
-use crate::api::Phase;
 use crate::bidel::state::GameState;
+use crate::bidel::state::Phase;
 use crate::core::card::{Card, Rank, Suit};
 use crate::core::seat::Seat;
 use crate::core::trick::legal_cards;
@@ -75,7 +75,8 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
-    use crate::api::{Action, Difficulty};
+    use crate::api::Difficulty;
+    use crate::bidel::Action;
     use crate::core::seat::SEATS;
 
     /// A state in play: the four passes are the only way in (AC-4), and 2♣ is on lead.
@@ -293,13 +294,16 @@ mod tests {
                 break;
             }
             let turn = state
-                .bot_turn(state.current, Difficulty::Normal)
+                .bot_turn(Difficulty::Normal)
                 .expect("every seat has a legal action");
-            if let Action::PlayCard { card } = turn.action {
+            let crate::games::AnyAction::Bidel(action) = turn.action else {
+                panic!("a Bidel bot returns a Bidel action");
+            };
+            if let Action::PlayCard { card } = action {
                 assert!(played.insert(card), "{card} was played twice");
             }
             state
-                .act(state.seq, turn.action)
+                .act(state.seq(), action)
                 .expect("the bot's own legal action is legal");
         }
         assert_eq!(state.phase, Phase::HandComplete);
@@ -317,7 +321,7 @@ mod tests {
         let row = state
             .last_hand
             .as_ref()
-            .and_then(|hand| hand.bidel)
+            .map(|hand| hand.bidel)
             .expect("the finished hand is scored (AC-10)");
         assert_eq!(
             row.penalty.iter().sum::<u16>(),

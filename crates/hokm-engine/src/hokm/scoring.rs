@@ -5,9 +5,18 @@
 //! 7-0 cases look identical to "a team has seven and the other has none", so the label and the
 //! points both depend on *who* had seven — the bug this function exists to prevent.
 
-use crate::api::Kot;
+use serde::{Deserialize, Serialize};
+
 use crate::core::seat::Team;
 use crate::hokm::state::TRICKS_TO_WIN_HAND;
+
+/// Kot labels (AC-20): the hâkem's team took every trick, or the opponents took seven first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Kot {
+    Kot,
+    HakemKoti,
+}
 
 /// Points for each team (indexed like `tricks_won`) and the kot label, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

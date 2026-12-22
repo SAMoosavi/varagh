@@ -8,10 +8,11 @@
 //! card from the engine's `legal` list in play. Levels differ in judgement only, and every level
 //! answers from the engine's own offer, so a refusal is impossible by construction (AC-15).
 
-use crate::api::{CompletedTrick, Difficulty, TrickView};
+use crate::api::Difficulty;
 use crate::core::card::Card;
 use crate::core::seat::Seat;
 use crate::core::trick::Trick;
+use crate::core::trick::{CompletedTrick, TrickView};
 use crate::rng::Rng;
 
 mod easy;

@@ -2,30 +2,67 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { Card } from '../cards'
-import type { HandSummary, MatchView, Seat } from '../ipc/types'
+import type { Seat } from '../game/ring'
+import type {
+  AnyState,
+  AuctionView,
+  BidelHandSummary,
+  BidelState,
+  HokmState,
+} from '../games/registry'
+import type { View } from '../ipc/types'
 
 // The board reaches i18n, which reads storage and the document at import time.
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined })
 vi.stubGlobal('document', { documentElement: {} })
-const { HandSummaryPanel } = await import('../games/legacy/HandSummaryPanel')
-const { PassingPanel } = await import('../games/legacy/PassingPanel')
-const { MatchEnd } = await import('../games/legacy/MatchEnd')
-const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../games/legacy/LegacyBoard')
-const { announcementOf } = await import('../games/legacy/announce')
+const { HandSummaryPanel } = await import('../games/bidel/Summary')
+const { PassingPanel } = await import('../games/bidel/PassingPanel')
+const { MatchEnd } = await import('../games/bidel/End')
+const { seatsOf, bidelSurfaces, BidelPill, BidelBan } = await import('../games/bidel/BidelBoard')
+const { announcementOf } = await import('../games/bidel/announce')
+const { seatsOf: hokmSeatsOf } = await import('../games/hokm/Board')
+const { MatchEnd: HokmMatchEnd } = await import('../games/hokm/MatchEnd')
 const { setLocale } = await import('../i18n')
 
-const view = (over: Partial<MatchView> = {}): MatchView => ({
+const envelope = (state: AnyState): View => ({
   seq: 9,
-  phase: 'playing',
-  game: 'bidel',
-  you: 'south',
+  turn: 'human',
   difficulty: 'normal',
+  state,
+})
+
+const bidelState = (over: Partial<BidelState> = {}): BidelState & { game: 'bidel' } => ({
+  game: 'bidel',
+  phase: 'playing',
   target: 100,
+  hand_no: 1,
+  dealer: 'south',
+  current: 'south',
+  trick: null,
+  last_trick: null,
+  your_hand: [],
+  legal: [],
+  hand_counts: [13, 13, 13, 13],
+  last_hand: null,
+  penalties: [0, 0, 0, 0],
+  bidel_winner: null,
+  hearts_broken: false,
+  first_trick: true,
+  pass_direction: null,
+  ...over,
+})
+
+const view = (over: Partial<BidelState> = {}): View => envelope(bidelState(over))
+
+const hokmState = (over: Partial<HokmState> = {}): HokmState & { game: 'hokm' } => ({
+  game: 'hokm',
+  phase: 'playing',
+  target: 7,
   scores: [0, 0],
   hand_no: 1,
-  hakem: null,
+  hakem: 'south',
   dealer: 'south',
-  trump: null,
+  trump: 'hearts',
   current: 'south',
   trick: null,
   last_trick: null,
@@ -34,33 +71,53 @@ const view = (over: Partial<MatchView> = {}): MatchView => ({
   hand_counts: [13, 13, 13, 13],
   tricks_won: [0, 0],
   last_hand: null,
-  auction: null,
   winner: null,
-  bidel_winner: null,
-  penalties: [0, 0, 0, 0],
-  hearts_broken: false,
-  first_trick: true,
-  pass_direction: null,
   ...over,
 })
+const hokmView = (over: Partial<HokmState> = {}): View => envelope(hokmState(over))
 
-const bidelHand = (penalty: [number, number, number, number], moon: Seat | null): HandSummary => ({
+const AUCTION: AuctionView = {
+  high: null,
+  bids: [null, null, null, null],
+  passed: [false, false, false, false],
+  legal_bids: [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165],
+  may_pass: true,
+  declarer: null,
+}
+
+const shelemView = (): View =>
+  envelope({
+    game: 'shelem',
+    phase: 'auction',
+    target: 1200,
+    scores: [0, 0],
+    hand_no: 1,
+    dealer: 'south',
+    trump: null,
+    current: 'south',
+    trick: null,
+    last_trick: null,
+    your_hand: [],
+    legal: [],
+    hand_counts: [13, 13, 13, 13],
+    tricks_won: [0, 0],
+    last_hand: null,
+    auction: AUCTION,
+    winner: null,
+  })
+
+const bidelHand = (penalty: [number, number, number, number], moon: Seat | null): BidelHandSummary => ({
   hand_no: 1,
-  tricks: [0, 0],
-  points: [0, 0],
-  kot: null,
-  next_hakem: null,
   next_dealer: 'east',
-  shelem: null,
   bidel: { penalty, moon },
 })
 
-const summaryOf = (hand: HandSummary): string =>
-  renderToStaticMarkup(createElement(HandSummaryPanel, { hand, myTeam: 'a' }))
+const summaryOf = (hand: BidelHandSummary): string =>
+  renderToStaticMarkup(createElement(HandSummaryPanel, { hand }))
 
-const endOf = (next: MatchView): string =>
+const endOf = (next: View, component = MatchEnd): string =>
   renderToStaticMarkup(
-    createElement(MatchEnd, {
+    createElement(component, {
       view: next,
       onReplay: () => undefined,
       onMenu: () => undefined,
@@ -96,7 +153,7 @@ const tagOf = (html: string, testid: string): string => {
 
 describe('Bidel board (AC-12, AC-13)', () => {
   it('gives each of the four seats its own score, never a team trick count', () => {
-    const seats = seatsOf(view({ penalties: [-50, -40, -30, -20] }), 'en')
+    const seats = seatsOf(bidelState({ penalties: [-50, -40, -30, -20] }), 'en')
     expect([seats.south.tricks, seats.east.tricks, seats.north.tricks, seats.west.tricks]).toEqual([
       -50, -40, -30, -20,
     ])
@@ -105,7 +162,7 @@ describe('Bidel board (AC-12, AC-13)', () => {
   })
 
   it('still shows the trick count in the team games', () => {
-    const seats = seatsOf(view({ game: 'hokm', tricks_won: [7, 2] }), 'en')
+    const seats = hokmSeatsOf(hokmState({ tricks_won: [7, 2] }))
     expect(seats.north.tricks, 'north is on your team').toBe(7)
     expect(seats.east.tricks, 'east is an opponent').toBe(2)
     expect(seats.east.marker).toBe('')
@@ -162,8 +219,10 @@ describe('Bidel end screen (AC-13)', () => {
   })
 
   it('leaves the team games exactly as they were', () => {
-    const hokm = view({ game: 'hokm', phase: 'match_complete', winner: 'a', scores: [7, 3] })
-    const markup = endOf(hokm)
+    const markup = endOf(
+      hokmView({ phase: 'match_complete', winner: 'a', scores: [7, 3] }),
+      HokmMatchEnd,
+    )
     expect(markup).toContain('You won the match')
     expect(markup).toContain('scoreboard')
     expect(markup).not.toContain('bidel-totals')
@@ -172,7 +231,7 @@ describe('Bidel end screen (AC-13)', () => {
 
 describe('Bidel passing panel (AC-3, AC-4)', () => {
   it('renders the direction the view carries, only in the exchange', () => {
-    const pass = (over: Partial<MatchView>) => bidelSurfaces(view(over)).pass
+    const pass = (over: Partial<BidelState>) => bidelSurfaces(view(over)).pass
     expect(pass({ phase: 'passing', hand_no: 1, pass_direction: 'right' })).toBe('right')
     expect(pass({ phase: 'passing', hand_no: 2, pass_direction: 'left' })).toBe('left')
     expect(pass({ phase: 'passing', hand_no: 3, pass_direction: 'across' })).toBe('across')
@@ -188,7 +247,7 @@ describe('Bidel passing panel (AC-3, AC-4)', () => {
       pass({ phase: 'playing', hand_no: 1, pass_direction: 'right' }),
       'no panel once the exchange is over',
     ).toBeNull()
-    expect(bidelSurfaces(view({ game: 'hokm', phase: 'passing' })).pass).toBeNull()
+    expect(bidelSurfaces(hokmView({ phase: 'trump_call' })).pass).toBeNull()
   })
 
   it('says the direction of this hand in words', () => {
@@ -234,7 +293,7 @@ describe('Bidel states in words (AC-7, AC-8, AC-12)', () => {
     expect(bidelSurfaces(view({ hearts_broken: false })).heartsBroken).toBe(false)
     expect(bidelSurfaces(view({ hearts_broken: true })).heartsBroken).toBe(true)
     expect(bidelSurfaces(view({ hearts_broken: true, phase: 'hand_complete' })).heartsBroken).toBe(false)
-    expect(bidelSurfaces(view({ hearts_broken: true, game: 'hokm' })).heartsBroken).toBe(false)
+    expect(bidelSurfaces(hokmView({ phase: 'playing' })).heartsBroken).toBe(false)
   })
 
   it('states the first-trick ban on trick 1 only', () => {
@@ -244,13 +303,13 @@ describe('Bidel states in words (AC-7, AC-8, AC-12)', () => {
     expect(bidelSurfaces(view({ first_trick: true })).ban).toBe(true)
     expect(bidelSurfaces(view({ first_trick: false })).ban).toBe(false)
     expect(bidelSurfaces(view({ first_trick: true, phase: 'hand_complete' })).ban).toBe(false)
-    expect(bidelSurfaces(view({ first_trick: true, game: 'hokm' })).ban).toBe(false)
+    expect(bidelSurfaces(hokmView({ phase: 'playing' })).ban).toBe(false)
   })
 
   it('labels the four seat totals as penalty points, and only in Bidel', () => {
     expect(bidelSurfaces(view()).penaltyLabel).toBe(true)
-    expect(bidelSurfaces(view({ game: 'hokm' })).penaltyLabel).toBe(false)
-    expect(bidelSurfaces(view({ game: 'shelem' })).penaltyLabel).toBe(false)
+    expect(bidelSurfaces(hokmView()).penaltyLabel).toBe(false)
+    expect(bidelSurfaces(shelemView()).penaltyLabel).toBe(false)
   })
 
   it('announces a Bidel trick by its seat and card, not a team and a zero count', () => {

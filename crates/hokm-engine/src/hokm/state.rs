@@ -3,16 +3,38 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::api::{Action, CompletedTrick, Difficulty, EngineError, HandSummary, Phase};
+use serde::{Deserialize, Serialize};
+
+use crate::api::{Difficulty, EngineError};
 use crate::core::card::{Card, Suit};
 use crate::core::seat::{Seat, Team};
-use crate::core::trick::{is_legal, PlayedCard, Trick};
+use crate::core::trick::{is_legal, CompletedTrick, PlayedCard, Trick};
 use crate::hokm::deal::{self, Hands, BATCHES};
 use crate::hokm::scoring;
+use crate::hokm::view::HandSummary;
 use crate::rng::Rng;
 
 /// Tricks that end a hand: the first team to seven (research line 35).
 pub const TRICKS_TO_WIN_HAND: u8 = 7;
+
+/// Hokm's phases (plan D1, AC-1): the game owns its own phase type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Phase {
+    TrumpCall,
+    Playing,
+    HandComplete,
+    MatchComplete,
+}
+
+/// One Hokm move, tagged by its type (plan D1, T6a): the seat on turn is derived from state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Action {
+    CallTrump { suit: Suit },
+    PlayCard { card: Card },
+    BeginNextHand,
+}
 
 /// One Hokm match: the per-hand rules state plus the protocol counter (plan D2).
 #[derive(Debug)]
@@ -43,7 +65,7 @@ impl GameState {
     /// Starts a match and deals its first hand. The hâkem is random but seeded, so a seed replays
     /// the same match (AC-28); `None` takes the clock once and stores it for the decision log.
     pub fn new_match(seed: Option<u64>, difficulty: Difficulty) -> Self {
-        Self::with_target(seed, difficulty, crate::MATCH_TARGET)
+        Self::with_target(seed, difficulty, crate::hokm::MATCH_TARGET)
     }
 
     /// The same match at a different target. `new_match` is this with `MATCH_TARGET` (AC-24):
@@ -89,11 +111,6 @@ impl GameState {
             Action::CallTrump { suit } => self.call_trump(suit)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Actions that belong to another game: Hokm has no auction, discard or pass-cards.
-            Action::Bid { .. }
-            | Action::Pass
-            | Action::Discard { .. }
-            | Action::PassCards { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -107,6 +124,15 @@ impl GameState {
     /// The match seed: bot decisions derive their stream from it, so a match replays exactly.
     pub fn seed(&self) -> u64 {
         self.seed
+    }
+
+    /// The protocol counter: the envelope's `seq`.
+    pub fn seq(&self) -> u32 {
+        self.seq
+    }
+
+    pub fn difficulty(&self) -> Difficulty {
+        self.difficulty
     }
 
     fn start_hand(&mut self) {
@@ -196,10 +222,8 @@ impl GameState {
             tricks: self.tricks_won,
             points: score.points.map(u16::from),
             kot: score.kot,
-            next_hakem: Some(next_hakem),
+            next_hakem,
             next_dealer,
-            shelem: None,
-            bidel: None,
         });
 
         self.phase = match self.scores.iter().position(|points| *points >= self.target) {

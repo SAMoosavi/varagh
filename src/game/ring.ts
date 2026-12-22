@@ -1,5 +1,30 @@
+import type { Card, Suit } from '../cards/types'
 import type { Key } from '../i18n'
-import type { Seat, Team } from '../ipc/types'
+
+/** Wire seat order, shared by the four-seat ring. */
+export type Seat = 'south' | 'east' | 'north' | 'west'
+export const SEATS = ['south', 'east', 'north', 'west'] as const satisfies readonly Seat[]
+export type Team = 'a' | 'b'
+export const TEAMS = ['a', 'b'] as const satisfies readonly Team[]
+
+/** The human's seat on the ring (the engine's `LOCAL`). */
+export const LOCAL: Seat = 'south'
+
+/** One seat's card inside a trick, in play order: the wire's `(Seat, Card)` tuple. */
+export type PlayedCard = [Seat, Card]
+
+/** The trick in progress. `null` on the wire while no card has been played: no leader, no led suit. */
+export interface TrickView {
+  led_by: Seat
+  led_suit: Suit
+  plays: PlayedCard[]
+}
+
+/** A finished trick: same plays, plus who took it. A different shape from `TrickView`, on purpose. */
+export interface CompletedTrick {
+  plays: PlayedCard[]
+  winner: Seat
+}
 
 /**
  * Board layout facts, not rules: seats are positions on this table (AC-17), the human sits South

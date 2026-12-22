@@ -1,52 +1,36 @@
-//! Bot policies (plan D5; AC-25…AC-31).
-//!
-//! Zero-sized and stateless: everything a policy may know arrives in its `BotObservation` (own
-//! hand plus public history) and a *derived* RNG. Nothing is remembered between decisions, so
-//! polling `bot_turn` twice returns the same move and hard recounts the table from `played` on
-//! every call instead of carrying a count across turns.
+//! Game-neutral bot support (plan D5): the observation view, card reasoning and level brains each
+//! game's own policies are built from. Nothing here names a game or reads a game's state.
 
-use crate::api::{BotObservation, Difficulty};
-use crate::core::card::{Card, Rank, Suit};
+use crate::core::card::{Card, Suit};
 use crate::core::seat::Seat;
-use crate::core::trick::Trick;
+use crate::core::trick::TrickView;
+use crate::core::trick::{PlayedCard, Trick};
 use crate::rng::Rng;
 
-mod bid;
-pub mod bidel;
-mod easy;
-mod hard;
-mod normal;
-mod search;
-mod strength;
+pub(crate) mod easy;
+pub(crate) mod hard;
+pub(crate) mod normal;
+pub(crate) mod search;
 
-pub use easy::Easy;
-pub(crate) use hard::Counter;
-pub use normal::Normal;
-pub use search::Hard;
-
-pub trait BotPolicy {
-    fn call_trump(&self, obs: &BotObservation<'_>, rng: &mut Rng) -> Suit;
-    fn choose(&self, obs: &BotObservation<'_>, legal: &[Card], rng: &mut Rng) -> Card;
-    /// The bid this hand is worth, or `None` to pass (AC-29). `legal` is the engine's complete
-    /// offer and `may_pass` its ruling, so a level chooses among offered values and never derives
-    /// one (AC-9, AC-12).
-    fn bid(
-        &self,
-        obs: &BotObservation<'_>,
-        legal: &[u16],
-        may_pass: bool,
-        rng: &mut Rng,
-    ) -> Option<u16>;
+/// What a game's observation gives the shared card reasoning, without its own extra fields.
+pub(crate) trait Sight {
+    fn seat(&self) -> Seat;
+    fn hand(&self) -> &[Card];
+    fn trick(&self) -> Option<&TrickView>;
+    fn played(&self) -> &[PlayedCard];
+    fn trump(&self) -> Option<Suit>;
+    fn hand_counts(&self) -> [u8; 4];
 }
 
-/// The policy a difficulty is played by. `Difficulty` lives in the match, so the label on screen
-/// and the policy at the table cannot disagree (AC-25).
-pub fn for_level(level: Difficulty) -> &'static dyn BotPolicy {
-    match level {
-        Difficulty::Easy => &Easy,
-        Difficulty::Normal => &Normal,
-        Difficulty::Hard => &Hard,
-    }
+/// Presentation time for one decision, in `350..=1500` ms (AC-32, assumption A7).
+///
+/// Engine-owned so it is testable over 10⁴ samples in Rust, and a pure function of the decision's
+/// address, so a repeated `bot_turn` never changes how long the UI waits.
+pub fn think_ms(seed: u64, seq: u32, seat: Seat) -> u16 {
+    const FLOOR: u16 = 350;
+    const CEILING: u16 = 1_500;
+    let span = u64::from(CEILING - FLOOR + 1);
+    FLOOR + Rng::derive(seed, seq, seat).below(span) as u16
 }
 
 // --- Card reasoning shared by the policy levels ---------------------------------------------
@@ -75,17 +59,15 @@ pub(crate) fn top_strength(hand: &[Card], suit: Suit) -> u8 {
 }
 
 /// True while this seat opens the trick: `trick` is `None` until the first card lands.
-pub(crate) fn is_leading(obs: &BotObservation<'_>) -> bool {
-    obs.trick
-        .as_ref()
-        .is_none_or(|trick| trick.plays.is_empty())
+pub(crate) fn is_leading<O: Sight + ?Sized>(obs: &O) -> bool {
+    obs.trick().is_none_or(|trick| trick.plays.is_empty())
 }
 
 /// The current trick as the core `Trick`, so a policy reuses the engine's resolution instead of
 /// re-deriving "highest trump, else highest of the led suit" (AC-16).
-pub(crate) fn trick_in_play(obs: &BotObservation<'_>) -> Trick {
+pub(crate) fn trick_in_play<O: Sight + ?Sized>(obs: &O) -> Trick {
     let mut trick = Trick::new();
-    if let Some(view) = &obs.trick {
+    if let Some(view) = obs.trick() {
         for (seat, card) in &view.plays {
             trick.play(*seat, *card);
         }
@@ -93,15 +75,15 @@ pub(crate) fn trick_in_play(obs: &BotObservation<'_>) -> Trick {
     trick
 }
 
-pub(crate) fn current_winner(obs: &BotObservation<'_>) -> Option<Seat> {
-    trick_in_play(obs).winner(obs.trump)
+pub(crate) fn current_winner<O: Sight + ?Sized>(obs: &O) -> Option<Seat> {
+    trick_in_play(obs).winner(obs.trump())
 }
 
 /// Would this card take the trick if played now? Only used before the card is committed.
-pub(crate) fn wins_with(obs: &BotObservation<'_>, card: Card) -> bool {
+pub(crate) fn wins_with<O: Sight + ?Sized>(obs: &O, card: Card) -> bool {
     let mut trick = trick_in_play(obs);
-    trick.play(obs.seat, card);
-    trick.winner(obs.trump) == Some(obs.seat)
+    trick.play(obs.seat(), card);
+    trick.winner(obs.trump()) == Some(obs.seat())
 }
 
 /// Lower is cheaper: any non-trump card before any trump, and a lower rank before a higher one.
@@ -122,23 +104,25 @@ pub(crate) fn lowest(legal: &[Card], trump: Option<Suit>) -> Option<Card> {
 }
 
 /// Lead high from the shortest suit: it is the suit that becomes a ruff once it runs out.
-pub(crate) fn shortest_suit_highest(obs: &BotObservation<'_>, candidates: &[Card]) -> Option<Card> {
-    let lengths = suit_lengths(obs.hand);
+pub(crate) fn shortest_suit_highest<O: Sight + ?Sized>(
+    obs: &O,
+    candidates: &[Card],
+) -> Option<Card> {
+    let lengths = suit_lengths(obs.hand());
     candidates
         .iter()
         .copied()
         .min_by_key(|card| (lengths[card.suit as usize], u8::MAX - strength(*card)))
 }
 
-/// The card that names the trump. In Shelem no trump exists until the declarer's first lead, so that
-/// lead *is* the contract's suit: the top card of the side's longest and strongest suit. Hokm never
-/// reaches this (its trump is called before a card is played).
-pub(crate) fn name_trump(obs: &BotObservation<'_>, legal: &[Card]) -> Option<Card> {
-    let lengths = suit_lengths(obs.hand);
+/// The card that names the trump when a game leaves trump unset until the first lead: the top card
+/// of the side's longest and strongest suit.
+pub(crate) fn name_trump<O: Sight + ?Sized>(obs: &O, legal: &[Card]) -> Option<Card> {
+    let lengths = suit_lengths(obs.hand());
     legal.iter().copied().max_by_key(|card| {
         (
             lengths[card.suit as usize],
-            top_strength(obs.hand, card.suit),
+            top_strength(obs.hand(), card.suit),
             strength(*card),
         )
     })
@@ -146,10 +130,10 @@ pub(crate) fn name_trump(obs: &BotObservation<'_>, legal: &[Card]) -> Option<Car
 
 /// Last resort so no policy has a panicking path: a seat on turn always holds a legal card
 /// (AC-23), so this fallback is unreachable in play.
-pub(crate) fn any_card(obs: &BotObservation<'_>, legal: &[Card]) -> Card {
+pub(crate) fn any_card<O: Sight + ?Sized>(obs: &O, legal: &[Card]) -> Card {
     legal
         .first()
-        .or_else(|| obs.hand.first())
+        .or_else(|| obs.hand().first())
         .copied()
-        .unwrap_or(Card::new(Rank::Two, Suit::Clubs))
+        .unwrap_or(Card::new(crate::core::card::Rank::Two, Suit::Clubs))
 }

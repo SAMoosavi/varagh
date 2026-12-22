@@ -4,11 +4,12 @@
 //! point above that — and these helpers do the rest. Nothing here invents a value: the engine's
 //! legal list is the only source of a bid (AC-9), so an illegal bid is unrepresentable.
 
-use crate::api::{AuctionView, BotObservation};
 use crate::core::seat::Seat;
+use crate::shelem::view::AuctionView;
 use crate::shelem::AUCTION_MIN;
 
 use super::strength::estimate;
+use super::Observation;
 
 /// The opening bid on the ladder, so a level's constants read against the values it bids.
 pub(crate) const OPEN: u16 = AUCTION_MIN;
@@ -31,7 +32,7 @@ pub(crate) fn cheapest(legal: &[u16]) -> Option<u16> {
 }
 
 /// This seat's own estimate (AC-31: its hand is all it knows until the auction speaks).
-pub(crate) fn own(obs: &BotObservation<'_>) -> u16 {
+pub(crate) fn own(obs: &Observation<'_>) -> u16 {
     estimate(obs.hand)
 }
 
