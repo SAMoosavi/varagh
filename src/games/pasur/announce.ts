@@ -19,18 +19,17 @@ export const seatName = (seat: number, locale: Locale): string =>
 const cardList = (cards: readonly Card[], locale: Locale): string =>
   cards.map((card) => cardName(card, locale)).join(locale === 'fa' ? '، ' : ', ')
 
-/** The final card's sweep and/or last-wave no-sur sentence, when the engine named them. */
+/** The final card's sweep and/or no-sur sentence, when the engine named them. */
 const finalConsequences = (action: LastAction | null, locale: Locale): string[] => {
   if (action === null) return []
   const lines: string[] = []
+  const name = seatName(action.seat, locale)
+  const card = cardName(action.card, locale)
+  if (action.no_sur === 'jack') {
+    lines.push(fill('announce.pasurNoSurJack', { name, card }, locale))
+  }
   if (action.no_sur === 'last') {
-    lines.push(
-      fill(
-        'announce.pasurNoSurLast',
-        { name: seatName(action.seat, locale), card: cardName(action.card, locale) },
-        locale,
-      ),
-    )
+    lines.push(fill('announce.pasurNoSurLast', { name, card }, locale))
   }
   if (action.sweep.length > 0 && action.sweeper !== null) {
     lines.push(
@@ -84,14 +83,17 @@ export function announcementOf(previous: View, next: View, locale: Locale): stri
     return [sentence, ...finalConsequences(action, locale)].join(' ')
   }
 
+  let sentence: string | null = null
   if (action !== null && next.seq > previous.seq) {
     const who = seatName(action.seat, locale)
     const card = cardName(action.card, locale)
-    if (action.sur) return fill('announce.pasurSur', { name: who, card }, locale)
-    if (action.no_sur === 'jack') return fill('announce.pasurNoSurJack', { name: who, card }, locale)
-    if (action.no_sur === 'last') return fill('announce.pasurNoSurLast', { name: who, card }, locale)
-    if (action.sweep.length > 0 && action.sweeper !== null) {
-      return fill(
+    if (action.sur) sentence = fill('announce.pasurSur', { name: who, card }, locale)
+    else if (action.no_sur === 'jack') {
+      sentence = fill('announce.pasurNoSurJack', { name: who, card }, locale)
+    } else if (action.no_sur === 'last') {
+      sentence = fill('announce.pasurNoSurLast', { name: who, card }, locale)
+    } else if (action.sweep.length > 0 && action.sweeper !== null) {
+      sentence = fill(
         'announce.pasurSweep',
         {
           name: seatName(action.sweeper, locale),
@@ -99,10 +101,9 @@ export function announcementOf(previous: View, next: View, locale: Locale): stri
         },
         locale,
       )
-    }
-    if (action.dealt) return say('announce.pasurDealt')
-    if (action.take.length > 0) {
-      return fill(
+    } else if (action.dealt) sentence = say('announce.pasurDealt')
+    else if (action.take.length > 0) {
+      sentence = fill(
         'announce.pasurTake',
         { name: who, card, taken: cardList(action.take, locale) },
         locale,
@@ -110,9 +111,15 @@ export function announcementOf(previous: View, next: View, locale: Locale): stri
     }
   }
 
-  if (after.phase === 'playing' && after.current === 0 && before.current !== 0) {
-    return say('announce.yourTurn')
+  if (
+    after.phase === 'playing' &&
+    after.current === 0 &&
+    (before.current !== 0 || (action !== null && next.seq > previous.seq && action.dealt))
+  ) {
+    const turn = say('announce.yourTurn')
+    if (sentence === null) return turn
+    return sentence.includes(turn) ? sentence : `${sentence} ${turn}`
   }
 
-  return null
+  return sentence
 }

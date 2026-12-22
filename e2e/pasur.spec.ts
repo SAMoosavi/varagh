@@ -138,6 +138,78 @@ const playButton = (page: Page) => page.getByRole('button', { name: 'Play', exac
 const pasurOption = (page: Page) => page.getByRole('button', { name: 'Pasur', exact: true })
 const cards = (page: Page) => page.getByTestId('hand-rail').locator('.card-button')
 
+interface FitMetrics {
+  viewportHeight: number
+  viewportWidth: number
+  pasurTop: number
+  pasurBottom: number
+  middleScrollHeight: number
+  middleClientHeight: number
+  next: { top: number; bottom: number; left: number; right: number } | null
+  scrollWidth: number
+  clientWidth: number
+}
+
+async function fitMetrics(page: Page): Promise<FitMetrics> {
+  return page.evaluate(() => {
+    const box = (selector: string): DOMRect => {
+      const element = document.querySelector<HTMLElement>(selector)
+      if (element === null) throw new Error(`missing ${selector}`)
+      return element.getBoundingClientRect()
+    }
+    const pasur = box('[data-testid="table"]')
+    const middleElement = document.querySelector<HTMLElement>('.pasur__middle')
+    if (middleElement === null) throw new Error('missing .pasur__middle')
+    const nextElement = document.querySelector<HTMLElement>('[data-testid="begin-next-deal"]')
+    const next = nextElement === null ? null : nextElement.getBoundingClientRect()
+    return {
+      viewportHeight: window.innerHeight,
+      viewportWidth: window.innerWidth,
+      pasurTop: pasur.top,
+      pasurBottom: pasur.bottom,
+      middleScrollHeight: middleElement.scrollHeight,
+      middleClientHeight: middleElement.clientHeight,
+      next:
+        next === null
+          ? null
+          : { top: next.top, bottom: next.bottom, left: next.left, right: next.right },
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }
+  })
+}
+
+async function expectBoardFits(page: Page, label: string): Promise<FitMetrics> {
+  const metrics = await fitMetrics(page)
+  expect(metrics.pasurTop, `${label}: .pasur top inside the viewport`).toBeGreaterThanOrEqual(-0.5)
+  expect(metrics.pasurBottom, `${label}: .pasur bottom inside the viewport`).toBeLessThanOrEqual(
+    metrics.viewportHeight + 0.5,
+  )
+  expect(
+    metrics.middleScrollHeight,
+    `${label}: .pasur__middle has no hidden overflow`,
+  ).toBeLessThanOrEqual(metrics.middleClientHeight + 1)
+  expect(metrics.scrollWidth, `${label}: no horizontal document overflow`).toBeLessThanOrEqual(
+    metrics.clientWidth,
+  )
+  console.log(`${label} fit: ${JSON.stringify(metrics)}`)
+  return metrics
+}
+
+async function expectSummaryFits(page: Page, label: string): Promise<void> {
+  const metrics = await expectBoardFits(page, label)
+  expect(metrics.next, `${label}: Next deal button exists`).not.toBeNull()
+  if (metrics.next === null) return
+  expect(metrics.next.top, `${label}: Next deal top inside the viewport`).toBeGreaterThanOrEqual(0)
+  expect(metrics.next.bottom, `${label}: Next deal bottom inside the viewport`).toBeLessThanOrEqual(
+    metrics.viewportHeight,
+  )
+  expect(metrics.next.left, `${label}: Next deal left inside the viewport`).toBeGreaterThanOrEqual(0)
+  expect(metrics.next.right, `${label}: Next deal right inside the viewport`).toBeLessThanOrEqual(
+    metrics.viewportWidth,
+  )
+}
+
 /** The engine's own view of the Pasur match, read through the same bridge the app posts to. */
 async function engine(page: Page): Promise<WireView> {
   return page.evaluate(async () => {
@@ -402,6 +474,7 @@ test('a whole match by mouse reaches 62: picker, sur and no-sur notices, summary
           await expect(values.nth(0)).toHaveText(String(score.total))
           await expect(values.nth(1)).toHaveText(String(deal.totals[seat] ?? 0))
         }
+        await expectSummaryFits(page, 'en')
       }
     },
   })
@@ -454,6 +527,7 @@ test('a card with several subsets opens the picker: cancel keeps the turn, the c
   await expect(handCard).toHaveAttribute('data-legal', 'true')
   await handCard.click()
   await expect(page.getByTestId('capture-picker')).toBeVisible()
+  await expectBoardFits(page, 'en picker')
 
   // Nothing is played until a subset is chosen.
   expect((await engine(page)).seq).toBe(target.seq)
@@ -498,6 +572,10 @@ test('a card with several subsets opens the picker: cancel keeps the turn, the c
     ),
     'cancel returns focus to a legal hand card',
   ).toBe(true)
+  expect(
+    await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null),
+    'cancel returns focus to the card that opened the picker',
+  ).toBe(cardLabel(target.card))
 
   await handCard.click()
   await expect(page.getByTestId('capture-picker')).toBeVisible()
@@ -586,6 +664,7 @@ test('fa: Persian digits, RTL layout and Latin card ranks', async ({ page }) => 
   await handCard.click()
   await expect(page.getByTestId('capture-picker')).toBeVisible()
   await expect(page.getByTestId('capture-picker')).toContainText('انتخاب کنید')
+  await expectBoardFits(page, 'fa picker')
   const optionLabels = await page.getByTestId('capture-option').evaluateAll((buttons) =>
     buttons.map((button) => button.getAttribute('aria-label') ?? ''),
   )
@@ -604,6 +683,14 @@ test('fa: Persian digits, RTL layout and Latin card ranks', async ({ page }) => 
     'no sideways scroll in fa',
   ).toBeLessThanOrEqual(1)
   await page.screenshot({ path: 'e2e/__screenshots__/pasur-fa-360x640.png' })
+
+  const dealEnd = await walk(page, {
+    stop: (view) => view.state.phase === 'deal_complete',
+    budget: 90_000,
+  })
+  expect(dealEnd.state.phase).toBe('deal_complete')
+  await expect(page.getByTestId('hand-summary')).toBeVisible()
+  await expectSummaryFits(page, 'fa')
 })
 
 const focusedText = (page: Page): Promise<string> =>
@@ -685,16 +772,50 @@ test('a Pasur match is playable on the keyboard alone, picker included (AC-40)',
   let pickerUsed = false
   let summaryUsed = false
   let played = 0
+  let pressedCard: string | null = null
   const deadline = Date.now() + 240_000
   while (Date.now() < deadline) {
     const state = await domState(page)
     if (state.end) break
     if (state.picker) {
       await expect(page.getByTestId('capture-option').first()).toBeFocused()
+      if (!pickerUsed) {
+        expect(pressedCard, 'the card that opened the picker was recorded').not.toBeNull()
+        await page.keyboard.press('Escape')
+        await expect(page.getByTestId('capture-picker')).toHaveCount(0)
+        await expect
+          .poll(async () =>
+            page.evaluate(() => {
+              const element = document.activeElement
+              return element instanceof HTMLElement &&
+                element.matches('[data-testid="hand-rail"] .card-button')
+                ? element.getAttribute('aria-label')
+                : null
+            }),
+          )
+          .toBe(pressedCard)
+        await page.keyboard.press('Enter')
+        await expect(page.getByTestId('capture-picker')).toBeVisible()
+        await expect(page.getByTestId('capture-option').first()).toBeFocused()
+      }
       const before = await tableSeq(page)
       await page.keyboard.press('Enter')
       await expect(page.getByTestId('capture-picker')).toHaveCount(0)
       await waitForDomOutcome(page, before)
+      await expect
+        .poll(async () =>
+          page.evaluate((label) => {
+            const element = document.activeElement
+            if (!(element instanceof HTMLElement)) return 'none'
+            if (element.matches('[data-testid="table"]')) return 'table'
+            if (element.matches('[data-testid="hand-rail"] .card-button')) {
+              if (element.getAttribute('aria-label') === label) return 'trigger'
+              if (element.dataset.legal === 'true') return 'legal'
+            }
+            return 'other'
+          }, pressedCard),
+        )
+        .toMatch(/^(trigger|legal|table)$/)
       pickerUsed = true
       continue
     }
@@ -716,6 +837,9 @@ test('a Pasur match is playable on the keyboard alone, picker included (AC-40)',
         continue
       }
       const before = await tableSeq(page)
+      pressedCard = await page.evaluate(
+        () => document.activeElement?.getAttribute('aria-label') ?? null,
+      )
       await page.keyboard.press('Enter')
       await waitForDomOutcome(page, before)
       played += 1

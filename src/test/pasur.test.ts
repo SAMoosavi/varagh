@@ -223,4 +223,137 @@ describe('Pasur helpers', () => {
       'Match over: you won, 62 to 40. Table swept to Opponent: 3 cards.',
     )
   })
+
+  it('announces a final-card jack no-sur at a deal end and a match end in both locales', () => {
+    const jack = action({
+      seat: 0,
+      card: C('J', 'spades'),
+      take: [C('2', 'clubs')],
+      no_sur: 'jack',
+    })
+    const dealEnd = view(
+      {
+        phase: 'deal_complete',
+        scores: [1, 24],
+        last_deal: deal(),
+        last_action: jack,
+      },
+      2,
+    )
+    expect(announcementOf(view(), dealEnd, 'en')).toBe(
+      'Deal over: 1 to 24. Match: 1 to 24. You cleared the table with Jack of Spades — no sur from a jack.',
+    )
+    expect(announcementOf(view(), dealEnd, 'fa')).toBe(
+      'دست تمام شد: ۱ به ۲۴. مسابقه: ۱ به ۲۴. شما با سرباز پیک میز را خالی کرد — سور نیست چون سرباز بود.',
+    )
+
+    const matchEnd = view(
+      {
+        phase: 'match_complete',
+        winner: 0,
+        scores: [62, 40],
+        last_action: jack,
+      },
+      2,
+    )
+    expect(announcementOf(view(), matchEnd, 'en')).toBe(
+      'Match over: you won, 62 to 40. You cleared the table with Jack of Spades — no sur from a jack.',
+    )
+    expect(announcementOf(view(), matchEnd, 'fa')).toBe(
+      'بازی تمام شد: شما بردید، ۶۲ به ۴۰. شما با سرباز پیک میز را خالی کرد — سور نیست چون سرباز بود.',
+    )
+  })
+
+  it('appends your turn to an opponent capture or refill while keeping the action sentence', () => {
+    const opponentTake = view(
+      {
+        current: 0,
+        last_action: action({
+          seat: 1,
+          card: C('7', 'hearts'),
+          take: [C('4', 'hearts')],
+        }),
+      },
+      2,
+    )
+    expect(announcementOf(view({ current: 1 }), opponentTake, 'en')).toBe(
+      'Opponent played 7 of Hearts and took 4 of Hearts. Your turn.',
+    )
+    expect(announcementOf(view({ current: 1 }), opponentTake, 'fa')).toBe(
+      'حریف 7 دل را بازی کرد و 4 دل را برد. نوبت شماست.',
+    )
+
+    const opponentSur = view(
+      {
+        current: 0,
+        last_action: action({
+          seat: 1,
+          card: C('7', 'hearts'),
+          take: [C('4', 'hearts')],
+          sur: true,
+        }),
+      },
+      2,
+    )
+    expect(announcementOf(view({ current: 1 }), opponentSur, 'en')).toBe(
+      'Opponent cleared the table with 7 of Hearts for a sur. Your turn.',
+    )
+    const opponentJack = view(
+      {
+        current: 0,
+        last_action: action({
+          seat: 1,
+          card: C('J', 'spades'),
+          no_sur: 'jack',
+        }),
+      },
+      2,
+    )
+    expect(announcementOf(view({ current: 1 }), opponentJack, 'en')).toBe(
+      'Opponent cleared the table with Jack of Spades — no sur from a jack. Your turn.',
+    )
+    const opponentLast = view(
+      {
+        current: 0,
+        last_action: action({
+          seat: 1,
+          card: C('K', 'spades'),
+          no_sur: 'last',
+        }),
+      },
+      2,
+    )
+    expect(announcementOf(view({ current: 1 }), opponentLast, 'en')).toBe(
+      'Opponent cleared the table with King of Spades on the last wave — no sur. Your turn.',
+    )
+
+    const dealtToHuman = view(
+      {
+        current: 0,
+        last_action: action({ seat: 0, card: C('5', 'clubs'), dealt: true }),
+      },
+      2,
+    )
+    expect(announcementOf(view({ current: 0 }), dealtToHuman, 'en')).toBe(
+      'Four new cards dealt. Your turn.',
+    )
+    expect(announcementOf(view({ current: 1 }), dealtToHuman, 'en')).toBe(
+      'Four new cards dealt. Your turn.',
+    )
+
+    const humanMove = view(
+      {
+        current: 1,
+        last_action: action({
+          seat: 0,
+          card: C('5', 'clubs'),
+          take: [C('6', 'hearts')],
+        }),
+      },
+      2,
+    )
+    const own = announcementOf(view({ current: 0 }), humanMove, 'en')
+    expect(own).toBe('You played 5 of Clubs and took 6 of Hearts.')
+    expect(own).not.toContain('Your turn.')
+  })
 })

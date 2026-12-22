@@ -28,6 +28,19 @@ export function optionsFor(state: PasurState, card: Card): LegalMove[] {
   return state.legal.filter((move) => cardKey(move.card) === key)
 }
 
+/** Return focus to the card that opened the picker, or the first legal card, or the table. */
+function focusAfterPicker(card: Card, locale: Locale): void {
+  const rail = document.querySelector<HTMLElement>('[data-testid="hand-rail"]')
+  const buttons =
+    rail === null ? [] : Array.from(rail.querySelectorAll<HTMLButtonElement>('.card-button'))
+  const name = cardName(card, locale)
+  const target =
+    buttons.find((button) => button.getAttribute('aria-label') === name) ??
+    buttons.find((button) => button.dataset.legal === 'true') ??
+    document.querySelector<HTMLElement>('[data-testid="table"]')
+  target?.focus()
+}
+
 interface Pending {
   seq: number
   card: Card
@@ -72,12 +85,21 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
   const [pending, setPending] = useState<Pending | null>(null)
   const activePending = pending !== null && pending.seq === view.seq ? pending : null
   const firstOption = useRef<HTMLButtonElement>(null)
+  const restoreCard = useRef<Card | null>(null)
 
   useEffect(() => {
     if (activePending !== null) firstOption.current?.focus()
   }, [activePending])
 
+  useEffect(() => {
+    const card = restoreCard.current
+    if (card === null) return
+    restoreCard.current = null
+    focusAfterPicker(card, locale)
+  }, [view.seq, locale])
+
   const play = (card: Card, take: Card[]): void => {
+    restoreCard.current = card
     setPending(null)
     match.act({ game: 'pasur', action: { type: 'play_card', card, take } })
   }
@@ -94,11 +116,9 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
     setPending({ seq: view.seq, card, options })
   }
 
-  const cancelPicker = (): void => {
+  const cancelPicker = (card: Card): void => {
     setPending(null)
-    document
-      .querySelector<HTMLButtonElement>('[data-testid="hand-rail"] .card-button[data-legal="true"]')
-      ?.focus()
+    focusAfterPicker(card, locale)
   }
 
   const notices: string[] = []
@@ -131,6 +151,12 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
         className="pasur__picker"
         data-testid="capture-picker"
         aria-labelledby="pasur-capture-title"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.stopPropagation()
+            cancelPicker(activePending.card)
+          }
+        }}
       >
         <h2 className="pasur__picker-title" id="pasur-capture-title">
           {fillNotice(t('pasur.capture.title'), {
@@ -167,7 +193,7 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
           type="button"
           className="pasur__picker-cancel"
           data-testid="capture-cancel"
-          onClick={cancelPicker}
+          onClick={() => cancelPicker(activePending.card)}
         >
           {t('pasur.capture.cancel')}
         </button>
@@ -211,6 +237,7 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
       data-phase={state.phase}
       data-game="pasur"
       inert={match.paused}
+      tabIndex={-1}
     >
       <header className="pasur__header" data-testid="table-header">
         <div className="pasur__header-slot">
@@ -233,7 +260,7 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
       </header>
 
       <div className="pasur__board">
-        <section className="pasur__row pasur__row--opponent" data-testid="pasur-opponent">
+        <section className="pasur__row" data-testid="pasur-opponent">
           <div className="pasur__seat-head">
             <span className="pasur__name">{t('pasur.opponent')}</span>
             <span className="pasur__meta">
@@ -290,25 +317,27 @@ function PasurBoard({ match, view, state, pauseRef }: BoardProps & { state: Pasu
             ) : null}
           </div>
           <SeatStats seat={0} state={state} locale={locale} />
-          <div className="pasur__hand" data-testid="hand-rail">
-            {sortHand(state.your_hand).map((card) => {
-              const legal = state.phase === 'playing' && optionsFor(state, card).length > 0
-              return (
-                <CardButton
-                  key={cardKey(card)}
-                  card={card}
-                  size={64}
-                  legal={legal}
-                  dim={state.phase === 'playing' && !legal}
-                  selected={
-                    activePending !== null &&
-                    cardKey(activePending.card) === cardKey(card)
-                  }
-                  onPlay={onCard}
-                />
-              )
-            })}
-          </div>
+          {state.your_hand.length === 0 ? null : (
+            <div className="pasur__hand" data-testid="hand-rail">
+              {sortHand(state.your_hand).map((card) => {
+                const legal = state.phase === 'playing' && optionsFor(state, card).length > 0
+                return (
+                  <CardButton
+                    key={cardKey(card)}
+                    card={card}
+                    size={64}
+                    legal={legal}
+                    dim={state.phase === 'playing' && !legal}
+                    selected={
+                      activePending !== null &&
+                      cardKey(activePending.card) === cardKey(card)
+                    }
+                    onPlay={onCard}
+                  />
+                )
+              })}
+            </div>
+          )}
         </section>
       </div>
     </main>
