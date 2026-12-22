@@ -1,41 +1,53 @@
 //! The Bidel view (plan D2, D3): one function for one seat, and no field the seat may not see.
 
-use crate::api::{Game, MatchView, PassDirection, Phase};
+use serde::{Deserialize, Serialize};
+
+use crate::api::{
+    CompletedTrick, Game, HandSummary, MatchView, PassDirection, Phase, TrickView, Turn,
+};
 use crate::bidel::passing;
 use crate::bidel::play;
 use crate::bidel::state::GameState;
 use crate::core::card::Card;
 use crate::core::seat::Seat;
 
+/// Bidel's own board state (plan D1, T3): the envelope carries this as `state`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct View {
+    pub phase: Phase,
+    pub target: u16,
+    pub hand_no: u16,
+    pub dealer: Seat,
+    pub current: Seat,
+    pub trick: Option<TrickView>,
+    pub last_trick: Option<CompletedTrick>,
+    pub your_hand: Vec<Card>,
+    pub legal: Vec<Card>,
+    pub hand_counts: [u8; 4],
+    pub last_hand: Option<HandSummary>,
+    // The wire carries the player's score, which counts down from 0 to -100.
+    pub penalties: [i16; 4],
+    pub bidel_winner: Option<Seat>,
+    pub hearts_broken: bool,
+    pub first_trick: bool,
+    pub pass_direction: Option<PassDirection>,
+}
+
 impl GameState {
-    pub fn view(&self, seat: Seat) -> MatchView {
-        MatchView {
-            seq: self.seq,
+    /// The game's own fields for one seat, with the envelope's `seq`/`difficulty`/`turn` left out.
+    pub fn payload(&self, seat: Seat) -> View {
+        View {
             phase: self.phase,
-            game: Game::Bidel,
-            you: seat,
-            difficulty: self.difficulty,
             target: crate::BIDEL_MATCH_TARGET,
-            // Bidel scores four seats for themselves: `penalties` is the score, and the team pair
-            // stays zero so the shared board never reads one game's score as another's.
-            scores: [0, 0],
             hand_no: self.hand_no,
-            // Four seats for themselves: no hâkem, no declarer and no trump (spec, Rules).
-            hakem: None,
             dealer: self.dealer,
-            trump: None,
             current: self.current,
             trick: self.trick_view(),
             last_trick: self.tricks.last().cloned(),
             your_hand: self.hands[seat as usize].clone(),
             legal: self.legal_cards(seat),
             hand_counts: std::array::from_fn(|index| self.hands[index].len() as u8),
-            // No teams in Bidel: tricks are never a score here; the hand's row is `last_hand.bidel`.
-            tricks_won: [0, 0],
             last_hand: self.last_hand.clone(),
-            auction: None,
-            // The team winner stays empty; Bidel's match end names a seat in `bidel_winner` (below).
-            winner: None,
             // The one place the sign flips: the engine counts a positive cost up to the target, the
             // wire carries the player's score, which counts down from 0 to -100.
             penalties: self.penalties.map(|cost| -(cost as i16)),
@@ -53,6 +65,66 @@ impl GameState {
                 passing::Passing::Left => PassDirection::Left,
                 passing::Passing::Across => PassDirection::Across,
             }),
+        }
+    }
+
+    /// The flat wire view, derived from the payload so the shipped fixture stays byte-identical.
+    pub fn legacy_view(&self, seat: Seat) -> MatchView {
+        let state = self.payload(seat);
+        MatchView {
+            seq: self.seq,
+            phase: state.phase,
+            game: Game::Bidel,
+            you: seat,
+            difficulty: self.difficulty,
+            target: state.target,
+            // Bidel scores four seats for themselves: `penalties` is the score, and the team pair
+            // stays zero so the shared board never reads one game's score as another's.
+            scores: [0, 0],
+            hand_no: state.hand_no,
+            // Four seats for themselves: no hâkem, no declarer and no trump (spec, Rules).
+            hakem: None,
+            dealer: state.dealer,
+            trump: None,
+            current: state.current,
+            trick: state.trick,
+            last_trick: state.last_trick,
+            your_hand: state.your_hand,
+            legal: state.legal,
+            hand_counts: state.hand_counts,
+            // No teams in Bidel: tricks are never a score here; the hand's row is `last_hand.bidel`.
+            tricks_won: [0, 0],
+            last_hand: state.last_hand,
+            auction: None,
+            // The team winner stays empty; Bidel's match end names a seat in `bidel_winner` (below).
+            winner: None,
+            bidel_winner: state.bidel_winner,
+            penalties: state.penalties,
+            hearts_broken: state.hearts_broken,
+            first_trick: state.first_trick,
+            pass_direction: state.pass_direction,
+        }
+    }
+
+    pub fn view(&self, seat: Seat) -> MatchView {
+        self.legacy_view(seat)
+    }
+
+    /// Who owes the next decision (plan D1): the game derives it from its own phase and seat.
+    pub fn turn(&self) -> Turn {
+        match self.phase {
+            Phase::Passing | Phase::Playing => {
+                if self.current == crate::bidel::LOCAL {
+                    Turn::Human
+                } else {
+                    Turn::Bot
+                }
+            }
+            Phase::TrumpCall
+            | Phase::Auction
+            | Phase::Discard
+            | Phase::HandComplete
+            | Phase::MatchComplete => Turn::Idle,
         }
     }
 

@@ -218,7 +218,7 @@ reverts as one commit; T2 is the only one whose failure re-plans the series.
 ## Risk register
 
 1. **Forces big-bang:** the shell effects cannot be lifted (T2). Pause/focus/announce/exchange/hold
-   are entangled with ten branches; if 1–3 cannot leave `Match.tsx` without behaviour change, steps
+   are entangled with those five branches; if 1–3 cannot leave `Match.tsx` without behaviour change, steps
    2–4 merge into one commit. **T2 ships or the series stops** — that is the cheap test the spec asks
    for, and T2's diff is deletions plus one router.
 2. **Fixture/replay divergence (T3):** the fixture is byte-compared and AC-10 permits only

@@ -10,3 +10,9 @@ pub mod view;
 
 pub use state::GameState;
 pub(crate) use state::AUCTION_MIN;
+pub use view::View;
+
+use crate::core::seat::Seat;
+
+/// The local human's seat in Shelem (plan D4): the game owns its own constant.
+pub const LOCAL: Seat = Seat::South;
