@@ -355,7 +355,7 @@ impl Engine {
             }
             Request::Act { seq, action } => {
                 let session = self.session.as_mut().ok_or(EngineError::NoMatch)?;
-                let tagged = AnyAction::in_game(session.game(), action);
+                let tagged = AnyAction::in_game(session.game(), action)?;
                 session.act(seq, tagged)?;
             }
             Request::BotTurn | Request::View => {}
@@ -651,7 +651,7 @@ mod tests {
         let view = started.view;
         assert_eq!(view.game, Game::Bidel);
         assert_eq!(view.phase, Phase::Passing);
-        assert_eq!(view.target, crate::BIDEL_MATCH_TARGET);
+        assert_eq!(view.target, crate::bidel::MATCH_TARGET);
         assert_eq!(view.target, 100);
         assert_eq!(view.penalties, [0; 4], "no points until scoring exists");
         assert_eq!(view.scores, [0, 0], "Bidel has no team score");

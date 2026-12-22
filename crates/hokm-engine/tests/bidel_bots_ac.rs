@@ -4,7 +4,7 @@
 use std::process::Command;
 
 use hokm_engine::api::{Difficulty, Phase};
-use hokm_engine::bidel::GameState;
+use hokm_engine::bidel::{Action, GameState};
 use hokm_engine::core::seat::Seat;
 
 const LEVELS: [Difficulty; 3] = [Difficulty::Easy, Difficulty::Normal, Difficulty::Hard];
@@ -33,7 +33,8 @@ fn play_hand(seed: u64, level: Difficulty) -> (u64, u32) {
         let Some(turn) = state.bot_turn(seat, level) else {
             return (refused + 1, decisions);
         };
-        if state.act(view.seq, turn.action).is_err() {
+        let action = Action::try_from(turn.action).expect("a Bidel bot returns a Bidel action");
+        if state.act(view.seq, action).is_err() {
             refused += 1;
         }
         decisions += 1;

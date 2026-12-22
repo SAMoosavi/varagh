@@ -7,9 +7,10 @@
 use std::collections::BTreeSet;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use serde::{Deserialize, Serialize};
+
 use crate::api::{
-    Action, BidelHand, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase,
-    TrickView,
+    BidelHand, BotTurn, CompletedTrick, Difficulty, EngineError, HandSummary, Phase, TrickView,
 };
 use crate::bidel::deal::{self, Hands};
 use crate::bidel::{passing, play, scoring};
@@ -20,6 +21,39 @@ use crate::rng::Rng;
 
 /// Tricks in a hand: thirteen, one per card (AC-10).
 pub(super) const TRICKS_IN_HAND: usize = 13;
+
+/// One Bidel move, tagged by its type (plan D1, T4a): the seat on turn is derived from state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Action {
+    PassCards { cards: [Card; 3] },
+    PlayCard { card: Card },
+    BeginNextHand,
+}
+
+impl From<Action> for crate::api::Action {
+    fn from(action: Action) -> Self {
+        match action {
+            Action::PassCards { cards } => Self::PassCards { cards },
+            Action::PlayCard { card } => Self::PlayCard { card },
+            Action::BeginNextHand => Self::BeginNextHand,
+        }
+    }
+}
+
+impl TryFrom<crate::api::Action> for Action {
+    type Error = EngineError;
+
+    fn try_from(action: crate::api::Action) -> Result<Self, Self::Error> {
+        match action {
+            crate::api::Action::PassCards { cards } => Ok(Self::PassCards { cards }),
+            crate::api::Action::PlayCard { card } => Ok(Self::PlayCard { card }),
+            crate::api::Action::BeginNextHand => Ok(Self::BeginNextHand),
+            // Hokm's call, Shelem's auction and pass are not Bidel actions.
+            _ => Err(EngineError::WrongPhase),
+        }
+    }
+}
 
 /// One Bidel match: the per-hand state plus the protocol counter (plan D2, D3).
 #[derive(Debug)]
@@ -106,11 +140,6 @@ impl GameState {
             Action::PassCards { cards } => self.pass_cards(cards)?,
             Action::PlayCard { card } => self.play_card(card)?,
             Action::BeginNextHand => self.begin_next_hand()?,
-            // Hokm's call, Shelem's auction and pass belong to the other games.
-            Action::CallTrump { .. }
-            | Action::Bid { .. }
-            | Action::Pass
-            | Action::Discard { .. } => return Err(EngineError::WrongPhase),
         }
         self.seq = self.seq.wrapping_add(1);
         Ok(())
@@ -282,11 +311,11 @@ impl GameState {
                 moon,
             }),
         });
-        self.winner = scoring::match_winner(self.penalties, hand, crate::BIDEL_MATCH_TARGET);
+        self.winner = scoring::match_winner(self.penalties, hand, crate::bidel::MATCH_TARGET);
         self.phase = if self
             .penalties
             .iter()
-            .any(|points| *points >= crate::BIDEL_MATCH_TARGET)
+            .any(|points| *points >= crate::bidel::MATCH_TARGET)
         {
             Phase::MatchComplete
         } else {
@@ -375,7 +404,7 @@ impl GameState {
         };
         Some(BotTurn {
             seat,
-            action,
+            action: action.into(),
             think_ms: crate::api::think_ms(self.seed, view.seq, seat),
             level,
         })
@@ -653,7 +682,7 @@ mod tests {
         assert_eq!(south.hand_counts, [13, 13, 13, 13]);
         assert_eq!(south.penalties, [0; 4]);
         assert_eq!(south.scores, [0, 0]);
-        assert_eq!(south.target, crate::BIDEL_MATCH_TARGET);
+        assert_eq!(south.target, crate::bidel::MATCH_TARGET);
         assert_eq!(south.target, 100);
         assert_eq!(south.hakem, None);
         assert_eq!(south.trump, None);
@@ -718,7 +747,8 @@ mod tests {
             let turn = state
                 .bot_turn(state.current, Difficulty::Normal)
                 .expect("every seat has a legal action");
-            state.act(state.seq, turn.action).expect("a legal action");
+            let action = Action::try_from(turn.action).expect("a Bidel action");
+            state.act(state.seq, action).expect("a legal action");
         }
     }
 
@@ -854,14 +884,14 @@ mod tests {
                 state
                     .penalties
                     .iter()
-                    .all(|points| *points < crate::BIDEL_MATCH_TARGET),
+                    .all(|points| *points < crate::bidel::MATCH_TARGET),
                 "no hand starts once a total has reached the target"
             );
             play_hand(&mut state);
             let reached = state
                 .penalties
                 .iter()
-                .any(|points| *points >= crate::BIDEL_MATCH_TARGET);
+                .any(|points| *points >= crate::bidel::MATCH_TARGET);
             assert_eq!(
                 state.phase,
                 if reached {
@@ -982,13 +1012,13 @@ mod tests {
         assert_eq!(state.phase, Phase::Passing);
         assert_eq!(state.hand_no, 2);
         assert_eq!(state.dealer, dealer.next(), "the deal rotates one seat");
-        assert_eq!(passing::direction(2), Some(passing::Passing::Left));
+        assert_eq!(passing::direction(2), Some(passing::PassDirection::Left));
         assert_eq!(state.current, Seat::ALL[0], "the lowest seat passes first");
 
         let given = pass_all(&mut state);
         for (giver, cards) in given.iter().enumerate() {
             let seat = Seat::ALL[giver];
-            let receiver = passing::Passing::Left.target(seat);
+            let receiver = passing::PassDirection::Left.target(seat);
             for card in cards {
                 assert!(
                     state.hands[receiver as usize].contains(card),
@@ -1024,7 +1054,8 @@ mod tests {
 
     #[test]
     fn ac3_the_view_carries_the_hands_pass_direction() {
-        use crate::api::PassDirection;
+        use crate::api::PassDirection as WirePassDirection;
+        use crate::bidel::PassDirection;
         let mut state = GameState::new_match(Some(7), Difficulty::Normal);
         for (hand_no, direction) in [
             (1, Some(PassDirection::Right)),
@@ -1035,8 +1066,13 @@ mod tests {
         ] {
             state.hand_no = hand_no;
             assert_eq!(
-                state.view(Seat::South).pass_direction,
+                state.payload(Seat::South).pass_direction,
                 direction,
+                "hand {hand_no} carries Bidel's own direction (AC-3)"
+            );
+            assert_eq!(
+                state.view(Seat::South).pass_direction,
+                direction.map(WirePassDirection::from),
                 "hand {hand_no} passes as the engine's cycle says (AC-3)"
             );
         }

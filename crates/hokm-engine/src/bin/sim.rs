@@ -455,7 +455,9 @@ fn play_bidel_hand(deal_seed: u64, levels: [Difficulty; SEATS]) -> ([u16; SEATS]
                     illegal += 1; // no decision offered on a seat that is on turn
                     break;
                 };
-                if state.act(view.seq, turn.action).is_err() {
+                let action = bidel::Action::try_from(turn.action)
+                    .expect("a Bidel bot returns a Bidel action");
+                if state.act(view.seq, action).is_err() {
                     illegal += 1;
                     break;
                 }
@@ -649,7 +651,9 @@ impl Any {
         match self {
             Self::Hokm(state) => state.act(seq, action),
             Self::Shelem(state) => state.act(seq, action),
-            Self::Bidel(state) => state.act(seq, action),
+            Self::Bidel(state) => {
+                bidel::Action::try_from(action).and_then(|action| state.act(seq, action))
+            }
         }
     }
 

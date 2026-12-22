@@ -2,10 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::api::{
-    CompletedTrick, Game, HandSummary, MatchView, PassDirection, Phase, TrickView, Turn,
-};
-use crate::bidel::passing;
+use crate::api::{CompletedTrick, Game, HandSummary, MatchView, Phase, TrickView, Turn};
+use crate::bidel::passing::{self, PassDirection};
 use crate::bidel::play;
 use crate::bidel::state::GameState;
 use crate::core::card::Card;
@@ -38,7 +36,7 @@ impl GameState {
     pub fn payload(&self, seat: Seat) -> View {
         View {
             phase: self.phase,
-            target: crate::BIDEL_MATCH_TARGET,
+            target: crate::bidel::MATCH_TARGET,
             hand_no: self.hand_no,
             dealer: self.dealer,
             current: self.current,
@@ -60,11 +58,7 @@ impl GameState {
             first_trick: self.first_trick(),
             // The engine's cycle names where this hand's three cards go; the board renders the word
             // and the glyph from this field instead of re-deriving the table (AC-3).
-            pass_direction: passing::direction(self.hand_no).map(|direction| match direction {
-                passing::Passing::Right => PassDirection::Right,
-                passing::Passing::Left => PassDirection::Left,
-                passing::Passing::Across => PassDirection::Across,
-            }),
+            pass_direction: passing::direction(self.hand_no),
         }
     }
 
@@ -102,7 +96,7 @@ impl GameState {
             penalties: state.penalties,
             hearts_broken: state.hearts_broken,
             first_trick: state.first_trick,
-            pass_direction: state.pass_direction,
+            pass_direction: state.pass_direction.map(crate::api::PassDirection::from),
         }
     }
 
@@ -136,6 +130,17 @@ impl GameState {
             Phase::Passing if seat == self.current => self.hands[seat as usize].clone(),
             Phase::Playing => play::legal(self, seat),
             _ => Vec::new(),
+        }
+    }
+}
+
+/// The flat wire's pass direction until T7 deletes it: Bidel's own enum projects into it here.
+impl From<PassDirection> for crate::api::PassDirection {
+    fn from(direction: PassDirection) -> Self {
+        match direction {
+            PassDirection::Right => Self::Right,
+            PassDirection::Left => Self::Left,
+            PassDirection::Across => Self::Across,
         }
     }
 }

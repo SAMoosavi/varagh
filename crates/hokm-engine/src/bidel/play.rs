@@ -75,7 +75,8 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::*;
-    use crate::api::{Action, Difficulty};
+    use crate::api::Difficulty;
+    use crate::bidel::Action;
     use crate::core::seat::SEATS;
 
     /// A state in play: the four passes are the only way in (AC-4), and 2♣ is on lead.
@@ -295,11 +296,12 @@ mod tests {
             let turn = state
                 .bot_turn(state.current, Difficulty::Normal)
                 .expect("every seat has a legal action");
-            if let Action::PlayCard { card } = turn.action {
+            let action = Action::try_from(turn.action).expect("a Bidel action");
+            if let Action::PlayCard { card } = action {
                 assert!(played.insert(card), "{card} was played twice");
             }
             state
-                .act(state.seq, turn.action)
+                .act(state.seq, action)
                 .expect("the bot's own legal action is legal");
         }
         assert_eq!(state.phase, Phase::HandComplete);

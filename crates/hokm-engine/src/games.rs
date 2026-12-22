@@ -33,17 +33,18 @@ pub enum AnyState {
 pub enum AnyAction {
     Hokm(Action),
     Shelem(Action),
-    Bidel(Action),
+    Bidel(bidel::Action),
 }
 
 impl AnyAction {
     /// T3 keeps the flat wire `Action`; the engine tags it with the live game before dispatch
-    /// (T7 makes the wire itself carry `AnyAction`).
-    pub fn in_game(game: Game, action: Action) -> Self {
+    /// (T7 makes the wire itself carry `AnyAction`). A flat action that is not the live game's is
+    /// refused here as `WrongPhase`, exactly as the game would refuse it.
+    pub fn in_game(game: Game, action: Action) -> Result<Self, EngineError> {
         match game {
-            Game::Hokm => Self::Hokm(action),
-            Game::Shelem => Self::Shelem(action),
-            Game::Bidel => Self::Bidel(action),
+            Game::Hokm => Ok(Self::Hokm(action)),
+            Game::Shelem => Ok(Self::Shelem(action)),
+            Game::Bidel => bidel::Action::try_from(action).map(Self::Bidel),
         }
     }
 }
@@ -176,9 +177,8 @@ mod tests {
                 .action;
             let seq = state.view(Seat::South).seq;
             let game = state.game();
-            state
-                .act(seq, AnyAction::in_game(game, action))
-                .expect("a legal action");
+            let action = AnyAction::in_game(game, action).expect("the live game's action");
+            state.act(seq, action).expect("a legal action");
             steps += 1;
             assert!(steps < 1_000, "the hand ends");
         }
@@ -224,9 +224,8 @@ mod tests {
             .expect("the pass")
             .action;
         let seq = bidel.view(Seat::South).seq;
-        bidel
-            .act(seq, AnyAction::in_game(Game::Bidel, action))
-            .expect("a legal pass");
+        let action = AnyAction::in_game(Game::Bidel, action).expect("a Bidel pass");
+        bidel.act(seq, action).expect("a legal pass");
         assert_eq!(bidel.turn(), Turn::Bot);
 
         for game in [Game::Hokm, Game::Shelem, Game::Bidel] {
@@ -267,9 +266,9 @@ mod tests {
                 }
                 assert_eq!(view.phase, Phase::HandComplete, "{game:?}: hand over");
                 let game = matched.game();
-                matched
-                    .act(view.seq, AnyAction::in_game(game, Action::BeginNextHand))
-                    .expect("the next hand starts");
+                let action = AnyAction::in_game(game, Action::BeginNextHand)
+                    .expect("the live game's action");
+                matched.act(view.seq, action).expect("the next hand starts");
             }
             assert_eq!(
                 matched.turn(),
@@ -310,6 +309,22 @@ mod tests {
             serde_json::from_str(r#"{"game":"shelem","action":{"type":"bid","amount":105}}"#)
                 .expect("round-trips");
         assert_eq!(round_trip, AnyAction::Shelem(Action::Bid { amount: 105 }));
+        let bidel = AnyAction::Bidel(bidel::Action::PassCards {
+            cards: [
+                crate::core::card::Card::new(crate::core::card::Rank::Two, Suit::Clubs),
+                crate::core::card::Card::new(crate::core::card::Rank::Three, Suit::Clubs),
+                crate::core::card::Card::new(crate::core::card::Rank::Four, Suit::Clubs),
+            ],
+        });
+        assert_eq!(
+            serde_json::to_string(&bidel).expect("AnyAction serialises"),
+            r#"{"game":"bidel","action":{"type":"pass_cards","cards":[{"rank":"2","suit":"clubs"},{"rank":"3","suit":"clubs"},{"rank":"4","suit":"clubs"}]}}"#
+        );
+        assert_eq!(
+            AnyAction::in_game(Game::Bidel, Action::CallTrump { suit: Suit::Hearts }),
+            Err(EngineError::WrongPhase),
+            "another game's flat action is not a Bidel action"
+        );
     }
 
     #[test]

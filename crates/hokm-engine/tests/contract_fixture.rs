@@ -383,7 +383,7 @@ fn contract_fixture_covers_a_scripted_hand_end_to_end() {
     .view;
     assert_eq!(bidel.game, Game::Bidel);
     assert_eq!(bidel.phase, Phase::Passing);
-    assert_eq!(bidel.target, hokm_engine::BIDEL_MATCH_TARGET);
+    assert_eq!(bidel.target, hokm_engine::bidel::MATCH_TARGET);
     assert_eq!(bidel.target, 100);
     assert_eq!(
         bidel.penalties, [0; 4],
